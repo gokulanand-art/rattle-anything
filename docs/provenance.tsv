@@ -8,7 +8,7 @@ Cargo.lock	generated	by Cargo; it names the same public crates as other projects
 Cargo.toml	own	new	MIT, Gokulanand	13	3	1
 LICENSE	licence	this project, and Rust Anything	MIT, Erkam Yaman and Gokulanand	16	14	0
 NOTICE	own	new	MIT, Gokulanand	29	0	0
-README.md	own	new	MIT, Gokulanand	177	0	1
+README.md	own	new	MIT, Gokulanand	111	0	1
 SECURITY.md	own	new	MIT, Gokulanand	26	0	0
 benchmarks/README.md	own	new	MIT, Gokulanand	53	1	1
 benchmarks/analyze.py	own	new	MIT, Gokulanand	314	3	3

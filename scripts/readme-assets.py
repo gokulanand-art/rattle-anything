@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the figures of README.md, in docs/assets/, once for a light page and once for a dark one.
+"""Draws the figures in docs/assets/, once for a light page and once for a dark one.
 
   python3 scripts/readme-assets.py          # write them
   python3 scripts/readme-assets.py --check  # or say which are not what the sources give
