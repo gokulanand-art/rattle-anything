@@ -10,6 +10,7 @@ LICENSE	licence	this project, and Rust Anything	MIT, Erkam Yaman and Gokulanand	
 NOTICE	own	new	MIT, Gokulanand	27	0	0
 README.md	own	new	MIT, Gokulanand	76	0	1
 SECURITY.md	own	new	MIT, Gokulanand	7	0	0
+docs/MCP_REFERENCE_ANALYSIS.md	own	new	MIT, Gokulanand	88	0	0
 docs/design.md	own	new	MIT, Gokulanand	63	1	1
 docs/native-ci.md	own	new	MIT, Gokulanand	13	0	1
 docs/provenance.md	own	new	MIT, Gokulanand	40	0	0
