@@ -1,0 +1,25 @@
+//! RATTLE ANYTHING: migrate one function at a time from Python or TypeScript to Rattle.
+//!
+//! The order of work is the order of the modules: [`analyze`] reads a source file and says which
+//! functions can cross, [`scaffold`] writes a unit for them, [`recording`] runs the original and
+//! keeps what it answered, [`replay`] asks the port the same questions, [`proof`] binds the proofs to
+//! the program that runs, and [`gate`] collects the evidence. The verdict itself is the native Rattle
+//! core's (`native/`), never this host's.
+
+pub mod analyze;
+pub mod commands;
+pub mod driver;
+pub mod gate;
+pub mod inputs;
+pub mod mcp;
+pub mod original;
+pub mod process;
+pub mod proof;
+pub mod recording;
+pub mod replay;
+pub mod scaffold;
+pub mod status;
+pub mod toolchain;
+pub mod types;
+pub mod unit;
+pub mod util;

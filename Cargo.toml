@@ -1,0 +1,33 @@
+[package]
+name = "rattle-anything"
+version = "0.1.0-rc1"
+edition = "2024"
+rust-version = "1.97"
+description = "Migrate Python and TypeScript functions to Rattle, replay the original's recorded behaviour, and prove contracts about the program that runs"
+license = "MIT"
+repository = "https://github.com/gokulanand-art/rattle-anything"
+readme = "README.md"
+# Not on crates.io: the README installs it from the repository.
+publish = false
+autoexamples = false
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+oxc_allocator = "0.158"
+oxc_ast = "0.158"
+oxc_ast_visit = "0.158"
+oxc_parser = "0.158"
+oxc_span = "0.158"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
+sha2 = "0.11"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+all = "warn"
