@@ -1,24 +1,40 @@
-# Rattle Anything
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/rattle-wordmark-dark.svg">
+    <img alt="Rattle Anything" src="docs/assets/rattle-wordmark-light.svg" width="600">
+  </picture>
+</h1>
 
-**Move Python and TypeScript functions to [Rattle](https://github.com/anthropics/rattle), and know exactly what was
-tested and what was proved.**
+<p align="center">
+  <b>Move Python and TypeScript functions to Rattle, and know what was tested and what was proved.</b>
+</p>
 
-[![Checks](https://github.com/gokulanand-art/rattle-anything/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/gokulanand-art/rattle-anything/actions/workflows/checks.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Status: experimental](https://img.shields.io/badge/status-0.1.0--rc1%2C%20experimental-orange)](CHANGELOG.md)
-[![Rust 1.97 or newer](https://img.shields.io/badge/rust-1.97%2B-lightgrey)](Cargo.toml)
+<p align="center">
+  <a href="https://github.com/gokulanand-art/rattle-anything/actions/workflows/checks.yml"><img alt="Checks" src="https://github.com/gokulanand-art/rattle-anything/actions/workflows/checks.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-d9531e?labelColor=23272e"></a>
+  <a href="CHANGELOG.md"><img alt="Status: 0.1.0-rc1, experimental" src="https://img.shields.io/badge/status-0.1.0--rc1%2C%20experimental-d9531e?labelColor=23272e"></a>
+  <a href="Cargo.toml"><img alt="Rust 1.97 or newer" src="https://img.shields.io/badge/rust-1.97%2B-d9531e?labelColor=23272e"></a>
+  <a href="docs/MCP.md"><img alt="MCP server with 25 tools" src="https://img.shields.io/badge/MCP-25%20tools-d9531e?labelColor=23272e"></a>
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#for-ai-agents-mcp">Use with an agent</a> ·
+  <a href="#evidence">Evidence</a> ·
+  <a href="docs/design.md">Design</a>
+</p>
 
 Rewriting a function in another language is the easy half. The hard half is knowing that it still does what the
-original did, and "the tests pass" answers only for the inputs that someone thought of.
-
-Rattle Anything checks such a port in three separate ways, and never mixes them up:
+original did. You or your agent write the port, and Rattle Anything checks it in three separate ways, and never mixes
+them up:
 
 1. it **compiles**;
 2. it **answers as the original did**, on recorded inputs and on new ones;
 3. its **contract is proved**, about the same executable that gave those answers.
 
-Rattle is Anthropic's language with machine-checked contracts, and AnTT is its proof checker. This is an
-independent project, in which Anthropic has no part.
+[Rattle](https://github.com/anthropics/rattle) is Anthropic's language with machine-checked contracts, and AnTT is its
+proof checker. This is an independent project, in which Anthropic has no part.
 
 > [!IMPORTANT]
 > **What it does not do.** It translates no code: you or your agent write each port. Two small functions, `clamp`

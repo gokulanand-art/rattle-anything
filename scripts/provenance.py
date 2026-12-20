@@ -75,6 +75,7 @@ ORIGIN = [
     ("benchmarks/*", OWN, "new", MIT),
     ("scripts/native-ci*", OWN, "moved from the fork's scripts/, then adapted", MIT),
     ("scripts/third-party-licenses.py", OWN, "moved from the fork's scripts/", MIT),
+    ("docs/assets/rattle-*.svg", MADE, "by scripts/logo.py; the symbol and the letters are drawn there", MIT),
     ("docs/assets/*.svg", MADE, "by scripts/readme-assets.py", MIT),
     ("scripts/*", OWN, "new", MIT),
     ("*", OWN, "new", MIT),

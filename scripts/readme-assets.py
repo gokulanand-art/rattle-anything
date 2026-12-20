@@ -323,7 +323,7 @@ FIGURES = {"architecture": architecture, "lifecycle": lifecycle, "evidence": evi
 def main():
     made = {f"{name}-{theme}.svg": draw(theme) for name, draw in FIGURES.items() for theme in THEMES}
     if "--check" in sys.argv[1:]:
-        there = {p.name: p.read_text() for p in OUT.glob("*.svg")}
+        there = {p.name: p.read_text() for p in OUT.glob("*.svg") if not p.name.startswith("rattle-")}
         wrong = sorted(n for n in made.keys() | there.keys() if made.get(n) != there.get(n))
         raise SystemExit(f"not what the sources give: {', '.join(wrong)}" if wrong else 0)
     OUT.mkdir(exist_ok=True)
