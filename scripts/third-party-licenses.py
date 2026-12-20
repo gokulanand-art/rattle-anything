@@ -53,6 +53,10 @@ for package in sorted((packages[i] for i in seen), key=lambda p: (p["name"], p["
     known = fallback.get(package["repository"])
     if not files and known and known.is_file():
         files = [known]
+    authors = folder / "AUTHORS"
+    if not files and authors.is_file() and "Permission is hereby granted" in authors.read_text(encoding="utf-8"):
+        # r-efi keeps its licence there.
+        files = [authors]
     if not files:
         missing.append(f"{name} ({package['license']}, {package['repository']})")
     for file in files:

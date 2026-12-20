@@ -22,8 +22,8 @@ This is an independent project. Anthropic and the authors of Rust Anything have 
 
 | For | You need |
 | --- | --- |
-| `analyze`, `new`, `record` | Rust 1.97 or newer to build the tool; Python 3.9 or newer for Python, Node 22.18 or newer for TypeScript |
-| `compile`, `diff`, `verify`, `gate` | also x86-64 Linux, Bazelisk as `bazel`, and a Rattle compiler built from source at the pinned revision |
+| `analyze`, `plan`, `new`, `record` | Rust 1.97 or newer to build the tool; Python 3.9 or newer for Python, Node 22.18 or newer for TypeScript |
+| `compile`, `replay`, `verify`, `gate` | also x86-64 Linux, Bazelisk as `bazel`, and a Rattle compiler built from source at the pinned revision |
 
 Rattle has no binary releases. Building its compiler takes 4 to 6 hours and about 32 GiB of memory.
 Without it, those four commands answer `BLOCKED` and say what is missing. They never pretend.
@@ -124,13 +124,19 @@ person can say that the contract describes what the original should do.
 
 ## With an agent
 
-`rattle-anything mcp` serves the same commands over MCP. For Claude Code:
+`rattle-anything mcp` is an MCP server with the same operations: analyze, plan, generate, record, compile,
+replay, prove, gate, and the status of every unit. For Claude Code:
 
 ```sh
 claude mcp add rattle-anything -- rattle-anything mcp
 ```
 
-`record`, `diff` and `gate` run the original's code, with your rights. Use them on code that you trust.
+Each result says `SUCCESS`, `FAILED`, `BLOCKED`, `UNSUPPORTED` or `PARTIAL`, and keeps what was tested apart
+from what was proved. [The MCP server](docs/MCP.md) has every tool, the configuration of other clients, and
+what was tried with them.
+
+`record`, `replay`, `diff` and `gate` run the original's code, with your rights. Use them on code that you
+trust.
 
 ## Examples
 
@@ -155,6 +161,7 @@ claude mcp add rattle-anything -- rattle-anything mcp
 
 ## More
 
+- [The MCP server](docs/MCP.md), and [the analysis behind it](docs/MCP_REFERENCE_ANALYSIS.md)
 - [Design](docs/design.md): the unit, the protocol, and why a proof is about the program that ran
 - [Building and testing](CONTRIBUTING.md), and [running the native checks](docs/native-ci.md)
 - [Provenance](docs/provenance.md): where each part comes from

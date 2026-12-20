@@ -8,6 +8,7 @@ BLOCKED. The SDK itself checks each result against the tool's output schema.
 """
 
 import asyncio
+import os
 import pathlib
 import sys
 
@@ -16,8 +17,6 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import get_default_environment, stdio_client
 
 server, work, real = sys.argv[1], pathlib.Path(sys.argv[2]), sys.argv[3:] == ["real"]
-import os
-
 environment = get_default_environment() | {k: v for k, v in os.environ.items() if k.startswith("RATTLE_ANYTHING_")}
 
 
@@ -37,7 +36,7 @@ async def main():
             for schema in (field(tool, "input_schema", "inputSchema"), field(tool, "output_schema", "outputSchema")):
                 jsonschema.Draft202012Validator.check_schema(schema)
 
-        async def call(name, expected, **arguments):
+        async def call(name, expected, /, **arguments):
             called.add(name)
             jsonschema.validate(arguments, field(tools[name], "input_schema", "inputSchema"))
             reply = await session.call_tool(name, arguments)
@@ -71,7 +70,7 @@ async def main():
             print("  replay:", counts["recorded"], {k: counts["unseen"][k] for k in ("passed", "failed", "skipped")})
             port = pathlib.Path(clamp, "port/src/lib.rt")
             good = port.read_text()
-            wrong = good.replace("if n < low", "if n <= high", 1)
+            wrong = good.replace("return low;", "return high;", 1)
             assert wrong != good, "the planted fault has to change the port"
             port.write_text(wrong)
             refused = await call("verify_proofs", "FAILED", unit=clamp)

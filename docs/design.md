@@ -12,6 +12,11 @@
 Rattle's standard library cannot start a process, so the host is in Rust. The host gathers evidence and
 never decides. Without the native core, a gate is `BLOCKED`.
 
+The host has three layers. `src/mcp.rs` and `src/main.rs` speak to agents and people, and hold no rule about
+migrations. `src/commands.rs` has one function for each operation, whose answer says how it ended and what it
+established. Under it, the analysis, the units, the recording and the gate call other programs only through
+`src/process.rs`, which limits their time and ends them when a call is cancelled.
+
 ## A unit
 
 `rattle-anything new` makes a folder for functions of one source file. Its `rattle-anything.json`
@@ -85,7 +90,7 @@ the built core and the host's tests are each held to it.
 | `BLOCKED` | something that was asked for could not run |
 
 Commands exit with 0 for a good answer, 1 for a bad one (`BLOCKED` is one), and 2 for an error, such as a
-folder that holds no unit.
+folder that holds no unit. The MCP server has a status of its own for each of these: see [MCP.md](MCP.md#results).
 
 ## What is not established
 

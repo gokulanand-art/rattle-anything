@@ -236,7 +236,10 @@ fn input_schema<A: JsonSchema>() -> JsonObject {
 /// One form for the result of every tool.
 fn output_schema() -> Arc<JsonObject> {
     static SCHEMA: OnceLock<Arc<JsonObject>> = OnceLock::new();
-    let claim = |what: &str| json!({"type": ["boolean", "null"], "description": what});
+    // Branches with one type each, since some clients cannot read a list of types.
+    let or_null = |schema: Value| json!([schema, {"type": "null"}]);
+    let claim =
+        |what: &str| json!({"anyOf": or_null(json!({"type": "boolean"})), "description": what});
     let made = || {
         let schema = json!({
             "type": "object",
@@ -260,7 +263,7 @@ fn output_schema() -> Arc<JsonObject> {
                     "required": ["compiled", "tested", "proved", "complete_verified"],
                     "additionalProperties": false,
                 },
-                "result": {"type": ["object", "null"], "description": "The tool's own details"},
+                "result": {"anyOf": or_null(json!({"type": "object"})), "description": "The tool's own details"},
                 "artifacts": {
                     "type": "array",
                     "items": {
@@ -282,11 +285,10 @@ fn output_schema() -> Arc<JsonObject> {
                         "required": ["why"], "additionalProperties": false,
                     },
                 },
-                "error": {
-                    "type": ["object", "null"],
-                    "properties": {"code": {"type": "string"}, "message": {"type": "string"}},
+                "error": {"anyOf": or_null(json!({
+                    "type": "object", "properties": {"code": {"type": "string"}, "message": {"type": "string"}},
                     "required": ["code", "message"], "additionalProperties": false,
-                },
+                }))},
                 "execution": {
                     "type": "object",
                     "properties": {

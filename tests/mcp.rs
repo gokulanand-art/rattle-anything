@@ -297,6 +297,56 @@ fn discovery_lists_every_tool_with_closed_schemas() {
 }
 
 #[test]
+fn the_documentation_names_every_tool_and_argument() {
+    let text = std::fs::read_to_string(common::repository().join("docs/MCP.md")).unwrap();
+    let mut server = Server::new(&[]);
+    let listed = server.ask("tools/list", json!({}));
+    let sections: BTreeMap<&str, &str> = text
+        .split("\n### `")
+        .skip(1)
+        .map(|s| s.split_once('`').unwrap())
+        .collect();
+    assert_eq!(sections.len(), TOOLS.len());
+    for tool in listed["result"]["tools"].as_array().unwrap() {
+        let section = sections[tool["name"].as_str().unwrap()];
+        for name in tool["inputSchema"]["properties"]
+            .as_object()
+            .unwrap()
+            .keys()
+        {
+            assert!(section.contains(&format!("`{name}`")), "{name}: {section}");
+        }
+    }
+    server.close();
+}
+
+/// The newest revision has no handshake: each request says what it speaks.
+#[test]
+fn a_client_without_a_handshake_is_served() {
+    let mut server = Server::start(&[]);
+    let meta = json!({
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientInfo": {"name": "test", "version": "0"},
+        "io.modelcontextprotocol/clientCapabilities": {},
+    });
+    let found = server.ask("server/discover", json!({"_meta": meta}));
+    assert!(
+        found["result"]["supportedVersions"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("2026-07-28")),
+        "{found}"
+    );
+    let call = json!({"name": "toolchain_status", "arguments": {}, "_meta": meta});
+    let reply = server.ask("tools/call", call);
+    assert_eq!(
+        checked("toolchain_status", &reply["result"])["status"],
+        "BLOCKED"
+    );
+    server.close();
+}
+
+#[test]
 fn what_the_protocol_does_not_know_is_a_protocol_error() {
     let mut server = Server::new(&[]);
     assert_eq!(server.ask("no/such", json!({}))["error"]["code"], -32601);
@@ -904,9 +954,9 @@ fn the_end_of_the_server_is_the_end_of_what_it_runs() {
         match signal {
             None => drop(server.input.take()),
             Some(name) => {
-                let sent = Command::new("kill")
-                    .args(["-s", name, &server.child.id().to_string()])
-                    .status();
+                // The shell has its own. Small systems have no other.
+                let line = format!("kill -s {name} {}", server.child.id());
+                let sent = Command::new("sh").args(["-c", &line]).status();
                 assert!(sent.unwrap().success());
             }
         }
@@ -918,20 +968,26 @@ fn the_end_of_the_server_is_the_end_of_what_it_runs() {
 #[test]
 fn calls_on_one_unit_take_turns() {
     let scratch = Scratch::new();
-    let env = environment(&toolchain(&scratch, Some(&counter("1"))));
-    let mut server = Server::new(&env);
+    let mut tc = toolchain(&scratch, Some(&counter("1")));
+    let rattle = std::fs::read_to_string(tc.rattle.as_ref().unwrap()).unwrap();
+    let alone = scratch.join("alone");
+    // A compiler that fails when another one is at work.
+    let turn = format!(
+        "#!/bin/sh\nmkdir '{0}' || exit 1\nsleep 0.1\n{1}\nrmdir '{0}'\n",
+        alone.display(),
+        rattle.trim_start_matches("#!/bin/sh\n")
+    );
+    tc.rattle = Some(scratch.join("bin/turn"));
+    executable(&scratch.join("bin/turn"), &turn);
+    let mut server = Server::new(&environment(&tc));
     let unit = count_unit(&mut server, &scratch);
-    let calls: Vec<u64> = (0..8)
+    let calls: Vec<u64> = (0..6)
         .map(|n| {
-            let (name, arguments) = match n % 3 {
-                0 => ("replay_unit", json!({"unit": unit, "unseen_inputs": 3})),
-                1 => (
-                    "record_original",
-                    json!({"unit": unit, "cases": 20, "int_low": 0, "int_high": 99}),
-                ),
-                _ => ("compile_unit", json!({"unit": unit})),
-            };
-            server.request("tools/call", json!({"name": name, "arguments": arguments}))
+            let name = ["compile_unit", "replay_unit"][n % 2];
+            server.request(
+                "tools/call",
+                json!({"name": name, "arguments": {"unit": unit}}),
+            )
         })
         .collect();
     for id in calls {
@@ -941,6 +997,40 @@ fn calls_on_one_unit_take_turns() {
             "{reply}"
         );
     }
+    server.close();
+}
+
+#[test]
+fn a_port_that_knows_the_recording_fails_on_unseen_inputs() {
+    let scratch = Scratch::new();
+    let cases = scratch.join("rattle-anything/count_rt/cases.jsonl");
+    let memory = counter("1").replace(
+        "&& echo $((n + 1))",
+        &format!(
+            "&& if grep -q \"\\[$n\\]\" '{}'; then echo $((n + 1)); else echo 0; fi",
+            cases.display()
+        ),
+    );
+    let mut server = Server::new(&environment(&toolchain(&scratch, Some(&memory))));
+    let unit = count_unit(&mut server, &scratch);
+    let replayed = server.call("replay_unit", json!({"unit": unit}));
+    assert_eq!(
+        replayed["result"]["recorded"],
+        json!({"passed": 20, "failed": 0, "skipped": 0}),
+        "{replayed}"
+    );
+    assert_eq!(
+        (&replayed["status"], &replayed["evidence"]["tested"]),
+        (&json!("FAILED"), &json!(false))
+    );
+    // Who asks for no unseen inputs is told what that leaves open.
+    let replayed = server.call("replay_unit", json!({"unit": unit, "unseen_inputs": 0}));
+    assert!(
+        replayed["warnings"]
+            .to_string()
+            .contains("no unseen inputs"),
+        "{replayed}"
+    );
     server.close();
 }
 

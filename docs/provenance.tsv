@@ -1,19 +1,20 @@
 file	class	origin	licence	lines	upstream	fork
 .gitattributes	own	new	MIT, Gokulanand	3	0	0
-.github/workflows/checks.yml	own	new	MIT, Gokulanand	13	3	4
+.github/workflows/checks.yml	own	new	MIT, Gokulanand	18	3	4
 .gitignore	own	new	MIT, Gokulanand	0	0	0
-CHANGELOG.md	own	new	MIT, Gokulanand	8	0	0
-CONTRIBUTING.md	own	new	MIT, Gokulanand	13	0	0
-Cargo.lock	generated	by Cargo; it names the same public crates as other projects do	MIT, Gokulanand	237	221	0
-Cargo.toml	own	new	MIT, Gokulanand	8	3	1
+CHANGELOG.md	own	new	MIT, Gokulanand	11	0	0
+CONTRIBUTING.md	own	new	MIT, Gokulanand	14	0	0
+Cargo.lock	generated	by Cargo; it names the same public crates as other projects do	MIT, Gokulanand	399	336	0
+Cargo.toml	own	new	MIT, Gokulanand	13	3	1
 LICENSE	licence	this project, and Rust Anything	MIT, Erkam Yaman and Gokulanand	16	14	0
-NOTICE	own	new	MIT, Gokulanand	27	0	0
-README.md	own	new	MIT, Gokulanand	76	0	1
+NOTICE	own	new	MIT, Gokulanand	28	0	0
+README.md	own	new	MIT, Gokulanand	81	0	1
 SECURITY.md	own	new	MIT, Gokulanand	7	0	0
+docs/MCP.md	own	new	MIT, Gokulanand	129	1	0
 docs/MCP_REFERENCE_ANALYSIS.md	own	new	MIT, Gokulanand	88	0	0
-docs/design.md	own	new	MIT, Gokulanand	63	1	1
+docs/design.md	own	new	MIT, Gokulanand	67	1	1
 docs/native-ci.md	own	new	MIT, Gokulanand	13	0	1
-docs/provenance.md	own	new	MIT, Gokulanand	40	0	0
+docs/provenance.md	own	new	MIT, Gokulanand	45	0	0
 docs/provenance.tsv	generated	by scripts/provenance.py	MIT, Gokulanand	-	-	-
 examples/escape-string-regexp/index.d.ts	copied	escape-string-regexp 5.0.0, unchanged	MIT, Sindre Sorhus	7	0	0
 examples/escape-string-regexp/index.js	copied	escape-string-regexp 5.0.0, unchanged	MIT, Sindre Sorhus	6	0	2
@@ -121,36 +122,43 @@ reports/native-ci/results.json	generated	by scripts/native-ci.sh	MIT, Gokulanand
 reports/performance/README.md	own	new	MIT, Gokulanand	23	0	0
 reports/performance/results.jsonl	generated	by scripts/bench.sh	MIT, Gokulanand	52	0	0
 scripts/bench.sh	own	new	MIT, Gokulanand	55	1	6
+scripts/mcp-client.py	own	new	MIT, Gokulanand	60	0	0
+scripts/mcp-clients.sh	own	new	MIT, Gokulanand	31	0	1
 scripts/native-ci-results.py	own	moved from the fork's scripts/, then adapted	MIT, Gokulanand	66	1	51
 scripts/native-ci.sh	own	moved from the fork's scripts/, then adapted	MIT, Gokulanand	76	0	22
-scripts/provenance.py	own	new	MIT, Gokulanand	72	0	1
-scripts/third-party-licenses.py	own	moved from the fork's scripts/	MIT, Gokulanand	34	0	31
+scripts/provenance.py	own	new	MIT, Gokulanand	73	0	1
+scripts/third-party-licenses.py	own	moved from the fork's scripts/	MIT, Gokulanand	37	0	31
 scripts/vectors.py	own	new	MIT, Gokulanand	33	1	5
-src/analyze/mod.rs	own	new	MIT, Gokulanand	130	31	0
+src/analyze/mod.rs	own	new	MIT, Gokulanand	141	31	0
 src/analyze/python.py	own	new	MIT, Gokulanand	72	1	0
 src/analyze/python.rs	own	new	MIT, Gokulanand	63	3	1
 src/analyze/typescript.rs	own	new	MIT, Gokulanand	239	21	0
-src/commands.rs	own	new	MIT, Gokulanand	81	4	2
+src/commands.rs	own	new	MIT, Gokulanand	351	14	0
 src/driver.rs	own	parts moved from the fork's src/codegen_rattle.rs	MIT, Gokulanand	145	29	20
-src/gate.rs	own	parts moved from the fork's src/rattle.rs	MIT, Gokulanand	189	19	63
+src/gate.rs	own	parts moved from the fork's src/rattle.rs	MIT, Gokulanand	197	20	63
 src/inputs.rs	own	new; its generator is the SplitMix64 algorithm by Sebastiano Vigna	MIT, Gokulanand	126	7	0
-src/lib.rs	own	new	MIT, Gokulanand	6	0	0
-src/main.rs	own	new	MIT, Gokulanand	74	9	1
-src/mcp.rs	own	new	MIT, Gokulanand	164	11	0
+src/job.rs	own	new	MIT, Gokulanand	27	3	0
+src/lib.rs	own	new	MIT, Gokulanand	7	0	0
+src/main.rs	own	new	MIT, Gokulanand	87	12	1
+src/mcp.rs	own	new	MIT, Gokulanand	367	19	0
 src/original.rs	own	new	MIT, Gokulanand	116	14	0
-src/process.rs	adapted	Rust Anything, src/process.rs	MIT, Erkam Yaman and Gokulanand	86	23	0
-src/proof.rs	own	moved from the fork's src/rattle_proof.rs	MIT, Gokulanand	460	29	374
-src/recording.rs	own	new	MIT, Gokulanand	132	21	5
+src/outcome.rs	own	new	MIT, Gokulanand	55	4	1
+src/plan.rs	own	new	MIT, Gokulanand	104	15	1
+src/process.rs	adapted	Rust Anything, src/process.rs	MIT, Erkam Yaman and Gokulanand	109	25	0
+src/progress.rs	own	new	MIT, Gokulanand	120	16	1
+src/proof.rs	own	moved from the fork's src/rattle_proof.rs	MIT, Gokulanand	461	29	371
+src/recording.rs	own	new	MIT, Gokulanand	138	21	5
 src/replay.rs	own	parts moved from the fork's src/rattle_diff.rs	MIT, Gokulanand	188	12	49
 src/runtime/node.mjs	own	new	MIT, Gokulanand	44	1	0
 src/runtime/python.py	own	new	MIT, Gokulanand	51	1	0
-src/scaffold.rs	own	new	MIT, Gokulanand	154	24	17
+src/scaffold.rs	own	new	MIT, Gokulanand	161	24	17
 src/status.rs	own	parts moved from the fork's src/rattle.rs	MIT, Gokulanand	39	7	15
 src/toolchain.rs	own	moved from the fork's src/rattle.rs	MIT, Gokulanand	225	13	202
 src/types.rs	own	new	MIT, Gokulanand	38	2	2
-src/unit.rs	own	new	MIT, Gokulanand	60	13	9
+src/unit.rs	own	new	MIT, Gokulanand	62	13	8
 src/util.rs	own	new	MIT, Gokulanand	68	13	4
-tests/cli.rs	own	new, with cases from the fork's tests/rattle.rs	MIT, Gokulanand	107	8	1
-tests/common/mod.rs	adapted	Scratch: Rust Anything, tests/common/mod.rs; the rest is own	MIT, Erkam Yaman and Gokulanand	138	15	34
+tests/cli.rs	own	new, with cases from the fork's tests/rattle.rs	MIT, Gokulanand	104	6	1
+tests/common/mod.rs	adapted	Scratch: Rust Anything, tests/common/mod.rs; the rest is own	MIT, Erkam Yaman and Gokulanand	148	15	34
 tests/gate.rs	own	new, with cases from the fork's tests/rattle.rs	MIT, Gokulanand	280	7	80
+tests/mcp.rs	own	new	MIT, Gokulanand	525	20	1
 tests/replay.rs	own	new, with cases from the fork's tests/rattle.rs	MIT, Gokulanand	149	3	4

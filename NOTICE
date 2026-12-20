@@ -17,7 +17,8 @@ Rust Anything:
   its method     record what the original answers, replay it against a port, try inputs that were not
                  recorded, and let a gate judge. The MCP server, the `{"$num": ...}` and `{"$int": ...}`
                  notation for numbers that JSON cannot hold, and several rules about what makes a recording
-                 trustworthy come from the same place. The code for them here is written for this project.
+                 trustworthy come from the same place. The code for them here is written for this project. The
+                 MCP protocol itself comes from rmcp, the official Rust SDK, under the Apache License 2.0.
 
 docs/provenance.md says for every part of this repository where it comes from. Rust Anything and its
 author have no part in this project and do not endorse it.

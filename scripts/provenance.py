@@ -34,6 +34,7 @@ ORIGIN = [
     ("src/replay.rs", OWN, "parts moved from the fork's src/rattle_diff.rs", MIT),
     ("src/driver.rs", OWN, "parts moved from the fork's src/codegen_rattle.rs", MIT),
     ("src/*", OWN, "new", MIT),
+    ("tests/mcp.rs", OWN, "new", MIT),
     ("tests/*", OWN, "new, with cases from the fork's tests/rattle.rs", MIT),
     ("native/MODULE.bazel.lock", MADE, "by Bazel", MIT),
     ("native/core/src/vectors.rt", MADE, "by scripts/vectors.py", MIT),

@@ -20,11 +20,16 @@ holding inputs out and gating is Rust Anything's, and this code was written with
 | `src/proof.rs`, `src/gate.rs`, `src/toolchain.rs`, `src/status.rs` | moved, then adapted to the new unit format |
 | `src/replay.rs`, `src/driver.rs` | parts moved, the rest new |
 | `src/analyze/`, `src/recording.rs`, `src/original.rs`, `src/runtime/`, `src/inputs.rs` | new, in place of Rust Anything's analysis and recorders |
-| `src/scaffold.rs`, `src/unit.rs`, `src/types.rs`, `src/commands.rs`, `src/main.rs`, `src/mcp.rs`, `src/util.rs`, `src/lib.rs` | new |
+| `src/scaffold.rs`, `src/unit.rs`, `src/types.rs`, `src/commands.rs`, `src/outcome.rs`, `src/plan.rs`, `src/progress.rs`, `src/job.rs`, `src/main.rs`, `src/mcp.rs`, `src/util.rs`, `src/lib.rs` | new |
 | `examples/python`, `examples/typescript`, and the port in `examples/escape-string-regexp` | moved; units generated and recorded again |
 | `tests/` | new, apart from the line in B |
 | `scripts/native-ci.sh`, `scripts/native-ci-results.py`, `scripts/third-party-licenses.py` | moved, then adapted |
 | `scripts/bench.sh`, the documentation, the workflow | new |
+
+The MCP server was designed after reading and running Rust Anything's, as
+[MCP_REFERENCE_ANALYSIS.md](MCP_REFERENCE_ANALYSIS.md) tells. That it cancels a call by ending its process
+groups, and answers others meanwhile, is behaviour seen there. The protocol is the official Rust SDK's, and the
+code around it was written here.
 
 ## B. Adapted from other projects
 
@@ -41,6 +46,7 @@ holding inputs out and gating is Rust Anything's, and this code was written with
 | --- | --- | --- |
 | Rattle and AnTT, pinned in `native/rattle-toolchain.env` | compiling and proving | Apache-2.0, Anthropic |
 | Bazel 9.3.1, through Bazelisk | Rattle's builds | Apache-2.0 |
+| `rmcp`, the official Rust SDK for MCP | the protocol of the MCP server | Apache-2.0 |
 | the crates in `Cargo.lock` | the host program | as `scripts/third-party-licenses.py` prints |
 | Python 3, Node | running the originals | not distributed |
 

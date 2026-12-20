@@ -30,6 +30,12 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
+      - name: The official Python SDK uses the MCP server
+        run: |
+          python3 -m venv "$RUNNER_TEMP/mcp"
+          "$RUNNER_TEMP/mcp/bin/pip" install --quiet mcp==2.4.0 jsonschema==4.25.1
+          cp -r examples "$RUNNER_TEMP/examples"
+          "$RUNNER_TEMP/mcp/bin/python" scripts/mcp-client.py "$PWD/target/debug/rattle-anything" "$RUNNER_TEMP/examples"
       - run: python3 scripts/vectors.py --check
       - run: python3 scripts/provenance.py --check
       - run: python3 scripts/third-party-licenses.py > /dev/null
