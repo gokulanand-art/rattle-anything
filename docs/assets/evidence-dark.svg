@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 392" width="860" height="392" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<title id="t">Evidence, by what it shows</title>
+<desc id="d">Tested: 127 Rust tests, 25 MCP tools called. Proved: 2 functions, 7 planted faults refused. Measured: 686 of 686 benchmark runs with the right output.</desc>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#9aa4af"/></marker></defs>
+<rect x="0.5" y="0.5" width="859" height="391" rx="10" fill="#0d1117" stroke="#30363d"/>
+<rect x="24" y="24" width="264" height="316" rx="8" fill="#161b22" stroke="#30363d"/>
+<rect x="24" y="24" width="264" height="5" rx="2" fill="#338ced"/>
+<text x="42" y="58" font-size="17" font-weight="600" fill="#efefef" text-anchor="start">Tested</text>
+<text x="42" y="78" font-size="13" font-weight="400" fill="#9aa4af" text-anchor="start">right on the inputs that were tried</text>
+<text x="42" y="118" font-size="26" font-weight="600" fill="#efefef" text-anchor="start">127</text>
+<text x="42" y="138" font-size="14" font-weight="400" fill="#efefef" text-anchor="start">Rust tests passed</text>
+<text x="42" y="155" font-size="12.5" font-weight="400" fill="#9aa4af" text-anchor="start">in CI, with a stand-in for Rattle</text>
+<text x="42" y="194" font-size="26" font-weight="600" fill="#efefef" text-anchor="start">25</text>
+<text x="42" y="214" font-size="14" font-weight="400" fill="#efefef" text-anchor="start">MCP tools, each called</text>
+<text x="42" y="231" font-size="12.5" font-weight="400" fill="#9aa4af" text-anchor="start">7 prompts, 37 resources*, 8 templates</text>
+<text x="42" y="270" font-size="26" font-weight="600" fill="#efefef" text-anchor="start">3</text>
+<text x="42" y="290" font-size="14" font-weight="400" fill="#efefef" text-anchor="start">more units replayed</text>
+<text x="42" y="307" font-size="12.5" font-weight="400" fill="#9aa4af" text-anchor="start">compared with the original, no proof</text>
+<rect x="298" y="24" width="264" height="316" rx="8" fill="#161b22" stroke="#30363d"/>
+<rect x="298" y="24" width="264" height="5" rx="2" fill="#00a888"/>
+<text x="316" y="58" font-size="17" font-weight="600" fill="#efefef" text-anchor="start">Formally proved</text>
+<text x="316" y="78" font-size="13" font-weight="400" fill="#9aa4af" text-anchor="start">holds for every input in range</text>
+<text x="316" y="118" font-size="26" font-weight="600" fill="#efefef" text-anchor="start">2</text>
+<text x="316" y="138" font-size="14" font-weight="400" fill="#efefef" text-anchor="start">functions proved</text>
+<text x="316" y="155" font-size="12.5" font-weight="400" fill="#9aa4af" text-anchor="start">clamp and middle, over integers</text>
+<text x="316" y="194" font-size="26" font-weight="600" fill="#efefef" text-anchor="start">7 of 7</text>
+<text x="316" y="214" font-size="14" font-weight="400" fill="#efefef" text-anchor="start">planted faults refused</text>
+<text x="316" y="231" font-size="12.5" font-weight="400" fill="#9aa4af" text-anchor="start">by the real gate and compiler</text>
+<text x="316" y="270" font-size="26" font-weight="600" fill="#efefef" text-anchor="start">Local</text>
+<text x="316" y="290" font-size="14" font-weight="400" fill="#efefef" text-anchor="start">not run in GitHub CI</text>
+<text x="316" y="307" font-size="12.5" font-weight="400" fill="#9aa4af" text-anchor="start">Rattle takes hours to build</text>
+<rect x="572" y="24" width="264" height="316" rx="8" fill="#161b22" stroke="#30363d"/>
+<rect x="572" y="24" width="264" height="5" rx="2" fill="#e76624"/>
+<text x="590" y="58" font-size="17" font-weight="600" fill="#efefef" text-anchor="start">Measured</text>
+<text x="590" y="78" font-size="13" font-weight="400" fill="#9aa4af" text-anchor="start">one machine, unproved builds</text>
+<text x="590" y="118" font-size="26" font-weight="600" fill="#efefef" text-anchor="start">686/686</text>
+<text x="590" y="138" font-size="14" font-weight="400" fill="#efefef" text-anchor="start">host runs, right output</text>
+<text x="590" y="155" font-size="12.5" font-weight="400" fill="#9aa4af" text-anchor="start">checks the programs, not the speed</text>
+<text x="590" y="194" font-size="26" font-weight="600" fill="#efefef" text-anchor="start">5</text>
+<text x="590" y="214" font-size="14" font-weight="400" fill="#efefef" text-anchor="start">languages in that run</text>
+<text x="590" y="231" font-size="12.5" font-weight="400" fill="#9aa4af" text-anchor="start">Rattle, Rust, C, C++ and Python</text>
+<text x="590" y="270" font-size="26" font-weight="600" fill="#efefef" text-anchor="start">Apart</text>
+<text x="590" y="290" font-size="14" font-weight="400" fill="#efefef" text-anchor="start">Go, in a Snap sandbox</text>
+<text x="590" y="307" font-size="12.5" font-weight="400" fill="#9aa4af" text-anchor="start">not comparable with the host run</text>
+<text x="24" y="370" font-size="13" font-weight="400" fill="#9aa4af" text-anchor="start">* Listed by the server for the example units of this repository. The number follows the units in a project.</text>
+</svg>

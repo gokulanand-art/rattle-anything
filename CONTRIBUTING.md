@@ -27,7 +27,8 @@ server.
   one, add the row by hand with `-` for the three counts.
 - A file without a notice of its own is under this repository's [LICENSE](LICENSE). One with code from
   elsewhere names its author and licence in the file.
-- Write generated files with the tool (`refresh`, `scripts/vectors.py`), never by hand.
+- Write generated files with the tool (`refresh`, `scripts/vectors.py`), never by hand. The figures of the README
+  come from `scripts/readme-assets.py`, and its `--check` says whether they still fit the results they show.
 - Never edit `benchmarks/results/raw/`. Take local paths out of a new log with `benchmarks/sanitize.py`. `benchmarks/analyze.py` makes the rest from it, for one log at a time.
 
 By contributing you agree that your work is under the [MIT licence](LICENSE).

@@ -3,12 +3,12 @@ file	class	origin	licence	lines	upstream	fork
 .github/workflows/checks.yml	own	new	MIT, Gokulanand	18	3	4
 .gitignore	own	new	MIT, Gokulanand	0	0	0
 CHANGELOG.md	own	new	MIT, Gokulanand	16	0	0
-CONTRIBUTING.md	own	new	MIT, Gokulanand	20	0	0
+CONTRIBUTING.md	own	new	MIT, Gokulanand	21	0	0
 Cargo.lock	generated	by Cargo; it names the same public crates as other projects do	MIT, Gokulanand	399	336	0
 Cargo.toml	own	new	MIT, Gokulanand	13	3	1
 LICENSE	licence	this project, and Rust Anything	MIT, Erkam Yaman and Gokulanand	16	14	0
 NOTICE	own	new	MIT, Gokulanand	29	0	0
-README.md	own	new	MIT, Gokulanand	103	0	1
+README.md	own	new	MIT, Gokulanand	171	0	1
 SECURITY.md	own	new	MIT, Gokulanand	26	0	0
 benchmarks/README.md	own	new	MIT, Gokulanand	53	1	1
 benchmarks/analyze.py	own	new	MIT, Gokulanand	314	3	3
@@ -78,6 +78,18 @@ benchmarks/src/rust/startup.rs	own	new	MIT, Gokulanand	0	0	0
 docs/MCP.md	own	new	MIT, Gokulanand	225	0	0
 docs/MCP_CAPABILITY_MATRIX.md	own	new	MIT, Gokulanand	47	0	0
 docs/MCP_REFERENCE_ANALYSIS.md	own	new	MIT, Gokulanand	92	0	0
+docs/assets/architecture-dark.svg	generated	by scripts/readme-assets.py	MIT, Gokulanand	68	0	0
+docs/assets/architecture-light.svg	generated	by scripts/readme-assets.py	MIT, Gokulanand	68	0	0
+docs/assets/benchmark-host-dark.svg	generated	by scripts/readme-assets.py	MIT, Gokulanand	124	0	0
+docs/assets/benchmark-host-light.svg	generated	by scripts/readme-assets.py	MIT, Gokulanand	124	0	0
+docs/assets/benchmark-snap-go-python-dark.svg	generated	by scripts/readme-assets.py	MIT, Gokulanand	52	0	0
+docs/assets/benchmark-snap-go-python-light.svg	generated	by scripts/readme-assets.py	MIT, Gokulanand	52	0	0
+docs/assets/evidence-dark.svg	generated	by scripts/readme-assets.py	MIT, Gokulanand	45	0	0
+docs/assets/evidence-light.svg	generated	by scripts/readme-assets.py	MIT, Gokulanand	45	0	0
+docs/assets/lifecycle-dark.svg	generated	by scripts/readme-assets.py	MIT, Gokulanand	70	0	0
+docs/assets/lifecycle-light.svg	generated	by scripts/readme-assets.py	MIT, Gokulanand	70	0	0
+docs/assets/mcp-dark.svg	generated	by scripts/readme-assets.py	MIT, Gokulanand	73	0	0
+docs/assets/mcp-light.svg	generated	by scripts/readme-assets.py	MIT, Gokulanand	73	0	0
 docs/design.md	own	new	MIT, Gokulanand	69	1	1
 docs/guides/contracts.md	own	new	MIT, Gokulanand	19	0	4
 docs/guides/results.md	own	new	MIT, Gokulanand	12	0	0
@@ -199,7 +211,8 @@ scripts/mcp-clients.sh	own	new	MIT, Gokulanand	56	0	1
 scripts/mcp-inspector.py	own	new	MIT, Gokulanand	59	0	0
 scripts/native-ci-results.py	own	moved from the fork's scripts/, then adapted	MIT, Gokulanand	66	1	51
 scripts/native-ci.sh	own	moved from the fork's scripts/, then adapted	MIT, Gokulanand	76	0	22
-scripts/provenance.py	own	new	MIT, Gokulanand	92	0	1
+scripts/provenance.py	own	new	MIT, Gokulanand	93	0	1
+scripts/readme-assets.py	own	new	MIT, Gokulanand	226	0	1
 scripts/scripted-model.py	own	new	MIT, Gokulanand	25	0	0
 scripts/third-party-licenses.py	own	moved from the fork's scripts/	MIT, Gokulanand	37	0	31
 scripts/vectors.py	own	new	MIT, Gokulanand	33	1	5

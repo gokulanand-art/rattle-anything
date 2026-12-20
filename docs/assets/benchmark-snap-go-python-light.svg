@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 330" width="860" height="330" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<title id="t">Separate benchmark in a Snap sandbox: Go and Python</title>
+<desc id="d">Median wall time in milliseconds for four programs in Go and Python. Not comparable with the host benchmark.</desc>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#59636e"/></marker></defs>
+<rect x="0.5" y="0.5" width="859" height="329" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="38" font-size="17" font-weight="600" fill="#191919" text-anchor="start">A separate run in a Snap sandbox: Go and Python, wall time in ms</text>
+<text x="24" y="60" font-size="13" font-weight="400" fill="#59636e" text-anchor="start">Bar: median of 5 runs. Thin line: fastest to slowest run. Each panel has its own scale.</text>
+<text x="24" y="78" font-size="13" font-weight="400" fill="#59636e" text-anchor="start">Another environment and another Python than the host run: do not compare the two.</text>
+<text x="24" y="118" font-size="15" font-weight="600" fill="#191919" text-anchor="start">Integer arithmetic</text>
+<text x="24" y="136" font-size="13" font-weight="400" fill="#59636e" text-anchor="start">collatz_sum, large</text>
+<text x="24" y="165" font-size="13" font-weight="400" fill="#191919" text-anchor="start">Go</text>
+<path d="M80 153H88.1q3 0 3 3v8q0 3 -3 3H80z" fill="#f47230"/>
+<line x1="91.0253" y1="160" x2="91.2617" y2="160" stroke="#191919" stroke-width="1.5"/>
+<text x="98.2617" y="165" font-size="13" font-weight="400" fill="#191919" text-anchor="start">210</text>
+<text x="24" y="189" font-size="13" font-weight="400" fill="#191919" text-anchor="start">Python</text>
+<path d="M80 177H356.0q3 0 3 3v8q0 3 -3 3H80z" fill="#8c959f"/>
+<line x1="357.925" y1="184" x2="360" y2="184" stroke="#191919" stroke-width="1.5"/>
+<text x="367" y="189" font-size="13" font-weight="400" fill="#191919" text-anchor="start">5,252</text>
+<line x1="80" y1="148" x2="80" y2="198" stroke="#d0d7de" stroke-width="1"/>
+<text x="438" y="118" font-size="15" font-weight="600" fill="#191919" text-anchor="start">CSV quoting, 400k lines</text>
+<text x="438" y="136" font-size="13" font-weight="400" fill="#59636e" text-anchor="start">csv_quote, large</text>
+<text x="438" y="165" font-size="13" font-weight="400" fill="#191919" text-anchor="start">Go</text>
+<path d="M494 153H505.6q3 0 3 3v8q0 3 -3 3H494z" fill="#f47230"/>
+<line x1="507.723" y1="160" x2="510.186" y2="160" stroke="#191919" stroke-width="1.5"/>
+<text x="517.186" y="165" font-size="13" font-weight="400" fill="#191919" text-anchor="start">70.2</text>
+<text x="438" y="189" font-size="13" font-weight="400" fill="#191919" text-anchor="start">Python</text>
+<path d="M494 177H767.4q3 0 3 3v8q0 3 -3 3H494z" fill="#8c959f"/>
+<line x1="767.156" y1="184" x2="774" y2="184" stroke="#191919" stroke-width="1.5"/>
+<text x="781" y="189" font-size="13" font-weight="400" fill="#191919" text-anchor="start">1,327</text>
+<line x1="494" y1="148" x2="494" y2="198" stroke="#d0d7de" stroke-width="1"/>
+<text x="24" y="224" font-size="15" font-weight="600" fill="#191919" text-anchor="start">Arrays, 4M items</text>
+<text x="24" y="242" font-size="13" font-weight="400" fill="#59636e" text-anchor="start">sieve_sum, large</text>
+<text x="24" y="271" font-size="13" font-weight="400" fill="#191919" text-anchor="start">Go</text>
+<path d="M80 259H126.4q3 0 3 3v8q0 3 -3 3H80z" fill="#f47230"/>
+<line x1="127.028" y1="266" x2="132.282" y2="266" stroke="#191919" stroke-width="1.5"/>
+<text x="139.282" y="271" font-size="13" font-weight="400" fill="#191919" text-anchor="start">51.5</text>
+<text x="24" y="295" font-size="13" font-weight="400" fill="#191919" text-anchor="start">Python</text>
+<path d="M80 283H356.1q3 0 3 3v8q0 3 -3 3H80z" fill="#8c959f"/>
+<line x1="357.093" y1="290" x2="360" y2="290" stroke="#191919" stroke-width="1.5"/>
+<text x="367" y="295" font-size="13" font-weight="400" fill="#191919" text-anchor="start">291</text>
+<line x1="80" y1="254" x2="80" y2="304" stroke="#d0d7de" stroke-width="1"/>
+<text x="438" y="224" font-size="15" font-weight="600" fill="#191919" text-anchor="start">Matrices, 256 x 256</text>
+<text x="438" y="242" font-size="13" font-weight="400" fill="#59636e" text-anchor="start">matmul_f64, large</text>
+<text x="438" y="271" font-size="13" font-weight="400" fill="#191919" text-anchor="start">Go</text>
+<path d="M494 259H496.6q3 0 3 3v8q0 3 -3 3H494z" fill="#f47230"/>
+<line x1="499.235" y1="266" x2="500.187" y2="266" stroke="#191919" stroke-width="1.5"/>
+<text x="507.187" y="271" font-size="13" font-weight="400" fill="#191919" text-anchor="start">13.0</text>
+<text x="438" y="295" font-size="13" font-weight="400" fill="#191919" text-anchor="start">Python</text>
+<path d="M494 283H767.0q3 0 3 3v8q0 3 -3 3H494z" fill="#8c959f"/>
+<line x1="767.861" y1="290" x2="774" y2="290" stroke="#191919" stroke-width="1.5"/>
+<text x="781" y="295" font-size="13" font-weight="400" fill="#191919" text-anchor="start">637</text>
+<line x1="494" y1="254" x2="494" y2="304" stroke="#d0d7de" stroke-width="1"/>
+</svg>
