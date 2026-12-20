@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::analyze::{Constants, Language};
 use crate::inputs::Wanted;
+use crate::outcome::{Verdict, stop};
 use crate::types::Type;
 
 pub const MANIFEST: &str = "rattle-anything.json";
@@ -70,11 +71,12 @@ pub struct Unit {
 impl Unit {
     pub fn load(dir: &Path) -> Result<Unit> {
         let path = dir.join(MANIFEST);
-        let text = std::fs::read_to_string(&path).with_context(|| {
-            format!(
-                "no unit in {}: cannot read {MANIFEST} (`rattle-anything new` makes one)",
+        let text = std::fs::read_to_string(&path).map_err(|e| {
+            let message = format!(
+                "no unit in {}: cannot read {MANIFEST} (`rattle-anything new` makes one): {e}",
                 dir.display()
-            )
+            );
+            stop(Verdict::Failed, "no_unit", message)
         })?;
         let unit: Unit =
             serde_json::from_str(&text).with_context(|| format!("parsing {}", path.display()))?;

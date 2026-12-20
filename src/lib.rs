@@ -5,15 +5,21 @@
 //! keeps what it answered, [`replay`] asks the port the same questions, [`proof`] binds the proofs to
 //! the program that runs, and [`gate`] collects the evidence. The verdict itself is the native Rattle
 //! core's (`native/`), never this host's.
+//!
+//! [`commands`] offers all of this in one form. The command line and [`mcp`] are two ways to it.
 
 pub mod analyze;
 pub mod commands;
 pub mod driver;
 pub mod gate;
 pub mod inputs;
+pub mod job;
 pub mod mcp;
 pub mod original;
+pub mod outcome;
+pub mod plan;
 pub mod process;
+pub mod progress;
 pub mod proof;
 pub mod recording;
 pub mod replay;

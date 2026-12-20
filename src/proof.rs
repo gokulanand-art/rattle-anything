@@ -281,7 +281,7 @@ pub fn generated_files(unit: &Unit) -> BTreeMap<String, String> {
 
 /// The files a build reads, as sorted relative paths. Links are refused: what they lead to can
 /// change without the unit changing.
-fn source_files(dir: &Path) -> Result<Vec<String>> {
+pub(crate) fn source_files(dir: &Path) -> Result<Vec<String>> {
     fn walk(root: &Path, at: &Path, out: &mut Vec<String>) -> Result<()> {
         for entry in std::fs::read_dir(at).with_context(|| format!("reading {}", at.display()))? {
             let entry = entry?;
@@ -653,6 +653,7 @@ fn verify_inner(
     let executable_sha256 = sha256_file(&executable)?;
 
     let mut results = Vec::new();
+    crate::job::stage("checking that trivial bodies are refused");
     for probe in probes(&unit) {
         let (out, _) = bazel(
             tc,
@@ -770,7 +771,7 @@ fn pinned(key: &str) -> &'static str {
 
 impl ToolchainIdentity {
     /// Why this is not the toolchain that the repository pins. What can't be read differs.
-    fn unpinned(&self) -> Option<String> {
+    pub(crate) fn unpinned(&self) -> Option<String> {
         let shown = |v: &Option<String>| v.clone().unwrap_or_else(|| "unknown".to_string());
         if self.revision.as_deref() != Some(pinned("RATTLE_REVISION")) {
             return Some(format!(
@@ -797,7 +798,7 @@ impl ToolchainIdentity {
     }
 }
 
-fn identify(checkout: &Path) -> ToolchainIdentity {
+pub(crate) fn identify(checkout: &Path) -> ToolchainIdentity {
     let git = |args: &[&str]| {
         let mut cmd = Command::new("git");
         cmd.arg("-C").arg(checkout).args(args);

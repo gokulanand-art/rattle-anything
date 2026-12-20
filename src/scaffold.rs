@@ -4,10 +4,11 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result};
 use serde::Serialize;
 
 use crate::analyze::{self, Plan};
+use crate::outcome::{Verdict, stop};
 use crate::proof;
 use crate::unit::{self, Contract, Function, MANIFEST, Param, Refused, Unit};
 use crate::util;
@@ -36,11 +37,13 @@ pub struct Scaffolded {
     pub refused: Vec<Refused>,
     /// The file to write the port in.
     pub port: PathBuf,
+    /// As shell commands.
+    #[serde(skip)]
     pub next: Vec<String>,
 }
 
 /// A name for a crate: the text made into one plain name, with `_rt` after it.
-fn crate_name(from: &str) -> String {
+pub fn crate_name(from: &str) -> String {
     let mut name: String = from
         .chars()
         .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
@@ -52,36 +55,25 @@ fn crate_name(from: &str) -> String {
 }
 
 pub fn scaffold(source: &Path, options: &Options) -> Result<Scaffolded> {
-    let source = source
-        .canonicalize()
-        .with_context(|| format!("no file {}", source.display()))?;
+    let source = source.canonicalize().map_err(|e| {
+        let message = format!("no file {}: {e}", source.display());
+        stop(Verdict::Failed, "not_found", message)
+    })?;
     let (language, found) = analyze::file(&source)?;
     let mut functions = Vec::new();
     let mut refused = Vec::new();
     let mut plans = Vec::new();
     for name in &options.only {
         if !found.iter().any(|f| &f.name == name) {
-            bail!("{} has no function `{name}`", source.display());
+            let message = format!("{} has no function `{name}`", source.display());
+            return Err(stop(Verdict::Failed, "invalid_arguments", message));
         }
     }
     for f in found {
         if !options.only.is_empty() && !options.only.contains(&f.name) {
             continue;
         }
-        let bad = f
-            .signature
-            .iter()
-            .flat_map(|s| &s.params)
-            .find(|p| !analyze::is_name(&p.name));
-        let reason = f.reason.or_else(|| {
-            bad.map(|p| {
-                format!(
-                    "parameter `{}` has no name that Rattle code can use",
-                    p.name
-                )
-            })
-        });
-        match (f.signature, reason) {
+        match (f.signature, f.reason) {
             (Some(s), None) => {
                 plans.push(f.plan);
                 functions.push(Function {
@@ -108,7 +100,7 @@ pub fn scaffold(source: &Path, options: &Options) -> Result<Scaffolded> {
             .iter()
             .map(|r| format!("{}: {}", r.name, r.reason))
             .collect();
-        bail!(
+        let message = format!(
             "cannot move {} to Rattle: {}",
             source.display(),
             if reasons.is_empty() {
@@ -117,6 +109,7 @@ pub fn scaffold(source: &Path, options: &Options) -> Result<Scaffolded> {
                 reasons.join("; ")
             }
         );
+        return Err(stop(Verdict::Unsupported, "unsupported_function", message));
     }
     let proofs = options
         .prove
@@ -127,7 +120,8 @@ pub fn scaffold(source: &Path, options: &Options) -> Result<Scaffolded> {
         (None, _) => crate_name(&source.file_stem().unwrap_or_default().to_string_lossy()),
     };
     if !analyze::is_name(&name) {
-        bail!("`{name}` cannot name a Rattle crate");
+        let message = format!("`{name}` cannot name a Rattle crate");
+        return Err(stop(Verdict::Failed, "invalid_arguments", message));
     }
     let parent = source.parent().unwrap_or(Path::new("/"));
     let out = match &options.out {
@@ -230,6 +224,11 @@ pub fn refresh(dir: &Path) -> Result<Vec<String>> {
     Ok(files.into_keys().collect())
 }
 
+/// What stands in a port where nobody has written `function` yet.
+pub fn unported(function: &str) -> String {
+    format!("panic!(\"{function} is not ported\")")
+}
+
 /// An unported function panics, which can be neither replayed nor proved.
 fn port_text(unit: &Unit) -> String {
     let (head, total) = if unit.is_bound() {
@@ -259,11 +258,11 @@ fn port_text(unit: &Unit) -> String {
     let mut out = head;
     for f in &unit.functions {
         out.push_str(&format!(
-            "\n{total}pub fn {}({}) -> {} {{\n    panic!(\"{} is not ported\")\n}}\n",
+            "\n{total}pub fn {}({}) -> {} {{\n    {}\n}}\n",
             f.name,
             proof::params(f),
             f.returns.rattle(),
-            f.name
+            unported(&f.name)
         ));
     }
     out
@@ -292,10 +291,11 @@ impl Staging {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let empty = |dir: &Path| std::fs::read_dir(dir).is_ok_and(|mut d| d.next().is_none());
         if out.symlink_metadata().is_ok() && !empty(out) {
-            bail!(
+            let message = format!(
                 "{} exists and is no empty folder; a new unit replaces nothing",
                 out.display()
             );
+            return Err(stop(Verdict::Failed, "already_exists", message));
         }
         let name = out
             .file_name()

@@ -11,6 +11,9 @@ use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, bail};
 
+use crate::job;
+use crate::outcome::{Verdict, stop};
+
 pub struct Output {
     pub status: ExitStatus,
     pub stdout: Vec<u8>,
@@ -35,8 +38,9 @@ pub fn output(command: &mut Command, limit: Duration) -> Result<Output> {
 }
 
 /// Runs `command` with `input` on its standard input. Past `limit` the whole process group is killed
-/// and the call is an error, whatever was printed by then.
+/// and the call is an error, whatever was printed by then. So it is when the [`job`] is cancelled.
 pub fn output_with_input(command: &mut Command, input: &[u8], limit: Duration) -> Result<Output> {
+    job::check()?;
     let name = command.get_program().to_string_lossy().into_owned();
     command
         .stdin(Stdio::piped())
@@ -47,7 +51,13 @@ pub fn output_with_input(command: &mut Command, input: &[u8], limit: Duration) -
         use std::os::unix::process::CommandExt;
         command.process_group(0);
     }
-    let mut child = spawn(command).with_context(|| format!("starting `{name}`"))?;
+    let mut child = spawn(command).map_err(|e| {
+        if e.kind() == std::io::ErrorKind::NotFound {
+            let message = format!("starting `{name}`: there is no such program here");
+            return stop(Verdict::Blocked, "missing_program", message);
+        }
+        anyhow::Error::new(e).context(format!("starting `{name}`"))
+    })?;
     let deadline = Instant::now() + limit;
 
     // Each stream has a thread of its own, so that a full pipe on one can't stop the others.
@@ -67,7 +77,12 @@ pub fn output_with_input(command: &mut Command, input: &[u8], limit: Duration) -
         }
         if Instant::now() >= deadline {
             kill(&mut child);
-            bail!("`{name}` was still running after {}", shown(limit));
+            let message = format!("`{name}` was still running after {}", shown(limit));
+            return Err(stop(Verdict::Failed, "timed_out", message));
+        }
+        if let Err(cancelled) = job::check() {
+            kill(&mut child);
+            return Err(cancelled.context(format!("running `{name}`")));
         }
         std::thread::sleep(pause);
         pause = (pause * 2).min(Duration::from_millis(20));
@@ -163,6 +178,34 @@ mod tests {
         let input = vec![b'x'; 1_000_000];
         let out = output_with_input(&mut sh("exit 3"), &input, Duration::from_secs(20)).unwrap();
         assert_eq!(out.status.code(), Some(3));
+    }
+
+    #[test]
+    fn a_cancelled_job_ends_its_program_and_starts_no_other() {
+        let job = job::Job::default();
+        let stopper = job.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(100));
+            stopper.cancel();
+        });
+        let begun = Instant::now();
+        job.run(|| {
+            for script in ["sleep 30", "true"] {
+                let error = output(&mut sh(script), Duration::from_secs(60))
+                    .err()
+                    .unwrap();
+                assert_eq!(crate::outcome::class(&error).1, "cancelled");
+            }
+        });
+        assert!(begun.elapsed() < Duration::from_secs(10));
+        assert!(output(&mut sh("true"), Duration::from_secs(60)).is_ok());
+    }
+
+    #[test]
+    fn a_program_that_is_not_there_blocks() {
+        let error = output(&mut Command::new("/nonexistent/x"), Duration::from_secs(1));
+        let class = crate::outcome::class(&error.err().unwrap());
+        assert_eq!(class, (Verdict::Blocked, "missing_program"));
     }
 
     #[test]

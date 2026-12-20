@@ -3,7 +3,7 @@ use std::process::ExitCode;
 
 use clap::{ArgAction, Args, Parser, Subcommand};
 
-use rattle_anything::commands::{self, Answer};
+use rattle_anything::commands::{self, Answer, Page};
 use rattle_anything::gate::{GateOptions, HELD_OUT_CASES};
 use rattle_anything::inputs::Range;
 use rattle_anything::{recording, scaffold};
@@ -33,6 +33,11 @@ enum Command {
     Doctor,
     /// List the functions of a file or folder, and which of them can move
     Analyze {
+        #[arg(default_value = ".")]
+        path: PathBuf,
+    },
+    /// Say what moving a file or folder would take: units, what has to stay, what is missing
+    Plan {
         #[arg(default_value = ".")]
         path: PathBuf,
     },
@@ -83,6 +88,17 @@ enum Command {
         #[arg(long, value_name = "FILE")]
         driver: Option<PathBuf>,
     },
+    /// Compile the port, and compare it with the original on recorded and on new inputs
+    Replay {
+        #[command(flatten)]
+        unit: UnitDir,
+        /// New inputs per function; 0 for none
+        #[arg(long, value_name = "N", default_value_t = HELD_OUT_CASES)]
+        held_out_cases: usize,
+        /// Use the inputs of an earlier run
+        #[arg(long, value_name = "SEED")]
+        held_out_seed: Option<u64>,
+    },
     /// Prove the unit's contracts
     Verify(UnitDir),
     /// Compile, prove and compare, and let the native core decide
@@ -102,7 +118,7 @@ enum Command {
         #[arg(long, value_name = "FILE")]
         driver: Option<PathBuf>,
     },
-    /// Show what the last gate found
+    /// Show how far the unit, or each unit in a folder, is
     Status(UnitDir),
     /// Explain what the last gate refused, and what to do
     ExplainError(UnitDir),
@@ -123,7 +139,8 @@ fn range(text: &str) -> Result<Range, String> {
 fn run(command: Command) -> anyhow::Result<Option<Answer>> {
     Ok(Some(match command {
         Command::Doctor => commands::doctor()?,
-        Command::Analyze { path } => commands::analyze(&path)?,
+        Command::Analyze { path } => commands::analyze(&path, Page::ALL)?,
+        Command::Plan { path } => commands::plan(&path, Page::ALL)?,
         Command::New {
             source,
             only,
@@ -158,6 +175,11 @@ fn run(command: Command) -> anyhow::Result<Option<Answer>> {
         Command::Refresh(u) => commands::refresh(&u.unit)?,
         Command::Compile(u) => commands::compile(&u.unit)?,
         Command::Diff { unit, driver } => commands::diff(&unit.unit, driver)?,
+        Command::Replay {
+            unit,
+            held_out_cases,
+            held_out_seed,
+        } => commands::replay(&unit.unit, held_out_cases, held_out_seed)?,
         Command::Verify(u) => commands::verify(&u.unit)?,
         Command::Gate {
             unit,
@@ -178,7 +200,7 @@ fn run(command: Command) -> anyhow::Result<Option<Answer>> {
         Command::Status(u) => commands::status(&u.unit)?,
         Command::ExplainError(u) => commands::explain(&u.unit)?,
         Command::Mcp => {
-            rattle_anything::mcp::serve(std::io::stdin().lock(), std::io::stdout())?;
+            rattle_anything::mcp::serve()?;
             return Ok(None);
         }
     }))
@@ -189,13 +211,16 @@ fn main() -> ExitCode {
     let cli = Cli::parse();
     match run(cli.command) {
         Ok(None) => ExitCode::SUCCESS,
-        Ok(Some(answer)) => {
+        Ok(Some(mut answer)) => {
             if cli.json {
+                if !answer.shell.is_empty() {
+                    answer.json["next"] = serde_json::json!(answer.shell);
+                }
                 println!("{:#}", answer.json);
             } else {
                 print!("{}", answer.text);
             }
-            ExitCode::from(u8::from(!answer.good))
+            ExitCode::from(u8::from(!answer.verdict.good()))
         }
         Err(e) => {
             if cli.json {

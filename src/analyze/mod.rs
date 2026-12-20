@@ -6,9 +6,10 @@ mod typescript;
 
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 
+use crate::outcome::{Verdict, class, stop};
 use crate::types::Type;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -110,6 +111,16 @@ impl From<Found> for Function {
         if reason.is_none() && !is_name(&f.name) {
             reason = Some(format!("`{}` is no name that Rattle code can use", f.name));
         }
+        let bad = signature
+            .iter()
+            .flat_map(|s| &s.params)
+            .find(|p| !is_name(&p.name));
+        if let (None, Some(p)) = (&reason, bad) {
+            reason = Some(format!(
+                "parameter `{}` has no name that Rattle code can use",
+                p.name
+            ));
+        }
         let provable = |t: &Type| matches!(t, Type::Int | Type::Bool);
         let plan = match (&reason, &signature) {
             (None, Some(s))
@@ -176,6 +187,8 @@ pub struct Report {
 pub struct Unread {
     pub file: String,
     pub reason: String,
+    /// The machine lacks what reads it.
+    pub blocked: bool,
 }
 
 #[derive(Debug, Default, Serialize)]
@@ -188,10 +201,11 @@ pub struct Totals {
 /// The functions of one file.
 pub fn file(path: &Path) -> Result<(Language, Vec<Function>)> {
     let Some(language) = Language::of(path) else {
-        bail!(
+        let message = format!(
             "{} is neither Python nor TypeScript or JavaScript",
             path.display()
         );
+        return Err(stop(Verdict::Unsupported, "unsupported_language", message));
     };
     let text =
         std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
@@ -205,8 +219,14 @@ pub fn file(path: &Path) -> Result<(Language, Vec<Function>)> {
 
 /// Every source file under `path`, or that one file.
 pub fn report(path: &Path) -> Result<Report> {
-    let meta =
-        std::fs::metadata(path).with_context(|| format!("no file or folder {}", path.display()))?;
+    let meta = std::fs::metadata(path).map_err(|e| {
+        let message = format!("no file or folder {}: {e}", path.display());
+        stop(Verdict::Failed, "not_found", message)
+    })?;
+    // A folder may hold other files. A file that someone names should be one to read.
+    if !meta.is_dir() && Language::of(path).is_none() {
+        file(path)?;
+    }
     let (root, paths) = if meta.is_dir() {
         let mut paths = Vec::new();
         walk(path, &mut paths)?;
@@ -224,6 +244,7 @@ pub fn report(path: &Path) -> Result<Report> {
         totals: Totals::default(),
     };
     for path in paths {
+        crate::job::check()?;
         let name = path.strip_prefix(&report.root).unwrap_or(&path);
         let name = name.to_string_lossy().into_owned();
         match file(&path) {
@@ -246,6 +267,7 @@ pub fn report(path: &Path) -> Result<Report> {
             Err(e) => report.unread.push(Unread {
                 file: name,
                 reason: format!("{:#}", e.root_cause()),
+                blocked: class(&e).0 == Verdict::Blocked,
             }),
         }
     }

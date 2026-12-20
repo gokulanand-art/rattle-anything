@@ -1,11 +1,10 @@
-//! The program itself: exit codes, JSON, and the MCP server.
+//! The program itself: exit codes and JSON.
 #![cfg(unix)]
 
 mod common;
 
-use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
-use std::process::{Command, Output, Stdio};
+use std::process::{Command, Output};
 
 use common::{SOURCE, Scratch, executable};
 use serde_json::{Value, json};
@@ -159,52 +158,36 @@ fn a_secret_of_the_environment_is_not_recorded() {
 }
 
 #[test]
-fn an_agent_can_do_the_same_over_mcp() {
+fn a_plan_names_units_that_can_be_made_and_a_status_follows_them() {
     let scratch = Scratch::new();
-    std::fs::write(scratch.join("a.py"), SOURCE).unwrap();
-    let mut server = cli()
-        .arg("mcp")
-        .current_dir(&*scratch)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .spawn()
-        .unwrap();
-    let mut input = server.stdin.take().unwrap();
-    let mut output = BufReader::new(server.stdout.take().unwrap());
-    let mut id = 0;
-    let mut ask = |method: &str, params: Value| -> Value {
-        id += 1;
-        let request = json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params});
-        writeln!(input, "{request}").unwrap();
-        let mut line = String::new();
-        output.read_line(&mut line).unwrap();
-        let reply: Value = serde_json::from_str(&line).unwrap();
-        assert_eq!(reply["id"], id);
-        reply["result"].clone()
-    };
-    let hello = ask("initialize", json!({"protocolVersion": "2025-06-18"}));
-    assert_eq!(hello["serverInfo"]["name"], "rattle-anything");
-    assert_eq!(
-        ask("tools/list", json!({}))["tools"]
-            .as_array()
-            .unwrap()
-            .len(),
-        11
-    );
-    let mut call = |name: &str, arguments: Value| {
-        ask("tools/call", json!({"name": name, "arguments": arguments}))
-    };
-    let made = call("new", json!({"source": "a.py", "functions": ["count"]}));
-    assert_eq!(made["isError"], false, "{made}");
-    let unit = made["structuredContent"]["dir"].clone();
-    let range = json!({"unit": unit, "cases": 5, "int_low": 0, "int_high": 9});
-    assert_eq!(call("record", range)["structuredContent"]["cases"], 5);
-    // A gate that is not passed is an error for a client that reads only the flag.
-    let state = call("gate", json!({"unit": unit, "held_out_cases": 0}));
-    assert_eq!(state["isError"], true);
-    assert_ne!(state["structuredContent"]["status"], "PASSED");
-    drop(input);
-    assert!(server.wait().unwrap().success());
+    let text = format!("{SOURCE}\nasync def later(n: int) -> int:\n    return n\n");
+    std::fs::write(scratch.join("a.py"), text).unwrap();
+    let (out, plan) = run(&scratch, &["plan"]);
+    assert_eq!(out.status.code(), Some(0), "{plan}");
+    assert_eq!(plan["automatic_translation"], false);
+    assert_eq!(plan["unsupported"][0]["function"], "later");
+    let units = plan["units"].as_array().unwrap();
+    assert_eq!(units.len(), 2, "{plan}");
+    for unit in units {
+        let mut args = vec!["new", unit["source"].as_str().unwrap()];
+        for f in unit["functions"].as_array().unwrap() {
+            args.extend(["--fn", f["name"].as_str().unwrap()]);
+        }
+        args.extend(["--name", unit["name"].as_str().unwrap()]);
+        let (out, made) = run(&scratch, &args);
+        assert_eq!(out.status.code(), Some(0), "{made}");
+        assert_eq!(
+            (&made["dir"], &made["proofs"]),
+            (&unit["out"], &unit["proofs"])
+        );
+    }
+    // What exists is not proposed again.
+    let (_, plan) = run(&scratch, &["plan"]);
+    assert_eq!(plan["units"], json!([]));
+    assert_eq!(plan["existing"].as_array().unwrap().len(), 2);
+    let (out, status) = run(&scratch, &["status"]);
+    assert_eq!(out.status.code(), Some(0));
+    assert_eq!(status["totals"]["in_progress"], 2, "{status}");
 }
 
 /// Debian's Python loads a file of /etc into every program. It is no source of the original.

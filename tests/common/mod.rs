@@ -170,6 +170,23 @@ pub fn toolchain(scratch: &Path, driver: Option<&str>) -> Toolchain {
     }
 }
 
+/// `tc` as the program finds it for itself, in its environment.
+pub fn environment(tc: &Toolchain) -> Vec<(&'static str, PathBuf)> {
+    // The program knows a checkout by where its compiler is.
+    let rattle = tc.checkout.clone().unwrap().join("rattle/build/rattle");
+    executable(
+        &rattle,
+        &std::fs::read_to_string(tc.rattle.clone().unwrap()).unwrap(),
+    );
+    vec![
+        ("RATTLE_ANYTHING_RATTLE_BIN", rattle),
+        ("RATTLE_ANYTHING_BAZEL_BIN", tc.bazel.clone().unwrap()),
+        ("RATTLE_ANYTHING_CORE_BIN", tc.core.clone().unwrap()),
+        ("RATTLE_ANYTHING_ALLOW_UNPINNED_RATTLE", "1".into()),
+        ("RATTLE_ANYTHING_BAZEL_CACHE", "off".into()),
+    ]
+}
+
 /// Stands in for `native/bazel-bin/cli/rattle_anything`. The real table is in
 /// `native/core/src/gate.rt`; this copy exists only so that the host can be tested without Bazel.
 fn core(scratch: &Path) -> PathBuf {

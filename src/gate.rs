@@ -12,7 +12,7 @@ use crate::proof::{self, Claims, Evidence};
 use crate::status::{Status, StepOutcome};
 use crate::toolchain::{Toolchain, compile_unproved};
 use crate::unit::Unit;
-use crate::{replay, scaffold, util};
+use crate::{job, progress, replay, scaffold, util};
 
 /// Inputs per function that a gate tries beyond the recorded ones.
 pub const HELD_OUT_CASES: usize = 50;
@@ -102,6 +102,10 @@ pub struct State {
     pub executable_sha256: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub crate_name: Option<String>,
+    /// Digest of the unit and its original as they were during the run. A later change makes this
+    /// result one about other code.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub inputs_sha256: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub checks: Vec<Check>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -150,11 +154,13 @@ pub fn gate(
     driver: Option<PathBuf>,
 ) -> Result<State> {
     let unit = Unit::load(dir)?;
+    let inputs = progress::inputs_sha256(dir, &unit);
     let mut checks = Vec::new();
     let mut compilation = None;
     let mut program = driver.clone();
 
     if options.run_compile {
+        job::stage("compiling");
         let (outcome, built) = compile(tc, dir, &unit);
         compilation = outcome.passed_evidence();
         program = driver.clone().or(built);
@@ -165,6 +171,7 @@ pub fn gate(
     let mut evidence = None;
     let mut proved = None;
     if options.require_proof {
+        job::stage("proving");
         let (outcome, found) = proof::verify(tc, dir);
         if let (Some(found), None) = (&found, &driver) {
             program = Some(found.executable.clone());
@@ -175,6 +182,7 @@ pub fn gate(
 
     let mut behavior = Behavior::default();
     if options.run_behavior {
+        job::stage("comparing the port with the original");
         behavior = run_behavior(dir, &unit, program.as_deref(), evidence.as_ref(), options);
         checks.append(&mut behavior.checks);
     }
@@ -191,6 +199,8 @@ pub fn gate(
         },
     });
 
+    // What a cancelled run saw says nothing about the unit, so the last result stays.
+    job::check()?;
     let claims = Claims {
         require_proof: options.require_proof,
         run_compilation: options.run_compile,
@@ -219,6 +229,8 @@ pub fn gate(
         complete_verified,
         same_executable: behavior.same_executable,
         executable_sha256: behavior.executable_sha256,
+        inputs_sha256: inputs
+            .filter(|sha| progress::inputs_sha256(dir, &unit).as_ref() == Some(sha)),
         crate_name: Some(unit.crate_name),
         checks,
         at: Some(util::now()),

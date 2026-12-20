@@ -13,6 +13,7 @@ use serde_json::Value;
 
 use crate::inputs::{self, Range};
 use crate::original;
+use crate::outcome::{Verdict, class, stop};
 use crate::unit::Unit;
 use crate::util::{self, sha256_hex};
 
@@ -204,11 +205,12 @@ fn secret_in(text: &str) -> Option<String> {
 
 pub fn load(dir: &Path) -> Result<(Recorded, Vec<Value>)> {
     let read = |name: &str| {
-        std::fs::read_to_string(dir.join(name)).with_context(|| {
-            format!(
-                "{name} is missing or unreadable; run `rattle-anything record {}`",
-                dir.display()
-            )
+        std::fs::read_to_string(dir.join(name)).map_err(|e| {
+            let message = format!(
+                "{name} is missing or unreadable ({e}); run `rattle-anything record {}`",
+                util::shell(dir)
+            );
+            stop(Verdict::Blocked, "not_recorded", message)
         })
     };
     let recorded: Recorded = serde_json::from_str(&read(RECORDED_FROM)?)
@@ -234,6 +236,15 @@ pub fn load(dir: &Path) -> Result<(Recorded, Vec<Value>)> {
 
 /// The recording, if it is whole, covers every function and is about the original as it is now.
 pub fn trusted(dir: &Path, unit: &Unit) -> Result<(Recorded, Vec<Value>)> {
+    checked(dir, unit).map_err(|e| match class(&e) {
+        (Verdict::Failed, "failed") => {
+            stop(Verdict::Failed, "untrusted_recording", format!("{e:#}"))
+        }
+        _ => e,
+    })
+}
+
+fn checked(dir: &Path, unit: &Unit) -> Result<(Recorded, Vec<Value>)> {
     let (recorded, cases) = load(dir).context("the recording cannot be trusted")?;
     let mut problems = Vec::new();
     for f in &unit.functions {

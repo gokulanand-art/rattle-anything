@@ -1,0 +1,89 @@
+"""Uses the MCP server through the official Python SDK: discovers the tools, checks their schemas, and calls
+each of them on a copy of the examples. Run it with scripts/mcp-clients.sh.
+
+  mcp-client.py SERVER WORK [real]
+
+With `real`, the machine has Rattle, and the proofs have to hold. Without it, what needs Rattle has to be
+BLOCKED. The SDK itself checks each result against the tool's output schema.
+"""
+
+import asyncio
+import pathlib
+import sys
+
+import jsonschema
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import get_default_environment, stdio_client
+
+server, work, real = sys.argv[1], pathlib.Path(sys.argv[2]), sys.argv[3:] == ["real"]
+import os
+
+environment = get_default_environment() | {k: v for k, v in os.environ.items() if k.startswith("RATTLE_ANYTHING_")}
+
+
+def field(thing, snake, camel):
+    return getattr(thing, snake) if hasattr(thing, snake) else getattr(thing, camel)
+
+
+async def main():
+    called = set()
+    parameters = StdioServerParameters(command=server, args=["mcp"], env=environment, cwd=work)
+    async with stdio_client(parameters) as (read, write), ClientSession(read, write) as session:
+        hello = await session.initialize()
+        info = field(hello, "server_info", "serverInfo")
+        print(f"connected to {info.name} {info.version}, protocol {field(hello, 'protocol_version', 'protocolVersion')}")
+        tools = {t.name: t for t in (await session.list_tools()).tools}
+        for tool in tools.values():
+            for schema in (field(tool, "input_schema", "inputSchema"), field(tool, "output_schema", "outputSchema")):
+                jsonschema.Draft202012Validator.check_schema(schema)
+
+        async def call(name, expected, **arguments):
+            called.add(name)
+            jsonschema.validate(arguments, field(tools[name], "input_schema", "inputSchema"))
+            reply = await session.call_tool(name, arguments)
+            result = field(reply, "structured_content", "structuredContent")
+            jsonschema.validate(result, field(tools[name], "output_schema", "outputSchema"))
+            print(f"  {name:17} {result['status']:11} {result['summary'][:110]}")
+            assert result["status"] == expected, result
+            assert field(reply, "is_error", "isError") == (expected not in ("SUCCESS", "PARTIAL"))
+            return result
+
+        native = "SUCCESS" if real else "BLOCKED"
+        clamp = str(work / "python/rattle-anything/clamp_rt")
+        csv = str(work / "python/rattle-anything/quote_csv_field_rt")
+        await call("toolchain_status", native)
+        await call("analyze_project", "SUCCESS", path=str(work / "python"))
+        await call("plan_migration", "SUCCESS", path=str(work / "typescript"))
+        made = await call("generate_unit", "PARTIAL", source=str(work / "python/units.py"), functions=["middle"], name="again_rt")
+        unit = made["result"]["dir"]
+        await call("record_original", "SUCCESS", unit=unit, cases=20)
+        await call("refresh_unit", "PARTIAL", unit=unit)
+        await call("run_gate", "FAILED" if real else "BLOCKED", unit=unit)
+        await call("generate_unit", "FAILED", source=str(work / "python/units.py"), functions=["nope"])
+        await call("compile_unit", native, unit=clamp)
+        replayed = await call("replay_unit", native, unit=csv)
+        await call("verify_proofs", native, unit=clamp)
+        gated = await call("run_gate", native, unit=clamp)
+        tested = await call("run_gate", "PARTIAL" if real else "BLOCKED", unit=csv, require_proof=False)
+        assert gated["evidence"]["complete_verified"] is real and not tested["evidence"]["complete_verified"]
+        if real:
+            counts = replayed["result"]
+            print("  replay:", counts["recorded"], {k: counts["unseen"][k] for k in ("passed", "failed", "skipped")})
+            port = pathlib.Path(clamp, "port/src/lib.rt")
+            good = port.read_text()
+            wrong = good.replace("if n < low", "if n <= high", 1)
+            assert wrong != good, "the planted fault has to change the port"
+            port.write_text(wrong)
+            refused = await call("verify_proofs", "FAILED", unit=clamp)
+            assert refused["evidence"]["proved"] is False
+            refused = await call("run_gate", "FAILED", unit=clamp)
+            assert refused["evidence"]["complete_verified"] is False
+            port.write_text(good)
+        status = await call("migration_status", "PARTIAL", path=str(work / "python"))
+        print("  stages:", {pathlib.Path(u["unit"]).name: u["stage"] for u in status["result"]["units"]})
+    missed = set(tools) - called
+    assert not missed, f"not called: {missed}"
+    print(f"every tool was called: {len(tools)}")
+
+
+asyncio.run(main())
