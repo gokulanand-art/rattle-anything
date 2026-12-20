@@ -2,7 +2,7 @@ file	class	origin	licence	lines	upstream	fork
 .gitattributes	own	new	MIT, Gokulanand	3	0	0
 .github/workflows/checks.yml	own	new	MIT, Gokulanand	18	3	4
 .gitignore	own	new	MIT, Gokulanand	0	0	0
-CHANGELOG.md	own	new	MIT, Gokulanand	16	0	0
+CHANGELOG.md	own	new	MIT, Gokulanand	17	0	0
 CONTRIBUTING.md	own	new	MIT, Gokulanand	21	0	0
 Cargo.lock	generated	by Cargo; it names the same public crates as other projects do	MIT, Gokulanand	399	336	0
 Cargo.toml	own	new	MIT, Gokulanand	13	3	1
@@ -216,7 +216,7 @@ scripts/readme-assets.py	own	new	MIT, Gokulanand	226	0	1
 scripts/scripted-model.py	own	new	MIT, Gokulanand	25	0	0
 scripts/third-party-licenses.py	own	moved from the fork's scripts/	MIT, Gokulanand	37	0	31
 scripts/vectors.py	own	new	MIT, Gokulanand	33	1	5
-src/analyze/mod.rs	own	new	MIT, Gokulanand	141	31	0
+src/analyze/mod.rs	own	new	MIT, Gokulanand	143	31	0
 src/analyze/python.py	own	new	MIT, Gokulanand	72	1	0
 src/analyze/python.rs	own	new	MIT, Gokulanand	63	3	1
 src/analyze/typescript.rs	own	new	MIT, Gokulanand	240	21	0
@@ -250,10 +250,10 @@ src/toolchain.rs	own	moved from the fork's src/rattle.rs	MIT, Gokulanand	225	13	
 src/types.rs	own	new	MIT, Gokulanand	38	2	2
 src/unit.rs	own	new	MIT, Gokulanand	65	13	8
 src/util.rs	own	new	MIT, Gokulanand	68	13	4
-tests/cli.rs	own	new, with cases from the fork's tests/rattle.rs	MIT, Gokulanand	104	6	1
+tests/cli.rs	own	new, with cases from the fork's tests/rattle.rs	MIT, Gokulanand	139	7	1
 tests/common/mod.rs	adapted	Scratch: Rust Anything, tests/common/mod.rs; the rest is own	MIT, Erkam Yaman and Gokulanand	148	15	34
 tests/common/server.rs	own	new	MIT, Gokulanand	127	13	1
 tests/gate.rs	own	new, with cases from the fork's tests/rattle.rs	MIT, Gokulanand	280	7	80
 tests/mcp.rs	own	new	MIT, Gokulanand	412	10	0
-tests/mcp_services.rs	own	new	MIT, Gokulanand	731	19	1
+tests/mcp_services.rs	own	new	MIT, Gokulanand	763	19	1
 tests/replay.rs	own	new, with cases from the fork's tests/rattle.rs	MIT, Gokulanand	149	3	4

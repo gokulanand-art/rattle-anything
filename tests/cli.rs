@@ -190,6 +190,66 @@ fn a_plan_names_units_that_can_be_made_and_a_status_follows_them() {
     assert_eq!(status["totals"]["in_progress"], 2, "{status}");
 }
 
+/// `Path::parent` of a bare name is an empty path, and not the folder that the name is in.
+#[test]
+fn a_file_is_planned_however_its_path_is_written() {
+    let scratch = Scratch::new();
+    let (home, inner) = (scratch.join("home"), scratch.join("home/inner"));
+    std::fs::create_dir_all(&inner).unwrap();
+    let source = home.join("a.py");
+    std::fs::write(&source, SOURCE).unwrap();
+    // A neighbour that nobody asked about.
+    std::fs::write(
+        home.join("b.py"),
+        "def other(n: int) -> int:\n    return n\n",
+    )
+    .unwrap();
+    let real = source.canonicalize().unwrap();
+    let check = |existing: usize| {
+        let ways: [(&Path, &str); 6] = [
+            (&home, "a.py"),
+            (&home, "./a.py"),
+            (&home, "inner/../a.py"),
+            (&inner, "../a.py"),
+            (&scratch, "home/a.py"),
+            (&inner, source.to_str().unwrap()),
+        ];
+        let plans = ways.map(|(from, path)| {
+            let (out, report) = run(from, &["analyze", path]);
+            assert_eq!(out.status.code(), Some(0), "{path}: {report}");
+            assert_ne!(report["root"], "", "{path}");
+            assert_eq!(report["files"][0]["file"], "a.py", "{path}");
+            assert_eq!(report["files"].as_array().unwrap().len(), 1, "{path}");
+            let (out, plan) = run(from, &["plan", path]);
+            assert_eq!(out.status.code(), Some(0), "{path}: {out:?}");
+            assert_eq!(plan["root"], real.parent().unwrap().to_str().unwrap());
+            for unit in plan["units"].as_array().unwrap() {
+                assert_eq!(unit["source"], real.to_str().unwrap(), "{path}");
+            }
+            assert_eq!(plan["existing"].as_array().unwrap().len(), existing);
+            plan
+        });
+        for plan in &plans {
+            assert_eq!(plan, &plans[0]);
+        }
+    };
+    check(0);
+    // A unit beside the file is found from its bare name too.
+    let (out, _) = run(&home, &["new", "a.py", "--fn", "count", "--no-prove"]);
+    assert_eq!(out.status.code(), Some(0));
+    check(1);
+
+    for missing in ["none.py", "./none.py", "inner/none.py"] {
+        let (out, answer) = run(&home, &["plan", missing]);
+        assert_ne!(out.status.code(), Some(0), "{missing}: {answer}");
+        let said = String::from_utf8_lossy(&out.stderr) + String::from_utf8_lossy(&out.stdout);
+        assert!(
+            said.contains(&format!("no file or folder {missing}")),
+            "{said}"
+        );
+    }
+}
+
 /// Debian's Python loads a file of /etc into every program. It is no source of the original.
 #[test]
 fn what_the_machine_loads_into_every_python_is_no_source() {

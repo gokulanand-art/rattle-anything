@@ -1014,6 +1014,54 @@ fn a_server_keeps_to_its_folders() {
     assert_eq!(wait(&mut lost.child), Some(2));
 }
 
+/// A name without a folder is in the folder that the server started in, which may be open or not.
+#[test]
+fn a_bare_file_name_is_judged_by_the_folder_it_is_in() {
+    let scratch = Scratch::new();
+    let (mine, other) = (scratch.join("mine"), scratch.join("other"));
+    for dir in [&mine, &other] {
+        std::fs::create_dir(dir).unwrap();
+        std::fs::write(dir.join("a.py"), common::SOURCE).unwrap();
+    }
+    std::os::unix::fs::symlink(other.join("a.py"), mine.join("linked.py")).unwrap();
+    let start = |here: &Path, options: &[&str]| {
+        let mut command = bare(&[], options);
+        command.current_dir(here);
+        let mut server = Server::run(command);
+        server.greet("2025-06-18");
+        server
+    };
+    let root = mine.to_str().unwrap();
+    for options in [&[][..], &["--root", root]] {
+        let mut server = start(&mine, options);
+        for tool in ["plan_migration", "analyze_project"] {
+            for path in ["a.py", "./a.py", mine.join("a.py").to_str().unwrap()] {
+                let answer = server.call(tool, json!({"path": path}));
+                assert_eq!(answer["error"], Value::Null, "{tool} {path}: {answer}");
+            }
+            let answer = server.call(tool, json!({"path": "none.py"}));
+            assert_eq!(of(&answer), ("FAILED", "not_found"), "{tool}: {answer}");
+            let outside = other.join("a.py");
+            for path in ["linked.py", "../other/a.py", outside.to_str().unwrap()] {
+                let answer = server.call(tool, json!({"path": path}));
+                assert_eq!(
+                    of(&answer),
+                    ("FAILED", "outside_roots"),
+                    "{tool} {path}: {answer}"
+                );
+            }
+        }
+        server.close();
+    }
+    // Started in a folder that is not open, the same bare name is outside.
+    let mut server = start(&other, &["--root", root]);
+    for path in ["a.py", "./a.py", "none.py"] {
+        let answer = server.call("plan_migration", json!({"path": path}));
+        assert_eq!(of(&answer), ("FAILED", "outside_roots"), "{path}: {answer}");
+    }
+    server.close();
+}
+
 /// A project can hold links, and a unit's files are used by their names.
 #[test]
 fn a_link_in_a_project_leads_out_of_no_folder() {

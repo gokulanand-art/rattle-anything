@@ -18,6 +18,7 @@ The first version of RATTLE ANYTHING as a repository of its own.
 - `plan` says what a migration would take, `replay` compares a port as it is now, and `status` covers every unit
   in a folder and notices changes since the last gate.
 
+- `plan` takes a file by its bare name, as in `plan a.py`. It answered `No such file or directory` before.
 - `benchmarks/`: small programs in Rattle and five other languages. Unproved builds on one machine.
 
 `clamp` and `middle` are proved. The other examples are replayed only.

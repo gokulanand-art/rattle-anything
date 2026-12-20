@@ -233,7 +233,9 @@ pub fn report(path: &Path) -> Result<Report> {
         paths.sort();
         (path.to_path_buf(), paths)
     } else {
-        let root = path.parent().unwrap_or(Path::new(".")).to_path_buf();
+        // The parent of a bare name is there, and empty. No folder can be opened by that.
+        let folder = path.parent().filter(|p| !p.as_os_str().is_empty());
+        let root = folder.unwrap_or(Path::new(".")).to_path_buf();
         (root, vec![path.to_path_buf()])
     };
     let mut report = Report {
