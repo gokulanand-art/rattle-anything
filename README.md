@@ -22,7 +22,7 @@ tried, and its **contract is proved** for every input.
 > proved, and every other example is tested only. A port is a program of its own, which Python or Node cannot call yet.
 > There is no sandbox.
 
-[Install](#install) · [Try it](#try-it) · [Move a function](#move-a-function) · [Use it with an agent](#use-it-with-an-agent) · [Results](#results) · [Security](#security)
+[Install](#install) · [Try it](#try-it) · [Move a function](#move-a-function) · [Use it with an agent](#use-it-with-an-agent) · [Results](#results) · [Benchmarks](#benchmarks) · [Security](#security)
 
 ## Install
 
@@ -183,11 +183,23 @@ and a contract weaker than the one asked for.
 
 </details>
 
-<details>
-<summary><b>Benchmarks</b></summary>
+## Benchmarks
 
-Small programs that show how fast compiled Rattle is. They do not measure Rattle Anything, or what an application would
-gain from a port. Median wall time in ms, from [`summary.csv`](benchmarks/results/csv/summary.csv):
+Rattle beside Rust, C and C++, in six small programs. Shorter bars are faster.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/benchmark-host-dark.svg">
+  <img alt="Wall times of six programs in Rattle, Rust, C and C++ on the host. The table below has the numbers." src="docs/assets/benchmark-host-light.svg" width="860">
+</picture>
+
+Rattle was in the range of Rust, C and C++, and **not the fastest everywhere**: C was faster at quoting CSV, and Rust at
+integer arithmetic. This shows how fast compiled Rattle is. It does not measure Rattle Anything, or what an application
+would gain from a port.
+
+<details>
+<summary><b>The numbers, with Python</b></summary>
+
+Median wall time in ms, from [`summary.csv`](benchmarks/results/csv/summary.csv):
 
 | Program | Rattle | Rust | C | C++ | Python |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -198,11 +210,12 @@ gain from a port. Median wall time in ms, from [`summary.csv`](benchmarks/result
 | `par_primes`, 1 thread | 20.6 | 20.5 | 29.2 | 30.2 | 343 |
 | `par_primes`, 8 threads | 4.5 | 4.4 | 6.5 | 7.8 | 415 |
 
-Rattle was in the range of Rust, C and C++, and **not the fastest everywhere**. Differences of about 1 ms are below what
-the harness can tell apart. Go was measured in another environment, so it is only in
-[the full report](benchmarks/results/REPORT.md). [How the benchmarks were run](benchmarks/README.md).
+Differences of about 1 ms are below what the harness can tell apart. Go was measured in another environment, so it is
+only in [the full report](benchmarks/results/REPORT.md).
 
 </details>
+
+[How the benchmarks were run](benchmarks/README.md).
 
 ## How it works
 
