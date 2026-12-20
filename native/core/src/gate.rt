@@ -1,0 +1,150 @@
+// Copyright (c) 2026 Gokulanand. MIT License, in LICENSE at the root of this repository.
+//
+// Evidence-based gate logic. Compilation, behavioral tests and formal
+// proofs are separate claims; a unit is PASSED only when every required
+// claim is true. This file is the pure decision core — running the compiler
+// or Bazel is the host boundary's job (Rattle's std cannot start processes).
+
+use crate::state::Status;
+
+/// Complete verification: the port compiled, matched every recorded case and
+/// is proved, and the cases ran on the executable that the proof is about.
+/// The contract is the whole point of asking this core: no caller can be told
+/// `true` while one of the four is missing.
+#[total]
+pub fn complete(compiled: bool, matched: bool, proved: bool, same_executable: bool) -> bool
+    ensures sound {
+        result ≡ true →
+            (compiled ≡ true) × (matched ≡ true) × (proved ≡ true) × (same_executable ≡ true)
+    }
+    ensures exact {
+        compiled ≡ true → matched ≡ true → proved ≡ true → same_executable ≡ true → result ≡ true
+    }
+{
+    if !compiled {
+        return false;
+    }
+    if !matched {
+        return false;
+    }
+    if !proved {
+        return false;
+    }
+    same_executable
+}
+
+/// One evidence claim's outcome. `Unknown` means the check never ran
+/// (usually: its tool is missing), which is not a pass and not a failure.
+#[derive(Clone, Copy, Drop)]
+pub enum Evidence {
+    Unknown,
+    Passed,
+    Failed,
+}
+
+impl Evidence {
+    #[total]
+    pub fn is_passed(self) -> bool {
+        match self {
+            Evidence::Passed => true,
+            _ => false,
+        }
+    }
+
+    #[total]
+    pub fn is_failed(self) -> bool {
+        match self {
+            Evidence::Failed => true,
+            _ => false,
+        }
+    }
+
+    /// The documented spelling.
+    #[total]
+    pub fn name(self) -> &'static str {
+        match self {
+            Evidence::Unknown => "not run",
+            Evidence::Passed => "passed",
+            Evidence::Failed => "failed",
+        }
+    }
+}
+
+/// What a gate run was asked to require, and what each claim came back as.
+#[derive(Drop)]
+pub struct GateInput {
+    pub compilation: Evidence,
+    pub behavior: Evidence,
+    pub proof: Evidence,
+    /// Proofs are required unless the caller lowers the bar out loud.
+    pub require_proof: bool,
+    pub run_compilation: bool,
+    pub run_behavior: bool,
+    /// Whether the recorded cases ran on the file that the proof is about.
+    pub same_executable: bool,
+}
+
+impl GateInput {
+    #[total]
+    pub fn new(require_proof: bool) -> GateInput {
+        GateInput {
+            compilation: Evidence::Unknown,
+            behavior: Evidence::Unknown,
+            proof: Evidence::Unknown,
+            require_proof,
+            run_compilation: true,
+            run_behavior: true,
+            same_executable: false,
+        }
+    }
+
+    /// Complete verified never depends on what was required: a run that
+    /// skipped its proofs can pass, but it is not completely verified.
+    #[total]
+    pub fn complete_verified(&self) -> bool {
+        complete(
+            self.compilation.is_passed(),
+            self.behavior.is_passed(),
+            self.proof.is_passed(),
+            self.same_executable,
+        )
+    }
+
+    #[total]
+    fn requirements_hold(&self) -> bool {
+        if self.run_compilation && !self.compilation.is_passed() {
+            return false;
+        }
+        if self.run_behavior && !self.behavior.is_passed() {
+            return false;
+        }
+        if self.require_proof && !self.proof.is_passed() {
+            return false;
+        }
+        // Proof and behavior about two different programs don't add up.
+        if self.require_proof && self.run_behavior && !self.same_executable {
+            return false;
+        }
+        self.run_compilation || self.run_behavior || self.require_proof
+    }
+
+    /// The gate's status: PASSED when every requirement holds; FAILED when a
+    /// required check ran and failed; BLOCKED otherwise (something required
+    /// never ran, or the proof is about another executable).
+    #[total]
+    pub fn verdict(&self) -> Status {
+        if self.requirements_hold() {
+            return Status::Passed;
+        }
+        if self.run_compilation && self.compilation.is_failed() {
+            return Status::Failed;
+        }
+        if self.run_behavior && self.behavior.is_failed() {
+            return Status::Failed;
+        }
+        if self.require_proof && self.proof.is_failed() {
+            return Status::Failed;
+        }
+        Status::Blocked
+    }
+}

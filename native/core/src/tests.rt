@@ -1,0 +1,54 @@
+// Copyright (c) 2026 Gokulanand. MIT License, in LICENSE at the root of this repository.
+//
+// `rattle_test` in BUILD.bazel runs these, next to the shared vectors in vectors.rt.
+
+use crate::gate::{Evidence, GateInput};
+
+#[test]
+fn a_gate_needs_every_required_evidence() {
+    let mut input = GateInput::new(true);
+    assert!(!input.complete_verified());
+    assert!(input.verdict().name() == "BLOCKED");
+
+    input.compilation = Evidence::Passed;
+    input.behavior = Evidence::Passed;
+    assert!(!input.complete_verified());
+    assert!(input.verdict().name() == "BLOCKED");
+
+    input.proof = Evidence::Passed;
+    assert!(!input.complete_verified());
+    assert!(input.verdict().name() == "BLOCKED");
+
+    input.same_executable = true;
+    assert!(input.complete_verified());
+    assert!(input.verdict().name() == "PASSED");
+}
+
+#[test]
+fn a_failed_required_evidence_fails_the_gate() {
+    let mut input = GateInput::new(true);
+    input.compilation = Evidence::Passed;
+    input.behavior = Evidence::Failed;
+    input.proof = Evidence::Passed;
+    assert!(!input.complete_verified());
+    assert!(input.verdict().name() == "FAILED");
+}
+
+#[test]
+fn no_proof_lowers_the_bar_and_says_so() {
+    let mut input = GateInput::new(false);
+    input.compilation = Evidence::Passed;
+    input.behavior = Evidence::Passed;
+    assert!(!input.complete_verified());
+    assert!(input.verdict().name() == "PASSED");
+    assert!(input.proof.name() == "not run");
+}
+
+#[test]
+fn a_gate_with_nothing_required_is_not_complete() {
+    let mut input = GateInput::new(false);
+    input.run_compilation = false;
+    input.run_behavior = false;
+    assert!(!input.complete_verified());
+    assert!(input.verdict().name() == "BLOCKED");
+}

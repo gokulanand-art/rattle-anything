@@ -1,0 +1,7 @@
+# Rattle comes from a checkout of https://github.com/anthropics/rattle beside this repository. For one
+# elsewhere, pass --override_module=rattle=/path/to/rattle/rattle.
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "../../rattle/rattle",
+)

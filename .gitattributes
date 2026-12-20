@@ -1,0 +1,6 @@
+* text=auto eol=lf
+# Copied byte for byte.
+licenses/** -text
+examples/escape-string-regexp/license -text
+examples/escape-string-regexp/index.* -text
+examples/escape-string-regexp/package.json -text

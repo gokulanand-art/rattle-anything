@@ -1,0 +1,23 @@
+// Copyright (c) 2026 Gokulanand. MIT License, in LICENSE at the root of this repository.
+
+/// What a step or a gate came to.
+#[derive(Clone, Copy, Drop)]
+pub enum Status {
+    NotStarted,
+    Passed,
+    Failed,
+    /// Something that was needed could not run, so there is nothing to say.
+    Blocked,
+}
+
+impl Status {
+    #[total]
+    pub fn name(self) -> &'static str {
+        match self {
+            Status::NotStarted => "NOT_STARTED",
+            Status::Passed => "PASSED",
+            Status::Failed => "FAILED",
+            Status::Blocked => "BLOCKED",
+        }
+    }
+}

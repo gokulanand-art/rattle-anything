@@ -1,0 +1,55 @@
+// Copyright (c) 2026 Gokulanand. MIT License, in LICENSE at the root of this repository.
+//
+// The program that the Rust host asks for a verdict. It is in Rattle's Rust dialect, since it prints.
+// What it answers comes from the core library.
+
+#![dialect(Rust)]
+
+use rattle_anything_core::gate::{Evidence, GateInput};
+use std::env;
+
+const USAGE: &str = "usage: rattle_anything gate-decide <require-proof 0|1> <run-compile 0|1> <run-behavior 0|1> <compilation P|F|U> <behavior P|F|U> <proof P|F|U> <same-executable 0|1>";
+
+fn parse_claim(word: &str) -> Option<Evidence> {
+    match word {
+        "P" => Some(Evidence::Passed),
+        "F" => Some(Evidence::Failed),
+        "U" => Some(Evidence::Unknown),
+        _ => None,
+    }
+}
+
+fn parse_flag(word: &str) -> Option<bool> {
+    match word {
+        "1" => Some(true),
+        "0" => Some(false),
+        _ => None,
+    }
+}
+
+/// A word that it can't read gives no verdict, which the host takes as BLOCKED.
+fn gate_decide(args: &[String]) -> Option<String> {
+    if args.len() != 9 || args[1].as_str() != "gate-decide" {
+        return None;
+    }
+    let mut input = GateInput::new(parse_flag(args[2].as_str())?);
+    input.run_compilation = parse_flag(args[3].as_str())?;
+    input.run_behavior = parse_flag(args[4].as_str())?;
+    input.compilation = parse_claim(args[5].as_str())?;
+    input.behavior = parse_claim(args[6].as_str())?;
+    input.proof = parse_claim(args[7].as_str())?;
+    input.same_executable = parse_flag(args[8].as_str())?;
+    let complete = if input.complete_verified() { "complete" } else { "incomplete" };
+    Some(format!("{} {}", input.verdict().name(), complete))
+}
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    match gate_decide(&args) {
+        Some(answer) => println!("{answer}"),
+        None => {
+            println!("{USAGE}");
+            std::process::exit(2);
+        }
+    }
+}

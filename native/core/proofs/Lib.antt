@@ -1,0 +1,10 @@
+-- Copyright (c) 2026 Gokulanand. MIT License, in LICENSE at the root of this repository.
+-- Proof entry point. The default tactic tries every goal the compiler
+-- generates (the guide's `auto`); goals it leaves are reported by name in
+-- the build output and answered one at a time in files like this one.
+-- Nothing here weakens a contract to get a pass.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic

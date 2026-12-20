@@ -1,0 +1,55 @@
+RATTLE ANYTHING
+Copyright (c) 2026 Gokulanand (gokulanand-art). MIT License, in LICENSE.
+
+Much of this code was written with AI assistance, as the commit messages say.
+
+
+1. Rust Anything
+
+RATTLE ANYTHING began inside a fork of Rust Anything, https://github.com/erkamyaman/rust-anything, taken
+at its commit 2cdee6d424a3ea3a0601bc24a46236bf4d9f3b14 of 16 December 2026.
+Copyright (c) 2026 Erkam Yaman (erkamyaman). MIT License, in licenses/rust-anything/LICENSE-MIT.
+
+This repository has a source tree and a history of its own, and does not contain that fork. What it owes to
+Rust Anything:
+
+  adapted code   src/process.rs, and `Scratch` in tests/common/mod.rs
+  its method     record what the original answers, replay it against a port, try inputs that were not
+                 recorded, and let a gate judge. The MCP server, the `{"$num": ...}` and `{"$int": ...}`
+                 notation for numbers that JSON cannot hold, and several rules about what makes a recording
+                 trustworthy come from the same place. The code for them here is written for this project.
+
+docs/provenance.md says for every part of this repository where it comes from. Rust Anything and its
+author have no part in this project and do not endorse it.
+
+
+2. Rattle and AnTT
+
+Copyright 2026 Anthropic PBC. Apache License 2.0, with their notices, in licenses/rattle/.
+
+RATTLE ANYTHING generates code for Rattle, calls its compiler and its proof system AnTT, and has a core
+written in it. None of Rattle's source is in this repository, and neither is a program that its compiler
+made. Such a program holds parts of Rattle's library: whoever hands one on has to include Rattle's complete
+notices, which are in its own repository.
+
+"Rattle" names the language that this project targets. Anthropic has no part in this project and does not
+endorse it.
+
+
+3. escape-string-regexp 5.0.0
+
+Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com). MIT License, in
+examples/escape-string-regexp/license. index.js, index.d.ts and package.json are copied unchanged from its
+npm package, and the port in examples/escape-string-regexp/rattle-anything/ follows index.js.
+
+
+4. SplitMix64
+
+The random numbers in src/inputs.rs use the algorithm by Sebastiano Vigna, which is in the public domain.
+
+
+5. Crates
+
+The program links crates from crates.io. `python3 scripts/third-party-licenses.py` prints their licences,
+and whoever hands on a built program has to include its output. licenses/crates/ holds the licences of two
+projects whose crates come without one.
