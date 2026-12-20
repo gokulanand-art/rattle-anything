@@ -8,7 +8,7 @@ Cargo.lock	generated	by Cargo; it names the same public crates as other projects
 Cargo.toml	own	new	MIT, Gokulanand	13	3	1
 LICENSE	licence	this project, and Rust Anything	MIT, Erkam Yaman and Gokulanand	16	14	0
 NOTICE	own	new	MIT, Gokulanand	29	0	0
-README.md	own	new	MIT, Gokulanand	115	0	1
+README.md	own	new	MIT, Gokulanand	116	0	1
 SECURITY.md	own	new	MIT, Gokulanand	26	0	0
 benchmarks/README.md	own	new	MIT, Gokulanand	53	1	1
 benchmarks/analyze.py	own	new	MIT, Gokulanand	314	3	3
@@ -88,6 +88,7 @@ docs/assets/evidence-dark.svg	generated	by scripts/readme-assets.py	MIT, Gokulan
 docs/assets/evidence-light.svg	generated	by scripts/readme-assets.py	MIT, Gokulanand	45	0	0
 docs/assets/lifecycle-dark.svg	generated	by scripts/readme-assets.py	MIT, Gokulanand	70	0	0
 docs/assets/lifecycle-light.svg	generated	by scripts/readme-assets.py	MIT, Gokulanand	70	0	0
+docs/assets/logo.png	own	a picture by Gokulanand, cropped	MIT, Gokulanand	-	-	-
 docs/assets/mcp-dark.svg	generated	by scripts/readme-assets.py	MIT, Gokulanand	73	0	0
 docs/assets/mcp-light.svg	generated	by scripts/readme-assets.py	MIT, Gokulanand	73	0	0
 docs/assets/rattle-mark.svg	generated	by scripts/logo.py; the symbol and the letters are drawn there	MIT, Gokulanand	4	0	0
@@ -216,7 +217,7 @@ scripts/mcp-clients.sh	own	new	MIT, Gokulanand	56	0	1
 scripts/mcp-inspector.py	own	new	MIT, Gokulanand	59	0	0
 scripts/native-ci-results.py	own	moved from the fork's scripts/, then adapted	MIT, Gokulanand	66	1	51
 scripts/native-ci.sh	own	moved from the fork's scripts/, then adapted	MIT, Gokulanand	76	0	22
-scripts/provenance.py	own	new	MIT, Gokulanand	94	0	1
+scripts/provenance.py	own	new	MIT, Gokulanand	95	0	1
 scripts/readme-assets.py	own	new	MIT, Gokulanand	226	0	1
 scripts/scripted-model.py	own	new	MIT, Gokulanand	25	0	0
 scripts/third-party-licenses.py	own	moved from the fork's scripts/	MIT, Gokulanand	37	0	31

@@ -75,6 +75,7 @@ ORIGIN = [
     ("benchmarks/*", OWN, "new", MIT),
     ("scripts/native-ci*", OWN, "moved from the fork's scripts/, then adapted", MIT),
     ("scripts/third-party-licenses.py", OWN, "moved from the fork's scripts/", MIT),
+    ("docs/assets/logo.png", OWN, "a picture by Gokulanand, cropped", MIT),
     ("docs/assets/rattle-*.svg", MADE, "by scripts/logo.py; the symbol and the letters are drawn there", MIT),
     ("docs/assets/*.svg", MADE, "by scripts/readme-assets.py", MIT),
     ("scripts/*", OWN, "new", MIT),
@@ -125,7 +126,7 @@ def main():
     rows = ["file\tclass\torigin\tlicence\tlines\tupstream\tfork"]
     for name in names:
         kind, source, terms = origin(name)
-        if name == "docs/provenance.tsv":
+        if name == "docs/provenance.tsv" or name.endswith(".png"):
             counts = ["-"] * 3
         else:
             long = [line for line in lines((ROOT / name).read_text()) if len(line) >= 25]

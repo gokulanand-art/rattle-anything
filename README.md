@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/logo.png" width="140" height="140" alt="The Rattle Anything logo: an orange shield with the letter R">
+</p>
+
 <h1 align="center">Rattle Anything</h1>
 
 <p align="center"><b>Check a Rattle port against the Python or TypeScript function it replaces.</b></p>
