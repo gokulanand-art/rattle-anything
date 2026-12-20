@@ -5,6 +5,11 @@ server behaves with real clients. Nothing here depends on it, and no code was ta
 described in part 2. Part 1 is what was **observed**. Part 2 is what Rattle Anything **does instead**, and
 why. [MCP.md](MCP.md) describes the result.
 
+> **This is the record of the first version**, which had 11 tools, and no prompts or resources. Part 2 is what was
+> planned then. The server now has 25 tools, 7 prompts and resources, in `src/mcp/`, `src/prompts.rs` and
+> `src/resources.rs`: [MCP_CAPABILITY_MATRIX.md](MCP_CAPABILITY_MATRIX.md) goes through all 38 tools of Rust
+> Anything again and says what became of each.
+
 ## 1. Observed in Rust Anything
 
 Source read: the fork this project grew in, at `7f9c68be`, whose `src/mcp.rs` holds Rust Anything's server.

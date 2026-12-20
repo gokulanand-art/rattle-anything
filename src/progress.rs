@@ -88,8 +88,9 @@ pub fn open(dir: &Path, unit: &Unit) -> Vec<Open> {
 /// The digest of everything in a unit that a person or a tool writes before a gate, and of the original.
 /// `None` when a part of it cannot be read.
 pub fn inputs_sha256(dir: &Path, unit: &Unit) -> Option<String> {
-    const RESULTS: [&str; 4] = [
+    const RESULTS: [&str; 5] = [
         gate::STATE_FILE,
+        gate::HISTORY_FILE,
         proof::EVIDENCE_FILE,
         "MODULE.bazel.lock",
         "README.md",
@@ -215,7 +216,17 @@ fn unit_state(dir: &Path) -> UnitState {
 
 /// The folders under `path` that hold a unit, or `path` itself.
 pub fn units(path: &Path) -> Result<Vec<PathBuf>> {
-    fn walk(dir: &Path, out: &mut Vec<PathBuf>) -> Result<()> {
+    units_among(path, &mut usize::MAX.clone())
+}
+
+/// The same, after looking into at most `folders` of them. It is 0 afterwards if there were more.
+pub fn units_among(path: &Path, folders: &mut usize) -> Result<Vec<PathBuf>> {
+    fn walk(dir: &Path, folders: &mut usize, out: &mut Vec<PathBuf>) -> Result<()> {
+        crate::job::check()?;
+        let Some(left) = folders.checked_sub(1) else {
+            return Ok(());
+        };
+        *folders = left;
         if dir.join(MANIFEST).is_file() {
             out.push(dir.to_path_buf());
             return Ok(());
@@ -230,13 +241,13 @@ pub fn units(path: &Path) -> Result<Vec<PathBuf>> {
                 && !name.starts_with("bazel-")
                 && !other.contains(&name.as_ref())
             {
-                walk(&entry.path(), out)?;
+                walk(&entry.path(), folders, out)?;
             }
         }
         Ok(())
     }
     let mut out = Vec::new();
-    walk(path, &mut out)?;
+    walk(path, folders, &mut out)?;
     out.sort();
     Ok(out)
 }

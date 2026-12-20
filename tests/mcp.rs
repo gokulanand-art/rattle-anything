@@ -6,237 +6,40 @@
 mod common;
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Child, ChildStdin, Command, Stdio};
-use std::sync::mpsc::{Receiver, channel};
-use std::time::{Duration, Instant};
+use std::process::Command;
 
-use common::{REFUSED, SOURCE, Scratch, clamp, environment, executable, replay_unit, toolchain};
+use common::server::*;
+use common::{REFUSED, SOURCE, Scratch, clamp, environment, executable, toolchain};
 use serde_json::{Value, json};
 
-/// Long enough for a busy machine. Nothing waits for it unless a test fails.
-const PATIENCE: Duration = Duration::from_secs(60);
-
-const TOOLS: [&str; 11] = [
+const TOOLS: [&str; 25] = [
     "toolchain_status",
     "analyze_project",
     "plan_migration",
     "generate_unit",
+    "inspect_unit",
+    "write_port",
+    "inspect_contracts",
+    "set_contract",
     "refresh_unit",
     "record_original",
+    "inspect_recording",
+    "add_cases",
+    "check_original",
     "compile_unit",
     "replay_unit",
+    "search_differences",
+    "mutate_port",
     "verify_proofs",
     "run_gate",
+    "explain_gate",
+    "gate_history",
+    "inspect_evidence",
     "migration_status",
+    "project_report",
+    "self_test",
 ];
-
-fn command(env: &[(&str, PathBuf)]) -> Command {
-    let mut c = Command::new(env!("CARGO_BIN_EXE_rattle-anything"));
-    c.arg("mcp").current_dir("/");
-    for name in [
-        "RATTLE",
-        "RATTLE_HOME",
-        "RATTLE_ANYTHING_RATTLE_HOME",
-        "RATTLE_ANYTHING_CORE_BIN",
-    ] {
-        c.env_remove(name);
-    }
-    c.env("RATTLE_ANYTHING_RATTLE_BIN", "/nonexistent/rattle");
-    c.envs(env.iter().map(|(k, v)| (k, v)));
-    c
-}
-
-struct Server {
-    child: Child,
-    input: Option<ChildStdin>,
-    lines: Receiver<String>,
-    /// Answers and notifications that came while another was awaited.
-    early: Vec<Value>,
-    id: u64,
-}
-
-impl Server {
-    /// Started, and not yet greeted.
-    fn start(env: &[(&str, PathBuf)]) -> Server {
-        let mut child = command(env)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn()
-            .unwrap();
-        let output = BufReader::new(child.stdout.take().unwrap());
-        let (send, lines) = channel();
-        std::thread::spawn(move || {
-            for line in output.lines() {
-                if send.send(line.unwrap()).is_err() {
-                    return;
-                }
-            }
-        });
-        let input = child.stdin.take();
-        Server {
-            child,
-            input,
-            lines,
-            early: Vec::new(),
-            id: 0,
-        }
-    }
-
-    fn new(env: &[(&str, PathBuf)]) -> Server {
-        let mut server = Server::start(env);
-        server.greet("2025-06-18");
-        server
-    }
-
-    fn greet(&mut self, version: &str) -> Value {
-        let hello = self.ask(
-            "initialize",
-            json!({"protocolVersion": version, "capabilities": {}, "clientInfo": {"name": "test", "version": "0"}}),
-        );
-        self.send(&json!({"jsonrpc": "2.0", "method": "notifications/initialized"}).to_string());
-        hello["result"].clone()
-    }
-
-    fn send(&mut self, line: &str) {
-        writeln!(self.input.as_mut().unwrap(), "{line}").unwrap();
-    }
-
-    fn request(&mut self, method: &str, params: Value) -> u64 {
-        self.id += 1;
-        let id = self.id;
-        self.send(
-            &json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params}).to_string(),
-        );
-        id
-    }
-
-    /// The next message. Every line of standard output has to be one.
-    fn message(&mut self) -> Value {
-        let line = self
-            .lines
-            .recv_timeout(PATIENCE)
-            .expect("the server said nothing");
-        let message: Value =
-            serde_json::from_str(&line).expect("standard output holds only messages");
-        assert_eq!(message["jsonrpc"], "2.0", "{line}");
-        message
-    }
-
-    fn find(&mut self, wanted: impl Fn(&Value) -> bool) -> Value {
-        if let Some(at) = self.early.iter().position(&wanted) {
-            return self.early.remove(at);
-        }
-        loop {
-            let message = self.message();
-            if wanted(&message) {
-                return message;
-            }
-            self.early.push(message);
-        }
-    }
-
-    fn answer(&mut self, id: u64) -> Value {
-        self.find(|m| m["id"] == id)
-    }
-
-    fn ask(&mut self, method: &str, params: Value) -> Value {
-        let id = self.request(method, params);
-        self.answer(id)
-    }
-
-    /// Calls a tool, and gives its result after holding it to what every result promises.
-    fn call(&mut self, name: &str, arguments: Value) -> Value {
-        let reply = self.ask("tools/call", json!({"name": name, "arguments": arguments}));
-        checked(name, &reply["result"])
-    }
-
-    /// Closes the input, and waits for the server to end by itself.
-    fn close(mut self) {
-        drop(self.input.take());
-        assert_eq!(wait(&mut self.child), Some(0));
-        let mut log = String::new();
-        self.child
-            .stderr
-            .take()
-            .unwrap()
-            .read_to_string(&mut log)
-            .unwrap();
-        assert_eq!(log, "");
-        while let Ok(line) = self.lines.try_recv() {
-            serde_json::from_str::<Value>(&line).expect("standard output holds only messages");
-        }
-    }
-}
-
-impl Drop for Server {
-    fn drop(&mut self) {
-        let _ = self.child.kill();
-        let _ = self.child.wait();
-    }
-}
-
-fn wait(child: &mut Child) -> Option<i32> {
-    let end = Instant::now() + PATIENCE;
-    while Instant::now() < end {
-        if let Some(status) = child.try_wait().unwrap() {
-            return status.code();
-        }
-        std::thread::sleep(Duration::from_millis(5));
-    }
-    panic!("the server did not end");
-}
-
-fn checked(name: &str, result: &Value) -> Value {
-    let structured = result["structuredContent"].clone();
-    let text = result["content"][0]["text"]
-        .as_str()
-        .unwrap_or_else(|| panic!("{result}"));
-    assert_eq!(serde_json::from_str::<Value>(text).unwrap(), structured);
-    assert_eq!(structured["tool"], name);
-    let status = structured["status"].as_str().unwrap();
-    let good = match status {
-        "SUCCESS" | "PARTIAL" => true,
-        "FAILED" | "BLOCKED" | "UNSUPPORTED" => false,
-        other => panic!("{other} is no status"),
-    };
-    assert_eq!(result["isError"], !good, "{structured}");
-    assert_eq!(structured["error"].is_null(), good, "{structured}");
-    if !good {
-        assert!(structured["error"]["code"].is_string());
-        assert_ne!(structured["error"]["message"], "");
-    }
-    // Only a gate that verified everything may say so.
-    if structured["evidence"]["complete_verified"] == true {
-        assert_eq!((name, status), ("run_gate", "SUCCESS"));
-    }
-    structured
-}
-
-/// Source, and a unit of `count`, recorded on small numbers. Its port is nobody's yet.
-fn count_unit(server: &mut Server, scratch: &Path) -> Value {
-    std::fs::write(scratch.join("a.py"), SOURCE).unwrap();
-    let arguments = json!({"source": scratch.join("a.py"), "functions": ["count"], "prove": false});
-    let made = server.call("generate_unit", arguments);
-    assert_eq!(made["status"], "PARTIAL", "{made}");
-    let unit = made["result"]["dir"].clone();
-    let recorded = server.call(
-        "record_original",
-        json!({"unit": unit, "cases": 20, "int_low": 0, "int_high": 99}),
-    );
-    assert_eq!(recorded["status"], "SUCCESS", "{recorded}");
-    assert_eq!(recorded["result"]["cases"], 20);
-    unit
-}
-
-/// A driver for `count` that adds `step`.
-fn counter(step: &str) -> String {
-    format!(
-        "#!/bin/sh\ntab=$(printf '\\t')\nwhile IFS=$tab read -r fn n; do\n  [ \"$fn\" = count ] && echo $((n + {step})) || printf 'error\\tUnknownFunction\\n'\ndone\n"
-    )
-}
 
 #[test]
 fn the_handshake_agrees_on_a_version_and_names_this_project() {
@@ -252,7 +55,10 @@ fn the_handshake_agrees_on_a_version_and_names_this_project() {
         assert_eq!(hello["serverInfo"]["name"], "rattle-anything");
         assert_eq!(hello["serverInfo"]["version"], env!("CARGO_PKG_VERSION"));
         // What is not there is not advertised.
-        assert_eq!(hello["capabilities"], json!({"tools": {}}));
+        assert_eq!(
+            hello["capabilities"],
+            json!({"tools": {}, "prompts": {}, "resources": {}})
+        );
         assert!(hello["instructions"].as_str().unwrap().contains("run_gate"));
         assert_eq!(server.ask("ping", json!({}))["result"], json!({}));
         server.close();
@@ -371,7 +177,7 @@ fn every_tool_refuses_wrong_arguments_and_unknown_ones() {
                 .unwrap()
                 .contains("surprise")
         );
-        if name != "toolchain_status" {
+        if !["toolchain_status", "self_test"].contains(&name) {
             let refused = server.call(name, json!({}));
             assert_eq!(refused["error"]["code"], "invalid_arguments", "{refused}");
         }
@@ -840,36 +646,6 @@ fn a_failed_proof_fails_although_the_port_compiles_and_answers() {
         let status = server.call("migration_status", json!({"path": c.unit}));
         assert_eq!(status["result"]["units"][0]["stage"], "failed", "{status}");
         server.close();
-    }
-}
-
-/// An original that is slow to answer, and says when it is at work.
-fn slow_unit(scratch: &Path) -> (PathBuf, PathBuf) {
-    let unit = replay_unit(scratch);
-    let mark = scratch.join("running");
-    let text = format!(
-        "{SOURCE}\nimport os, time\nopen({mark:?}, 'w').write(str(os.getpid()))\ntime.sleep(120)\n"
-    );
-    std::fs::write(scratch.join("a.py"), text).unwrap();
-    (unit, mark)
-}
-
-fn running(mark: &Path) -> u32 {
-    let end = Instant::now() + PATIENCE;
-    while Instant::now() < end {
-        if let Ok(id) = std::fs::read_to_string(mark).unwrap_or_default().parse() {
-            return id;
-        }
-        std::thread::sleep(Duration::from_millis(5));
-    }
-    panic!("the original did not start");
-}
-
-fn gone(id: u32) {
-    let end = Instant::now() + PATIENCE;
-    while Path::new(&format!("/proc/{id}")).exists() {
-        assert!(Instant::now() < end, "process {id} is still there");
-        std::thread::sleep(Duration::from_millis(5));
     }
 }
 

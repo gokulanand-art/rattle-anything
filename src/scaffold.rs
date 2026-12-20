@@ -14,8 +14,7 @@ use crate::unit::{self, Contract, Function, MANIFEST, Param, Refused, Unit};
 use crate::util;
 
 /// What a build and a gate leave in a unit: outputs, and results that hold this machine's paths.
-const GITIGNORE: &str =
-    "/bazel-*\n/build/\n/rattle-state.json\n/proof-evidence.json\n/MODULE.bazel.lock\n";
+const GITIGNORE: &str = "/bazel-*\n/build/\n/rattle-state.json\n/gate-history.jsonl\n/proof-evidence.json\n/MODULE.bazel.lock\n";
 
 #[derive(Clone, Debug, Default)]
 pub struct Options {
@@ -128,6 +127,8 @@ pub fn scaffold(source: &Path, options: &Options) -> Result<Scaffolded> {
         Some(out) => std::path::absolute(out)?,
         None => parent.join("rattle-anything").join(&name),
     };
+    // Also a folder that nobody named can be a link.
+    crate::job::allowed(&out)?;
     let staging = Staging::new(&out)?;
     // Through links, the way back to the source would count the wrong folders.
     let dir = staging.home.join(out.file_name().unwrap_or_default());

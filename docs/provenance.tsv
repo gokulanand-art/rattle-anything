@@ -2,19 +2,89 @@ file	class	origin	licence	lines	upstream	fork
 .gitattributes	own	new	MIT, Gokulanand	3	0	0
 .github/workflows/checks.yml	own	new	MIT, Gokulanand	18	3	4
 .gitignore	own	new	MIT, Gokulanand	0	0	0
-CHANGELOG.md	own	new	MIT, Gokulanand	11	0	0
-CONTRIBUTING.md	own	new	MIT, Gokulanand	14	0	0
+CHANGELOG.md	own	new	MIT, Gokulanand	16	0	0
+CONTRIBUTING.md	own	new	MIT, Gokulanand	20	0	0
 Cargo.lock	generated	by Cargo; it names the same public crates as other projects do	MIT, Gokulanand	399	336	0
 Cargo.toml	own	new	MIT, Gokulanand	13	3	1
 LICENSE	licence	this project, and Rust Anything	MIT, Erkam Yaman and Gokulanand	16	14	0
-NOTICE	own	new	MIT, Gokulanand	28	0	0
-README.md	own	new	MIT, Gokulanand	81	0	1
-SECURITY.md	own	new	MIT, Gokulanand	7	0	0
-docs/MCP.md	own	new	MIT, Gokulanand	129	1	0
-docs/MCP_REFERENCE_ANALYSIS.md	own	new	MIT, Gokulanand	88	0	0
-docs/design.md	own	new	MIT, Gokulanand	67	1	1
+NOTICE	own	new	MIT, Gokulanand	29	0	0
+README.md	own	new	MIT, Gokulanand	103	0	1
+SECURITY.md	own	new	MIT, Gokulanand	26	0	0
+benchmarks/README.md	own	new	MIT, Gokulanand	53	1	1
+benchmarks/analyze.py	own	new	MIT, Gokulanand	314	3	3
+benchmarks/gen_inputs.py	own	new	MIT, Gokulanand	20	1	0
+benchmarks/harness.py	own	new	MIT, Gokulanand	380	2	0
+benchmarks/results/REPORT.md	generated	by benchmarks/analyze.py, from results/raw	MIT, Gokulanand	133	3	2
+benchmarks/results/charts/binary_size.svg	generated	by benchmarks/analyze.py, from results/raw	MIT, Gokulanand	30	0	0
+benchmarks/results/charts/compile_cold.svg	generated	by benchmarks/analyze.py, from results/raw	MIT, Gokulanand	30	0	0
+benchmarks/results/charts/parallel_scaling.svg	generated	by benchmarks/analyze.py, from results/raw	MIT, Gokulanand	73	0	0
+benchmarks/results/charts/peak_rss_medium.svg	generated	by benchmarks/analyze.py, from results/raw	MIT, Gokulanand	90	0	0
+benchmarks/results/charts/runtime_medium.svg	generated	by benchmarks/analyze.py, from results/raw	MIT, Gokulanand	90	0	0
+benchmarks/results/charts/startup_time.svg	generated	by benchmarks/analyze.py, from results/raw	MIT, Gokulanand	33	0	0
+benchmarks/results/csv/compile.csv	generated	by benchmarks/analyze.py, from results/raw	MIT, Gokulanand	37	0	0
+benchmarks/results/csv/parallel.csv	generated	by benchmarks/analyze.py, from results/raw	MIT, Gokulanand	16	0	0
+benchmarks/results/csv/summary.csv	generated	by benchmarks/analyze.py, from results/raw	MIT, Gokulanand	99	0	0
+benchmarks/results/raw/run_20261220T122928Z.jsonl	generated	by benchmarks/harness.py; local paths taken out by benchmarks/sanitize.py	MIT, Gokulanand	192	0	0
+benchmarks/results/raw/run_20261220T123938Z.jsonl	generated	by benchmarks/harness.py; local paths taken out by benchmarks/sanitize.py	MIT, Gokulanand	724	0	0
+benchmarks/results/raw/run_20261220T130518Z.jsonl	generated	by benchmarks/harness.py; local paths taken out by benchmarks/sanitize.py	MIT, Gokulanand	724	0	0
+benchmarks/results/snap-go-python/REPORT.md	generated	by benchmarks/analyze.py, from results/raw	MIT, Gokulanand	71	3	2
+benchmarks/results/snap-go-python/charts/binary_size.svg	generated	by benchmarks/analyze.py, from results/raw	MIT, Gokulanand	18	0	0
+benchmarks/results/snap-go-python/charts/compile_cold.svg	generated	by benchmarks/analyze.py, from results/raw	MIT, Gokulanand	18	0	0
+benchmarks/results/snap-go-python/charts/parallel_scaling.svg	generated	by benchmarks/analyze.py, from results/raw	MIT, Gokulanand	40	0	0
+benchmarks/results/snap-go-python/charts/peak_rss_medium.svg	generated	by benchmarks/analyze.py, from results/raw	MIT, Gokulanand	42	0	0
+benchmarks/results/snap-go-python/charts/runtime_medium.svg	generated	by benchmarks/analyze.py, from results/raw	MIT, Gokulanand	42	0	0
+benchmarks/results/snap-go-python/charts/startup_time.svg	generated	by benchmarks/analyze.py, from results/raw	MIT, Gokulanand	21	0	0
+benchmarks/results/snap-go-python/csv/compile.csv	generated	by benchmarks/analyze.py, from results/raw	MIT, Gokulanand	19	0	0
+benchmarks/results/snap-go-python/csv/parallel.csv	generated	by benchmarks/analyze.py, from results/raw	MIT, Gokulanand	5	0	0
+benchmarks/results/snap-go-python/csv/summary.csv	generated	by benchmarks/analyze.py, from results/raw	MIT, Gokulanand	35	0	0
+benchmarks/run_all.sh	own	new	MIT, Gokulanand	17	0	0
+benchmarks/sanitize.py	own	new	MIT, Gokulanand	32	0	0
+benchmarks/src/c/collatz_sum.c	own	new	MIT, Gokulanand	5	1	0
+benchmarks/src/c/csv_quote.c	own	new; the algorithm is quote_csv_field of examples/python/units.py	MIT, Gokulanand	24	1	0
+benchmarks/src/c/matmul_f64.c	own	new	MIT, Gokulanand	22	1	0
+benchmarks/src/c/par_primes.c	own	new	MIT, Gokulanand	29	1	0
+benchmarks/src/c/sieve_sum.c	own	new	MIT, Gokulanand	14	1	0
+benchmarks/src/c/startup.c	own	new	MIT, Gokulanand	0	0	0
+benchmarks/src/cpp/collatz_sum.cpp	own	new	MIT, Gokulanand	5	1	0
+benchmarks/src/cpp/csv_quote.cpp	own	new; the algorithm is quote_csv_field of examples/python/units.py	MIT, Gokulanand	21	1	0
+benchmarks/src/cpp/matmul_f64.cpp	own	new	MIT, Gokulanand	20	1	0
+benchmarks/src/cpp/par_primes.cpp	own	new	MIT, Gokulanand	25	1	0
+benchmarks/src/cpp/sieve_sum.cpp	own	new	MIT, Gokulanand	15	1	0
+benchmarks/src/cpp/startup.cpp	own	new	MIT, Gokulanand	0	0	0
+benchmarks/src/go/collatz_sum/main.go	own	new	MIT, Gokulanand	3	0	0
+benchmarks/src/go/csv_quote/main.go	own	new; the algorithm is quote_csv_field of examples/python/units.py	MIT, Gokulanand	17	4	0
+benchmarks/src/go/matmul_f64/main.go	own	new	MIT, Gokulanand	9	0	0
+benchmarks/src/go/par_primes/main.go	own	new	MIT, Gokulanand	19	0	0
+benchmarks/src/go/sieve_sum/main.go	own	new	MIT, Gokulanand	11	0	0
+benchmarks/src/go/startup/main.go	own	new	MIT, Gokulanand	0	0	0
+benchmarks/src/python/collatz_sum.py	own	new	MIT, Gokulanand	6	1	0
+benchmarks/src/python/csv_quote.py	own	new; the algorithm is quote_csv_field of examples/python/units.py	MIT, Gokulanand	13	1	0
+benchmarks/src/python/matmul_f64.py	own	new	MIT, Gokulanand	13	1	0
+benchmarks/src/python/par_primes.py	own	new	MIT, Gokulanand	14	1	0
+benchmarks/src/python/sieve_sum.py	own	new	MIT, Gokulanand	13	1	0
+benchmarks/src/python/startup.py	own	new	MIT, Gokulanand	0	0	0
+benchmarks/src/rattle/collatz_sum/src/main.rs	own	new	MIT, Gokulanand	7	0	0
+benchmarks/src/rattle/csv_quote/src/main.rs	own	new; the algorithm is quote_csv_field of examples/python/units.py	MIT, Gokulanand	19	1	1
+benchmarks/src/rattle/matmul_f64/src/main.rs	own	new	MIT, Gokulanand	16	0	0
+benchmarks/src/rattle/par_primes/src/main.rs	own	new	MIT, Gokulanand	16	1	0
+benchmarks/src/rattle/sieve_sum/src/main.rs	own	new	MIT, Gokulanand	14	0	0
+benchmarks/src/rattle/startup/src/main.rs	own	new	MIT, Gokulanand	0	0	0
+benchmarks/src/rust/collatz_sum.rs	own	new	MIT, Gokulanand	7	0	0
+benchmarks/src/rust/csv_quote.rs	own	new; the algorithm is quote_csv_field of examples/python/units.py	MIT, Gokulanand	19	1	1
+benchmarks/src/rust/matmul_f64.rs	own	new	MIT, Gokulanand	16	0	0
+benchmarks/src/rust/par_primes.rs	own	new	MIT, Gokulanand	16	1	0
+benchmarks/src/rust/sieve_sum.rs	own	new	MIT, Gokulanand	13	0	0
+benchmarks/src/rust/startup.rs	own	new	MIT, Gokulanand	0	0	0
+docs/MCP.md	own	new	MIT, Gokulanand	225	0	0
+docs/MCP_CAPABILITY_MATRIX.md	own	new	MIT, Gokulanand	47	0	0
+docs/MCP_REFERENCE_ANALYSIS.md	own	new	MIT, Gokulanand	92	0	0
+docs/design.md	own	new	MIT, Gokulanand	69	1	1
+docs/guides/contracts.md	own	new	MIT, Gokulanand	19	0	4
+docs/guides/results.md	own	new	MIT, Gokulanand	12	0	0
+docs/guides/types.md	own	new	MIT, Gokulanand	15	1	0
+docs/guides/workflow.md	own	new	MIT, Gokulanand	15	0	0
 docs/native-ci.md	own	new	MIT, Gokulanand	13	0	1
-docs/provenance.md	own	new	MIT, Gokulanand	45	0	0
+docs/provenance.md	own	new	MIT, Gokulanand	59	0	0
 docs/provenance.tsv	generated	by scripts/provenance.py	MIT, Gokulanand	-	-	-
 examples/escape-string-regexp/index.d.ts	copied	escape-string-regexp 5.0.0, unchanged	MIT, Sindre Sorhus	7	0	0
 examples/escape-string-regexp/index.js	copied	escape-string-regexp 5.0.0, unchanged	MIT, Sindre Sorhus	6	0	2
@@ -117,48 +187,60 @@ native/core/src/tests.rt	own	moved from the fork's native/, then reduced	MIT, Go
 native/core/src/vectors.rt	generated	by scripts/vectors.py	MIT, Gokulanand	447	0	6
 native/decision-vectors.tsv	own	moved from the fork's native/, then reduced	MIT, Gokulanand	440	0	11
 native/rattle-toolchain.env	own	moved from the fork's native/, then reduced	MIT, Gokulanand	4	0	2
-reports/native-ci/README.md	own	new	MIT, Gokulanand	29	0	0
+reports/RELEASE_HARDENING_PHASE1.md	own	new; written with AI assistance	MIT, Gokulanand	164	2	0
+reports/native-ci/README.md	own	new	MIT, Gokulanand	32	0	0
 reports/native-ci/results.json	generated	by scripts/native-ci.sh	MIT, Gokulanand	64	0	46
+reports/native-ci/working-tree-20261220.json	generated	by scripts/native-ci.sh	MIT, Gokulanand	64	0	46
 reports/performance/README.md	own	new	MIT, Gokulanand	23	0	0
 reports/performance/results.jsonl	generated	by scripts/bench.sh	MIT, Gokulanand	52	0	0
 scripts/bench.sh	own	new	MIT, Gokulanand	55	1	6
-scripts/mcp-client.py	own	new	MIT, Gokulanand	60	0	0
-scripts/mcp-clients.sh	own	new	MIT, Gokulanand	31	0	1
+scripts/mcp-client.py	own	new	MIT, Gokulanand	95	0	0
+scripts/mcp-clients.sh	own	new	MIT, Gokulanand	56	0	1
+scripts/mcp-inspector.py	own	new	MIT, Gokulanand	59	0	0
 scripts/native-ci-results.py	own	moved from the fork's scripts/, then adapted	MIT, Gokulanand	66	1	51
 scripts/native-ci.sh	own	moved from the fork's scripts/, then adapted	MIT, Gokulanand	76	0	22
-scripts/provenance.py	own	new	MIT, Gokulanand	73	0	1
+scripts/provenance.py	own	new	MIT, Gokulanand	92	0	1
+scripts/scripted-model.py	own	new	MIT, Gokulanand	25	0	0
 scripts/third-party-licenses.py	own	moved from the fork's scripts/	MIT, Gokulanand	37	0	31
 scripts/vectors.py	own	new	MIT, Gokulanand	33	1	5
 src/analyze/mod.rs	own	new	MIT, Gokulanand	141	31	0
 src/analyze/python.py	own	new	MIT, Gokulanand	72	1	0
 src/analyze/python.rs	own	new	MIT, Gokulanand	63	3	1
-src/analyze/typescript.rs	own	new	MIT, Gokulanand	239	21	0
-src/commands.rs	own	new	MIT, Gokulanand	351	14	0
+src/analyze/typescript.rs	own	new	MIT, Gokulanand	240	21	0
+src/commands.rs	own	new	MIT, Gokulanand	379	14	1
 src/driver.rs	own	parts moved from the fork's src/codegen_rattle.rs	MIT, Gokulanand	145	29	20
-src/gate.rs	own	parts moved from the fork's src/rattle.rs	MIT, Gokulanand	197	20	63
+src/experiments.rs	own	new; searching for differences, mutating and a self-test are ideas of Rust Anything's	MIT, Gokulanand	388	7	0
+src/gate.rs	own	parts moved from the fork's src/rattle.rs	MIT, Gokulanand	229	24	65
 src/inputs.rs	own	new; its generator is the SplitMix64 algorithm by Sebastiano Vigna	MIT, Gokulanand	126	7	0
-src/job.rs	own	new	MIT, Gokulanand	27	3	0
+src/inspect.rs	own	new	MIT, Gokulanand	446	28	8
+src/job.rs	own	new	MIT, Gokulanand	104	13	0
 src/lib.rs	own	new	MIT, Gokulanand	7	0	0
-src/main.rs	own	new	MIT, Gokulanand	87	12	1
-src/mcp.rs	own	new	MIT, Gokulanand	367	19	0
-src/original.rs	own	new	MIT, Gokulanand	116	14	0
+src/main.rs	own	new	MIT, Gokulanand	146	16	1
+src/mcp/mod.rs	own	new, over the official Rust SDK; its tools were designed after observing Rust Anything's server	MIT, Gokulanand	304	9	0
+src/mcp/tools.rs	own	new, over the official Rust SDK; its tools were designed after observing Rust Anything's server	MIT, Gokulanand	340	25	0
+src/mutants.rs	own	new; mutating ports is an idea of Rust Anything's	MIT, Gokulanand	92	3	0
+src/original.rs	adapted	`Scratch`: Rust Anything, src/harness.rs; the rest is own	MIT, Erkam Yaman and Gokulanand	119	13	0
 src/outcome.rs	own	new	MIT, Gokulanand	55	4	1
 src/plan.rs	own	new	MIT, Gokulanand	104	15	1
 src/process.rs	adapted	Rust Anything, src/process.rs	MIT, Erkam Yaman and Gokulanand	109	25	0
-src/progress.rs	own	new	MIT, Gokulanand	120	16	1
-src/proof.rs	own	moved from the fork's src/rattle_proof.rs	MIT, Gokulanand	461	29	371
-src/recording.rs	own	new	MIT, Gokulanand	138	21	5
-src/replay.rs	own	parts moved from the fork's src/rattle_diff.rs	MIT, Gokulanand	188	12	49
+src/progress.rs	own	new	MIT, Gokulanand	125	16	1
+src/prompts.rs	own	new; that a server offers prompts was seen in Rust Anything	MIT, Gokulanand	174	1	0
+src/proof.rs	own	moved from the fork's src/rattle_proof.rs	MIT, Gokulanand	471	30	367
+src/recording.rs	own	new	MIT, Gokulanand	173	23	6
+src/replay.rs	own	parts moved from the fork's src/rattle_diff.rs; reads Rust Anything's `$num` notation	MIT, Gokulanand	205	12	49
+src/resources.rs	own	new; that a server offers resources was seen in Rust Anything	MIT, Gokulanand	125	5	0
 src/runtime/node.mjs	own	new	MIT, Gokulanand	44	1	0
 src/runtime/python.py	own	new	MIT, Gokulanand	51	1	0
-src/scaffold.rs	own	new	MIT, Gokulanand	161	24	17
+src/scaffold.rs	own	new	MIT, Gokulanand	163	24	16
 src/status.rs	own	parts moved from the fork's src/rattle.rs	MIT, Gokulanand	39	7	15
 src/toolchain.rs	own	moved from the fork's src/rattle.rs	MIT, Gokulanand	225	13	202
 src/types.rs	own	new	MIT, Gokulanand	38	2	2
-src/unit.rs	own	new	MIT, Gokulanand	62	13	8
+src/unit.rs	own	new	MIT, Gokulanand	65	13	8
 src/util.rs	own	new	MIT, Gokulanand	68	13	4
 tests/cli.rs	own	new, with cases from the fork's tests/rattle.rs	MIT, Gokulanand	104	6	1
 tests/common/mod.rs	adapted	Scratch: Rust Anything, tests/common/mod.rs; the rest is own	MIT, Erkam Yaman and Gokulanand	148	15	34
+tests/common/server.rs	own	new	MIT, Gokulanand	127	13	1
 tests/gate.rs	own	new, with cases from the fork's tests/rattle.rs	MIT, Gokulanand	280	7	80
-tests/mcp.rs	own	new	MIT, Gokulanand	525	20	1
+tests/mcp.rs	own	new	MIT, Gokulanand	412	10	0
+tests/mcp_services.rs	own	new	MIT, Gokulanand	731	19	1
 tests/replay.rs	own	new, with cases from the fork's tests/rattle.rs	MIT, Gokulanand	149	3	4

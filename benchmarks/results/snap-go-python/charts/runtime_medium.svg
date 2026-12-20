@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="432" viewBox="0 0 880 432" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif">
+<rect width="880" height="432" fill="#FFFFFF"/>
+<text x="24" y="32" font-size="18" font-weight="700" fill="#111827">Median Execution Time — Medium Workloads (lower is better)</text>
+<text x="24" y="52" font-size="12" fill="#4B5563">Raw log(s): run_20261220T122928Z.jsonl | Measured languages: go, python</text>
+<line x1="175.0" y1="64" x2="175.0" y2="392" stroke="#E5E7EB" stroke-width="1"/>
+<text x="175.0" y="416" font-size="11" text-anchor="middle" fill="#6B7280">0 ms</text>
+<line x1="318.8" y1="64" x2="318.8" y2="392" stroke="#E5E7EB" stroke-width="1"/>
+<text x="318.8" y="416" font-size="11" text-anchor="middle" fill="#6B7280">295 ms</text>
+<line x1="462.5" y1="64" x2="462.5" y2="392" stroke="#E5E7EB" stroke-width="1"/>
+<text x="462.5" y="416" font-size="11" text-anchor="middle" fill="#6B7280">590 ms</text>
+<line x1="606.2" y1="64" x2="606.2" y2="392" stroke="#E5E7EB" stroke-width="1"/>
+<text x="606.2" y="416" font-size="11" text-anchor="middle" fill="#6B7280">886 ms</text>
+<line x1="750.0" y1="64" x2="750.0" y2="392" stroke="#E5E7EB" stroke-width="1"/>
+<text x="750.0" y="416" font-size="11" text-anchor="middle" fill="#6B7280">1.18e+03 ms</text>
+<text x="24" y="87" font-size="13" font-weight="600" fill="#1F2937">collatz_sum (medium)</text>
+<text x="165" y="87" font-size="11" text-anchor="end" fill="#374151">Go</text>
+<rect x="175" y="72" width="25.1" height="22" rx="3" fill="#0891B2"/>
+<text x="208.1" y="87" font-size="11" fill="#111827">51.47 ms</text>
+<text x="165" y="115" font-size="11" text-anchor="end" fill="#374151">Python 3</text>
+<rect x="175" y="100" width="575.0" height="22" rx="3" fill="#16A34A"/>
+<text x="758.0" y="115" font-size="11" fill="#111827">1181 ms</text>
+<text x="24" y="167" font-size="13" font-weight="600" fill="#1F2937">csv_quote (medium)</text>
+<text x="165" y="167" font-size="11" text-anchor="end" fill="#374151">Go</text>
+<rect x="175" y="152" width="9.9" height="22" rx="3" fill="#0891B2"/>
+<text x="192.9" y="167" font-size="11" fill="#111827">20.42 ms</text>
+<text x="165" y="195" font-size="11" text-anchor="end" fill="#374151">Python 3</text>
+<rect x="175" y="180" width="166.8" height="22" rx="3" fill="#16A34A"/>
+<text x="349.8" y="195" font-size="11" fill="#111827">342.5 ms</text>
+<text x="24" y="247" font-size="13" font-weight="600" fill="#1F2937">sieve_sum (medium)</text>
+<text x="165" y="247" font-size="11" text-anchor="end" fill="#374151">Go</text>
+<rect x="175" y="232" width="9.5" height="22" rx="3" fill="#0891B2"/>
+<text x="192.5" y="247" font-size="11" fill="#111827">19.43 ms</text>
+<text x="165" y="275" font-size="11" text-anchor="end" fill="#374151">Python 3</text>
+<rect x="175" y="260" width="62.3" height="22" rx="3" fill="#16A34A"/>
+<text x="245.3" y="275" font-size="11" fill="#111827">127.8 ms</text>
+<text x="24" y="327" font-size="13" font-weight="600" fill="#1F2937">matmul_f64 (medium)</text>
+<text x="165" y="327" font-size="11" text-anchor="end" fill="#374151">Go</text>
+<rect x="175" y="312" width="2.2" height="22" rx="3" fill="#0891B2"/>
+<text x="185.2" y="327" font-size="11" fill="#111827">4.449 ms</text>
+<text x="165" y="355" font-size="11" text-anchor="end" fill="#374151">Python 3</text>
+<rect x="175" y="340" width="47.7" height="22" rx="3" fill="#16A34A"/>
+<text x="230.7" y="355" font-size="11" fill="#111827">98 ms</text>
+</svg>

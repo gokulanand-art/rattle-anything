@@ -1,0 +1,19 @@
+lang,workload,ok,opt_mode,cold_wall_s,cold_cpu_s,cold_peak_rss_kib,inc_mode,inc_median_s,source_bytes,binary_bytes,stripped_bytes
+go,collatz_sum,True,release,2.045426,10.894321,320832,go build (warm GOCACHE),0.123013,566,2412097,1597016
+go,csv_quote,True,release,2.070061,11.16819,321192,,,1326,2431178,1609304
+go,matmul_f64,True,release,2.020272,10.746144,317952,,,1000,2412490,1597016
+go,par_primes,True,release,2.007848,10.820675,319488,,,1524,2429025,1609304
+go,sieve_sum,True,release,2.030065,10.724433,336000,,,1097,2412597,1596984
+go,startup,True,release,3.45901,17.60687,329472,,,63,2392601,1584632
+python,collatz_sum,True,release,,,,,,624,,
+python,csv_quote,True,release,,,,,,1235,,
+python,matmul_f64,True,release,,,,,,1033,,
+python,par_primes,True,release,,,,,,1282,,
+python,sieve_sum,True,release,,,,,,1094,,
+python,startup,True,release,,,,,,35,,
+rattle,collatz_sum,False,release,0.00356,0.005587,27152,,,766,,
+rattle,csv_quote,False,release,0.003489,0.004736,27152,,,1472,,
+rattle,matmul_f64,False,release,0.003453,0.004555,27152,,,1525,,
+rattle,par_primes,False,release,0.003573,0.005041,27152,,,1718,,
+rattle,sieve_sum,False,release,0.003449,0.004954,27152,,,1403,,
+rattle,startup,False,release,0.007066,0.009787,27152,,,34,,

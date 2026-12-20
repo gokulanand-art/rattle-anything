@@ -1,46 +1,21 @@
-//! The MCP server. The protocol is the official Rust SDK's (`rmcp`), over standard input and output. This
-//! file holds the list of tools, the types of their arguments, and the one form of every result. What a
-//! tool does is in [`crate::commands`], which the command line calls too.
+//! The tools: the types of their arguments, what each touches, and the operation that it stands for.
 
-use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
-use std::time::{Duration, Instant};
+use std::sync::{Arc, OnceLock};
 
 use anyhow::Result;
-use rmcp::model::{
-    CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, ErrorCode,
-    Implementation, JsonObject, ListToolsResult, PaginatedRequestParams, ProgressNotificationParam,
-    ServerCapabilities, ServerConfig, Tool, ToolAnnotations,
-};
-use rmcp::service::RequestContext;
-use rmcp::{ErrorData, RoleServer, ServerHandler, ServiceExt};
+use rmcp::model::{JsonObject, Tool, ToolAnnotations};
 use schemars::JsonSchema;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
+use super::ENVELOPE;
 use crate::commands::{self, Answer, Page};
 use crate::gate::{GateOptions, HELD_OUT_CASES};
-use crate::job::Job;
-use crate::outcome::{Evidence, Next, Verdict, class, stop};
-use crate::{recording, scaffold, util};
-
-const INSTRUCTIONS: &str = "Rattle Anything moves Python and TypeScript functions to Rattle, compares each \
-port with its original, and has contracts about it proved by Rattle and AnTT. Order of work: \
-plan_migration, generate_unit, record_original, write the port (and, for a unit with proofs, its contracts \
-in rattle-anything.json, then refresh_unit), run_gate. You write the port and the contracts with your own \
-file tools: nothing here translates code. Read `status` in every result. Only SUCCESS from run_gate, with \
-`evidence.complete_verified`, means a verified migration. BLOCKED means that something could not run, and \
-claims nothing. `evidence.tested` is about inputs that were tried, `evidence.proved` about the contracts. \
-Edit only the port, its specs and proofs, and the contracts. A person has to read the contracts: no tool \
-can say that they describe the original. Give absolute paths.";
-
-/// How often a call that takes long says that it is still there.
-const HEARTBEAT: Duration = Duration::from_secs(5);
-/// How long the server waits, at its end, for the programs that it stops.
-const FAREWELL: Duration = Duration::from_secs(3);
+use crate::outcome::{Verdict, stop};
+use crate::unit::Clause;
+use crate::{experiments, inputs, inspect, recording, scaffold};
 
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -140,17 +115,170 @@ struct StatusArguments {
     path: PathBuf,
 }
 
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct InspectArguments {
+    /// The unit's folder, which holds rattle-anything.json
+    unit: PathBuf,
+    /// Return the text of these files instead of the port's, by their paths in the unit
+    files: Option<Vec<String>>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct WriteArguments {
+    /// The unit's folder, which holds rattle-anything.json
+    unit: PathBuf,
+    /// The whole text of the file
+    content: String,
+    /// The file, by its path in the unit (default: the port). A bound unit may hold port/src/*.rt and *.antt in port/specs, port/proofs and port/lemmas
+    path: Option<String>,
+    /// Write only if the file still has this SHA-256, as inspect_unit gave it
+    expected_sha256: Option<String>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct ContractsArguments {
+    /// The unit's folder, which holds rattle-anything.json
+    unit: PathBuf,
+    /// Only this function
+    function: Option<String>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct ClauseArgument {
+    /// The clause's name, a Rattle identifier
+    name: String,
+    /// The AnTT proposition over the parameters and `result`, on one line
+    clause: String,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct SetContractArguments {
+    /// The unit's folder, which holds rattle-anything.json
+    unit: PathBuf,
+    /// The function whose contract this is
+    function: String,
+    /// All of the contract's clauses. They replace the ones that are there
+    ensures: Vec<ClauseArgument>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct RecordingArguments {
+    /// The unit's folder, which holds rattle-anything.json
+    unit: PathBuf,
+    /// Show this many cases of each function (default 3, at most 20)
+    #[schemars(range(max = 20))]
+    examples: Option<u32>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct CaseArgument {
+    /// The function's name
+    #[serde(rename = "fn")]
+    function: String,
+    /// Its arguments, in order
+    #[schemars(extend("items" = {}))]
+    args: Vec<Value>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct AddCasesArguments {
+    /// The unit's folder, which holds rattle-anything.json
+    unit: PathBuf,
+    /// Inputs for the original, at most 1000
+    cases: Vec<CaseArgument>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct SearchArguments {
+    /// The unit's folder, which holds rattle-anything.json
+    unit: PathBuf,
+    /// Look for this long after compiling (default 30, at most 600)
+    #[schemars(range(min = 1, max = 600))]
+    seconds: Option<u32>,
+    /// New inputs per function in each round (default 200, at most 2000)
+    #[schemars(range(min = 1, max = 2000))]
+    inputs: Option<u32>,
+    /// Begin with the inputs of an earlier search, by the seed that it reported
+    seed: Option<u64>,
+    /// Add the inputs that differ to the recording (default false)
+    keep: Option<bool>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct MutateArguments {
+    /// The unit's folder, which holds rattle-anything.json
+    unit: PathBuf,
+    /// Try at most this many faults, from all over the port (default 20, at most 200)
+    #[schemars(range(min = 1, max = 200))]
+    limit: Option<u32>,
+    /// Also try to prove each faulty port, which takes much longer (default false)
+    prove: Option<bool>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct HistoryArguments {
+    /// The unit's folder, which holds rattle-anything.json
+    unit: PathBuf,
+    /// Show at most this many gates, the newest first (default 20)
+    #[schemars(range(min = 1))]
+    limit: Option<u32>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct ReportArguments {
+    /// A unit's folder, or a folder with units below it
+    path: PathBuf,
+    /// Also write the report to this .md file, which must not exist or be an earlier report
+    out: Option<PathBuf>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct SelfTestArguments {
+    /// Also test the proofs and the gate, which needs Rattle and takes minutes (default false)
+    prove: Option<bool>,
+}
+
 fn invalid(message: impl Into<String>) -> anyhow::Error {
     stop(Verdict::Failed, "invalid_arguments", message)
 }
 
-type Call = Box<dyn Fn(JsonObject) -> Result<Answer> + Send + Sync>;
+/// A number that has to be within limits, or its default.
+fn within(name: &str, given: Option<u32>, default: u32, (low, high): (u32, u32)) -> Result<usize> {
+    let n = given.unwrap_or(default);
+    if !(low..=high).contains(&n) {
+        return Err(invalid(format!("`{name}` has to be from {low} to {high}")));
+    }
+    Ok(n as usize)
+}
 
-struct Entry {
-    tool: Tool,
-    /// The same operation on the command line.
-    command: &'static str,
-    call: Call,
+pub type Call = Box<dyn Fn(JsonObject) -> Result<Answer> + Send + Sync>;
+
+pub struct Entry {
+    pub tool: Tool,
+    /// The same operation on the command line. An agent without an editor writes a port by a tool; a
+    /// person has an editor, and no command for it.
+    pub command: &'static str,
+    pub call: Call,
+    touches: Touches,
+}
+
+impl Entry {
+    pub fn reads_only(&self) -> bool {
+        self.touches == Touches::Nothing
+    }
 }
 
 /// What a tool touches, for clients that ask before some calls.
@@ -160,6 +288,8 @@ enum Touches {
     Nothing,
     /// Writes files that are its own.
     Files,
+    /// Replaces text that somebody wrote.
+    Written,
     /// Also runs the project's code, or a compiler on it.
     Code,
 }
@@ -179,7 +309,7 @@ fn entry<A: DeserializeOwned + JsonSchema + 'static>(
     tool.annotations = Some(ToolAnnotations::from_raw(
         Some(title.to_string()),
         Some(touches == Touches::Nothing),
-        Some(false),
+        Some(touches == Touches::Written),
         Some(name != "generate_unit"),
         // The code that it runs can do anything.
         Some(touches == Touches::Code),
@@ -192,6 +322,7 @@ fn entry<A: DeserializeOwned + JsonSchema + 'static>(
         tool,
         command,
         call: Box::new(call),
+        touches,
     }
 }
 
@@ -206,7 +337,14 @@ fn refusal(error: &serde_path_to_error::Error<serde_json::Error>) -> String {
 
 /// What a client gets to see of an argument type: types that it can check, and nothing about Rust's.
 fn input_schema<A: JsonSchema>() -> JsonObject {
-    let mut schema = match schemars::schema_for!(A).to_value() {
+    let mut settings = schemars::generate::SchemaSettings::draft2020_12();
+    // Some clients do not follow references.
+    settings.inline_subschemas = true;
+    let mut schema = match settings
+        .into_generator()
+        .into_root_schema_for::<A>()
+        .to_value()
+    {
         Value::Object(schema) => schema,
         _ => JsonObject::new(),
     };
@@ -234,7 +372,7 @@ fn input_schema<A: JsonSchema>() -> JsonObject {
 }
 
 /// One form for the result of every tool.
-fn output_schema() -> Arc<JsonObject> {
+pub fn output_schema() -> Arc<JsonObject> {
     static SCHEMA: OnceLock<Arc<JsonObject>> = OnceLock::new();
     // Branches with one type each, since some clients cannot read a list of types.
     let or_null = |schema: Value| json!([schema, {"type": "null"}]);
@@ -309,7 +447,7 @@ fn output_schema() -> Arc<JsonObject> {
     SCHEMA.get_or_init(made).clone()
 }
 
-fn registry() -> &'static [Entry] {
+pub fn registry() -> &'static [Entry] {
     static REGISTRY: OnceLock<Vec<Entry>> = OnceLock::new();
     REGISTRY.get_or_init(|| {
         vec![
@@ -346,6 +484,35 @@ fn registry() -> &'static [Entry] {
                 },
             ),
             entry(
+                ("inspect_unit", "inspect", "Inspect a unit"),
+                Touches::Nothing,
+                "Read a unit: each function with its Rattle signature beside the code of the original, every file with its role, digest and whether it is still as generated, and the text of the port or of the files that you name. Runs nothing.",
+                |a: InspectArguments| inspect::unit(&a.unit, &a.files.unwrap_or_default()),
+            ),
+            entry(
+                ("write_port", "write-port", "Write a port"),
+                Touches::Written,
+                "Write one file of a port: the Rattle implementation, or a spec, proof or lemma of it. Refuses every other file, since the rest of a unit is generated or recorded. Give `expected_sha256` so that no other edit is lost. Compiles and checks nothing. PARTIAL while a function body or a contract is still missing.",
+                |a: WriteArguments| {
+                    inspect::write(&a.unit, a.path.as_deref(), &a.content, a.expected_sha256.as_deref())
+                },
+            ),
+            entry(
+                ("inspect_contracts", "contracts", "Inspect contracts"),
+                Touches::Nothing,
+                "Read what the contracts of a unit claim: each clause, problems that can be seen without a proof, parameters that no clause mentions, the trivial bodies that will be tried, and whether the last proof was about these clauses. PARTIAL while a contract is missing or wrong. Proves nothing.",
+                |a: ContractsArguments| inspect::contracts(&a.unit, a.function.as_deref()),
+            ),
+            entry(
+                ("set_contract", "contract", "Write a contract"),
+                Touches::Written,
+                "Replace the contract of one function by named `ensures` clauses, check them, and write the generated files that state them. Reports which earlier clauses are gone. A refused contract changes nothing. Proves nothing. rattle-anything://guide/contracts says how to write one.",
+                |a: SetContractArguments| {
+                    let ensures = a.ensures.into_iter().map(|c| Clause { name: c.name, clause: c.clause });
+                    inspect::set_contract(&a.unit, &a.function, ensures.collect())
+                },
+            ),
+            entry(
                 ("refresh_unit", "refresh", "Regenerate a unit's files"),
                 Touches::Files,
                 "Write a unit's generated files again after a change to its rattle-anything.json, such as a new contract, and return the code. Never changes the port. PARTIAL while a port or contract is missing.",
@@ -373,6 +540,33 @@ fn registry() -> &'static [Entry] {
                 },
             ),
             entry(
+                ("inspect_recording", "cases", "Inspect a recording"),
+                Touches::Nothing,
+                "Read what the recorded cases of a unit cover: per function the number of cases and of different answers, the errors by type, the range of each parameter, examples, and gaps such as a parameter that is never negative. FAILED when the recording was edited or is about another original. Runs nothing.",
+                |a: RecordingArguments| {
+                    let examples = within("examples", a.examples, 3, (0, 20))?;
+                    inspect::recorded(&a.unit, examples)
+                },
+            ),
+            entry(
+                ("add_cases", "add-cases", "Add cases to a recording"),
+                Touches::Code,
+                "Ask the original about inputs of your choice, and add its answers to the recording, such as boundaries that inspect_recording names as gaps. You give inputs, never answers. record_original replaces them later. Runs the project's code with your rights.",
+                |a: AddCasesArguments| {
+                    if a.cases.is_empty() || a.cases.len() > 1000 {
+                        return Err(invalid("`cases` has to hold 1 to 1000 inputs"));
+                    }
+                    let cases = a.cases.into_iter().map(|c| inputs::case(&c.function, c.args));
+                    experiments::add_cases(&a.unit, &cases.collect::<Vec<_>>())
+                },
+            ),
+            entry(
+                ("check_original", "check-original", "Check the original again"),
+                Touches::Code,
+                "Ask the original every recorded input again, and compare with what it answered when it was recorded. FAILED lists the answers that changed, so the port has to follow or the function is not steady. PARTIAL when only its files changed. Changes nothing. Runs the project's code with your rights.",
+                |a: UnitArguments| experiments::check_original(&a.unit),
+            ),
+            entry(
                 ("compile_unit", "compile", "Compile a port"),
                 Touches::Code,
                 "Compile a unit's port with the Rattle compiler, without proofs. SUCCESS says only that it compiles. BLOCKED when the toolchain is missing; FAILED carries the compiler's output.",
@@ -385,6 +579,29 @@ fn registry() -> &'static [Entry] {
                 |a: ReplayArguments| {
                     let unseen = a.unseen_inputs.map_or(HELD_OUT_CASES, |n| n as usize);
                     commands::replay(&a.unit, unseen, a.unseen_seed)
+                },
+            ),
+            entry(
+                ("search_differences", "search", "Search for differences"),
+                Touches::Code,
+                "Compile the port, and try new inputs round after round until it differs from the original or the time is up, then make the input that differs as small as it can. FAILED holds that input with both answers; SUCCESS says how many inputs were tried, and is no proof. Runs the project's code with your rights.",
+                |a: SearchArguments| {
+                    let options = experiments::Search {
+                        seconds: within("seconds", a.seconds, 30, (1, 600))? as u64,
+                        inputs: within("inputs", a.inputs, 200, (1, 2000))?,
+                        seed: a.seed,
+                        keep: a.keep.unwrap_or(false),
+                    };
+                    experiments::search(&a.unit, &options)
+                },
+            ),
+            entry(
+                ("mutate_port", "mutate", "Put faults in a port"),
+                Touches::Code,
+                "Put one small fault at a time in a copy of a port that matches its original, and see whether the recorded cases notice it and, with `prove`, whether the contracts refuse it. A fault that gets through shows a missing case or a weak contract, or changes nothing. PARTIAL when any did. The unit is not touched.",
+                |a: MutateArguments| {
+                    let limit = within("limit", a.limit, 20, (1, 200))?;
+                    experiments::mutate(&a.unit, limit, a.prove.unwrap_or(false))
                 },
             ),
             entry(
@@ -409,359 +626,44 @@ fn registry() -> &'static [Entry] {
                 },
             ),
             entry(
+                ("explain_gate", "explain-error", "Explain a gate"),
+                Touches::Nothing,
+                "Read why the last gate of a unit did not pass: each open check with the words of the compiler, the prover or the comparison, whether that is still about the current code, and which tool to call next. Runs nothing.",
+                |a: UnitArguments| commands::explain(&a.unit),
+            ),
+            entry(
+                ("gate_history", "history", "Gate history"),
+                Touches::Nothing,
+                "Read the results of a unit's earlier gates, the newest first: what was compiled, tested and proved, which checks were open, and the digests of what each was about. A plain file that anyone can edit, so it is a log and no verdict.",
+                |a: HistoryArguments| {
+                    let limit = within("limit", a.limit, 20, (1, u32::MAX))?;
+                    inspect::history(&a.unit, limit)
+                },
+            ),
+            entry(
+                ("inspect_evidence", "evidence", "Inspect evidence"),
+                Touches::Nothing,
+                "Hold the saved proof evidence and the last gate of a unit against the files as they are now: recording, sources, contracts, proved executable, toolchain, trivial bodies. SUCCESS when every check still holds, PARTIAL with the ones that do not, BLOCKED when there is no evidence. Runs nothing; only run_gate gives a verdict.",
+                |a: UnitArguments| inspect::evidence(&a.unit),
+            ),
+            entry(
                 ("migration_status", "status", "Migration status"),
                 Touches::Nothing,
                 "How far each unit in a folder is: its stage, blockers, the last gate's result and whether that is still about the current code, and the next tool to call or file to write. Reads files and runs nothing, so it gives no verdict of its own. SUCCESS only when every unit's last gate verified it completely.",
                 |a: StatusArguments| commands::status(&a.path),
             ),
+            entry(
+                ("project_report", "report", "Report on a project"),
+                Touches::Files,
+                "Write up every unit of a folder as Markdown for a reviewer: what is compiled, tested and proved, the contracts, what is open, and what the proofs do not establish. Returns the text, and writes it to `out` if you ask. Replaces only an earlier report. Runs nothing.",
+                |a: ReportArguments| inspect::report(&a.path, a.out.as_deref()),
+            ),
+            entry(
+                ("self_test", "selftest", "Test the checks"),
+                Touches::Code,
+                "Make a small unit of this tool's own in a temporary folder, plant known faults (edited recordings, wrong ports, and with `prove` a weak contract and an edited generated file), and check that each is refused for the right reason. PARTIAL without `prove`, BLOCKED without Rattle. Touches no project.",
+                |a: SelfTestArguments| experiments::selftest(a.prove.unwrap_or(false)),
+            ),
         ]
     })
-}
-
-const ENVELOPE: &str = "rattle-anything/result@1";
-
-fn next(next: Next) -> Value {
-    match next {
-        Next::Run {
-            command,
-            arguments,
-            why,
-        } => {
-            let tool = registry().iter().find(|e| e.command == command);
-            json!({"tool": tool.map_or(command, |e| &e.tool.name), "arguments": arguments, "why": why})
-        }
-        Next::Edit { path, why } => json!({"edit": path, "why": why}),
-    }
-}
-
-/// The result of a call, in the form that [`output_schema`] describes.
-fn envelope(tool: &str, answer: Result<Answer>, started_at: &str, elapsed: Duration) -> Value {
-    let execution = json!({
-        "server": env!("CARGO_PKG_NAME"), "version": env!("CARGO_PKG_VERSION"),
-        "started_at": started_at, "elapsed_ms": elapsed.as_millis() as u64,
-    });
-    match answer {
-        Ok(a) => json!({
-            "schema": ENVELOPE,
-            "tool": tool,
-            "status": a.verdict,
-            "summary": a.summary,
-            "evidence": a.evidence,
-            "result": a.json,
-            "artifacts": a.artifacts,
-            "warnings": a.warnings,
-            "next": a.next.into_iter().map(next).collect::<Vec<_>>(),
-            "error": a.code.map(|code| json!({"code": code, "message": a.text.trim_end()})),
-            "execution": execution,
-        }),
-        Err(e) => {
-            let (verdict, code) = class(&e);
-            let message = format!("{e:#}");
-            json!({
-                "schema": ENVELOPE,
-                "tool": tool,
-                "status": verdict,
-                "summary": message.lines().next().unwrap_or_default(),
-                "evidence": Evidence::default(),
-                "result": null,
-                "artifacts": [],
-                "warnings": [],
-                "next": [],
-                "error": {"code": code, "message": message},
-                "execution": execution,
-            })
-        }
-    }
-}
-
-fn result(envelope: Value) -> CallToolResult {
-    let good = [Verdict::Success, Verdict::Partial]
-        .iter()
-        .any(|v| json!(v) == envelope["status"]);
-    let mut result = CallToolResult::success(vec![ContentBlock::text(envelope.to_string())]);
-    result.structured_content = Some(envelope);
-    result.is_error = Some(!good);
-    result
-}
-
-/// The calls that run now, so that the end of the server is the end of them too.
-#[derive(Clone, Default)]
-struct Running(Arc<Mutex<HashMap<u64, Job>>>);
-
-impl Running {
-    fn jobs(&self) -> MutexGuard<'_, HashMap<u64, Job>> {
-        self.0.lock().unwrap_or_else(PoisonError::into_inner)
-    }
-
-    /// The job is in the list until what this returns is dropped.
-    fn add(&self, job: Job) -> impl Drop + Send + use<> {
-        struct Done(Running, u64);
-        impl Drop for Done {
-            fn drop(&mut self) {
-                self.0.jobs().remove(&self.1);
-            }
-        }
-        static NEXT: AtomicU64 = AtomicU64::new(0);
-        let id = NEXT.fetch_add(1, Ordering::Relaxed);
-        self.jobs().insert(id, job);
-        Done(self.clone(), id)
-    }
-
-    async fn end(&self) {
-        let end = Instant::now() + FAREWELL;
-        while Instant::now() < end {
-            let left = {
-                let jobs = self.jobs();
-                jobs.values().for_each(Job::cancel);
-                jobs.len()
-            };
-            if left == 0 {
-                return;
-            }
-            tokio::time::sleep(Duration::from_millis(10)).await;
-        }
-    }
-}
-
-struct Server {
-    running: Running,
-}
-
-impl ServerHandler for Server {
-    fn get_info(&self) -> ServerConfig {
-        ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
-            .with_server_info(
-                Implementation::new(env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"))
-                    .with_title("Rattle Anything"),
-            )
-            .with_instructions(INSTRUCTIONS)
-    }
-
-    fn get_tool(&self, name: &str) -> Option<Tool> {
-        let entry = registry().iter().find(|e| e.tool.name == name)?;
-        Some(entry.tool.clone())
-    }
-
-    async fn list_tools(
-        &self,
-        _: Option<PaginatedRequestParams>,
-        _: RequestContext<RoleServer>,
-    ) -> Result<ListToolsResult, ErrorData> {
-        let tools = registry().iter().map(|e| e.tool.clone()).collect();
-        Ok(ListToolsResult::with_all_items(tools))
-    }
-
-    async fn call_tool(
-        &self,
-        request: CallToolRequestParams,
-        context: RequestContext<RoleServer>,
-    ) -> Result<CallToolResponse, ErrorData> {
-        let Some(entry) = registry().iter().find(|e| e.tool.name == request.name) else {
-            let message = format!("there is no tool `{}`", request.name);
-            return Err(ErrorData::new(ErrorCode::INVALID_PARAMS, message, None));
-        };
-        let (begun, started_at) = (Instant::now(), util::now());
-        let job = Job::default();
-        let listed = self.running.add(job.clone());
-        let arguments = request.arguments.unwrap_or_default();
-        let mut work = {
-            let job = job.clone();
-            tokio::task::spawn_blocking(move || {
-                let _listed = listed;
-                job.run(|| (entry.call)(arguments))
-            })
-        };
-        let token = context.meta.get_progress_token();
-        let mut beats = tokio::time::interval(HEARTBEAT);
-        let ended = loop {
-            tokio::select! {
-                ended = &mut work => break ended,
-                () = context.ct.cancelled() => {
-                    job.cancel();
-                    // The SDK drops the answer to a request that was cancelled.
-                    break work.await;
-                }
-                _ = beats.tick(), if token.is_some() => {
-                    let Some(token) = token.clone() else { continue };
-                    let seconds = begun.elapsed().as_secs();
-                    let stage = job.stage();
-                    let stage = if stage.is_empty() { "starting" } else { &stage };
-                    let progress = ProgressNotificationParam::new(token, begun.elapsed().as_secs_f64())
-                        .with_message(format!("{stage} ({seconds} s)"));
-                    let _ = context.peer.notify_progress(progress).await;
-                }
-            }
-        };
-        let answer = ended.unwrap_or_else(|_| {
-            let message =
-                "the server met an error of its own; its log on standard error says where";
-            Err(stop(Verdict::Failed, "internal_error", message))
-        });
-        Ok(result(envelope(
-            entry.tool.name.as_ref(),
-            answer,
-            &started_at,
-            begun.elapsed(),
-        ))
-        .into())
-    }
-}
-
-/// Resolves when the system asks this process to end.
-async fn asked_to_end() {
-    #[cfg(unix)]
-    {
-        use tokio::signal::unix::{SignalKind, signal};
-        let (Ok(mut term), Ok(mut int), Ok(mut hup)) = (
-            signal(SignalKind::terminate()),
-            signal(SignalKind::interrupt()),
-            signal(SignalKind::hangup()),
-        ) else {
-            return std::future::pending().await;
-        };
-        tokio::select! {
-            _ = term.recv() => {}
-            _ = int.recv() => {}
-            _ = hup.recv() => {}
-        }
-    }
-    #[cfg(not(unix))]
-    if tokio::signal::ctrl_c().await.is_err() {
-        std::future::pending::<()>().await;
-    }
-}
-
-/// Serves until the input ends or the system asks the process to stop. Nothing but protocol messages goes
-/// to standard output: every program that a tool starts writes to a pipe.
-pub fn serve() -> Result<()> {
-    let runtime = tokio::runtime::Builder::new_multi_thread()
-        .worker_threads(2)
-        .enable_all()
-        .build()?;
-    let running = Running::default();
-    let server = Server {
-        running: running.clone(),
-    };
-    let ended = runtime.block_on(async {
-        let session = async {
-            let session = match server.serve(rmcp::transport::stdio()).await {
-                Ok(session) => session,
-                // A client that says nothing and leaves is no error.
-                Err(rmcp::service::ServerInitializeError::ConnectionClosed(_)) => return Ok(()),
-                Err(e) => return Err(anyhow::Error::from(e)),
-            };
-            session.waiting().await?;
-            Ok(())
-        };
-        let ended = tokio::select! {
-            ended = session => ended,
-            () = asked_to_end() => Ok(()),
-        };
-        running.end().await;
-        ended
-    });
-    // A read of standard input cannot be interrupted, so nobody waits for it.
-    runtime.shutdown_background();
-    ended
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn call(name: &str, arguments: Value) -> Value {
-        let entry = registry().iter().find(|e| e.tool.name == name).unwrap();
-        let Value::Object(arguments) = arguments else {
-            panic!("arguments are an object");
-        };
-        envelope(name, (entry.call)(arguments), "", Duration::ZERO)
-    }
-
-    #[test]
-    fn each_tool_has_a_closed_schema_that_says_what_its_arguments_are() {
-        for entry in registry() {
-            let tool = serde_json::to_value(&entry.tool).unwrap();
-            let schema = &tool["inputSchema"];
-            assert_eq!(schema["type"], "object");
-            assert_eq!(schema["additionalProperties"], false);
-            for (name, property) in schema["properties"].as_object().unwrap() {
-                assert!(property["type"].is_string(), "{name}: {property}");
-                assert!(property["description"].is_string(), "{name}: {property}");
-                assert!(property.get("format").is_none(), "{name}: {property}");
-            }
-            assert!(tool["description"].as_str().unwrap().len() > 80);
-            assert_eq!(tool["outputSchema"]["type"], "object");
-        }
-    }
-
-    #[test]
-    fn a_wrong_argument_is_refused_by_name() {
-        for (name, arguments, says) in [
-            ("run_gate", json!({}), "missing field `unit`"),
-            ("run_gate", json!({"unit": 3}), "`unit`"),
-            (
-                "run_gate",
-                json!({"unit": "a", "no_proof": true}),
-                "`no_proof`",
-            ),
-            (
-                "run_gate",
-                json!({"unit": "a", "unseen_inputs": -1}),
-                "`unseen_inputs`",
-            ),
-            (
-                "run_gate",
-                json!({"unit": "a", "require_proof": "yes"}),
-                "`require_proof`",
-            ),
-            (
-                "generate_unit",
-                json!({"source": "a", "functions": ["f", 1]}),
-                "`functions[1]`",
-            ),
-            (
-                "record_original",
-                json!({"unit": "a", "int_low": 1}),
-                "go together",
-            ),
-            (
-                "record_original",
-                json!({"unit": "a", "int_low": 1, "int_high": 0}),
-                "above",
-            ),
-            (
-                "analyze_project",
-                json!({"path": ".", "limit": 0}),
-                "at least 1",
-            ),
-            ("toolchain_status", json!({"x": 1}), "`x`"),
-        ] {
-            let result = call(name, arguments);
-            assert_eq!(result["status"], "FAILED", "{result}");
-            assert_eq!(result["error"]["code"], "invalid_arguments", "{result}");
-            let message = result["error"]["message"].as_str().unwrap();
-            assert!(message.contains(says), "{says}: {message}");
-        }
-    }
-
-    #[test]
-    fn every_next_step_names_a_tool() {
-        for command in ["new", "record", "refresh", "gate"] {
-            let step = Next::Run {
-                command,
-                arguments: json!({}),
-                why: String::new(),
-            };
-            let named = next(step)["tool"].clone();
-            assert!(registry().iter().any(|e| named == *e.tool.name), "{named}");
-        }
-    }
-
-    #[test]
-    fn only_a_good_status_is_no_error() {
-        for verdict in Verdict::ALL {
-            let result = result(json!({"status": verdict}));
-            assert_eq!(result.is_error, Some(!verdict.good()));
-        }
-    }
 }

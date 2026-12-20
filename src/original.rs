@@ -126,10 +126,13 @@ pub fn runtime(language: Language) -> Result<String> {
     Ok(format!("{name} {version}"))
 }
 
-struct Scratch(std::path::PathBuf);
+/// A new folder that goes away with this value.
+/// The type and its `Drop` are adapted from `src/harness.rs` of Rust Anything, Copyright (c) 2026 Erkam
+/// Yaman, MIT License (in licenses/rust-anything/LICENSE-MIT).
+pub(crate) struct Scratch(pub(crate) std::path::PathBuf);
 
 impl Scratch {
-    fn new() -> Result<Self> {
+    pub(crate) fn new() -> Result<Self> {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         loop {
             let n = NEXT.fetch_add(1, Ordering::Relaxed);

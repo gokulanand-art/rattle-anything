@@ -22,11 +22,11 @@ This is an independent project. Anthropic and the authors of Rust Anything have 
 
 | For | You need |
 | --- | --- |
-| `analyze`, `plan`, `new`, `record` | Rust 1.97 or newer to build the tool; Python 3.9 or newer for Python, Node 22.18 or newer for TypeScript |
-| `compile`, `replay`, `verify`, `gate` | also x86-64 Linux, Bazelisk as `bazel`, and a Rattle compiler built from source at the pinned revision |
+| finding, planning, generating, recording and inspecting | Rust 1.97 or newer to build the tool; Python 3.9 or newer for Python, Node 22.18 or newer for TypeScript |
+| `compile`, `diff`, `replay`, `search`, `mutate`, `verify`, `gate`, `selftest` | also x86-64 Linux, Bazelisk as `bazel`, and a Rattle compiler built from source at the pinned revision |
 
 Rattle has no binary releases. Building its compiler takes 4 to 6 hours and about 32 GiB of memory.
-Without it, those four commands answer `BLOCKED` and say what is missing. They never pretend.
+Without it, those commands answer `BLOCKED` and say what is missing. They never pretend.
 
 ## Install
 
@@ -122,21 +122,43 @@ that nothing was proved. Run `rattle-anything explain-error` after a gate that f
 Read a contract before you trust its proof. The tool checks that the program meets the contract. Only a
 person can say that the contract describes what the original should do.
 
+## All commands
+
+| To | Commands |
+| --- | --- |
+| see what this machine has | `doctor`, `selftest` |
+| find what can move | `analyze`, `plan` |
+| make a unit and look at it | `new`, `refresh`, `inspect`, `contracts`, `contract` |
+| record the original | `record`, `cases`, `add-cases`, `check-original` |
+| try a port | `compile`, `diff`, `replay`, `search`, `mutate` |
+| prove and decide | `verify`, `gate`, `explain-error` |
+| see how far it is | `status`, `evidence`, `history`, `report` |
+| serve an agent | `mcp` |
+
+`search` tries new inputs until the port differs, and makes the one that does small. `mutate` puts small
+faults in copies of a port, to see whether the cases or the contracts notice. `selftest` plants known faults in
+a unit of its own, and checks that each is refused. `rattle-anything <command> --help` has the options, and
+`--json` prints the whole result.
+
+**There is no sandbox.** `record`, `add-cases`, `check-original`, `compile`, `diff`, `replay`, `search`,
+`mutate`, `verify` and `gate` run the original, the port or a compiler on it with your rights. Use them on code
+that you trust. [SECURITY.md](SECURITY.md) has more.
+
 ## With an agent
 
-`rattle-anything mcp` is an MCP server with the same operations: analyze, plan, generate, record, compile,
-replay, prove, gate, and the status of every unit. For Claude Code:
+`rattle-anything mcp` is an MCP server with the same operations: 25 tools, 7 prompts for the steps that need
+judgement, and resources with guides and the state of each unit. For Claude Code:
 
 ```sh
-claude mcp add rattle-anything -- rattle-anything mcp
+claude mcp add rattle-anything -- rattle-anything mcp --root /path/to/project
 ```
+
+Tools can name files only in the folders that `--root` gives, and by default in the one that the server starts
+in. `--read-only` leaves the ten tools that write nothing and run no project code.
 
 Each result says `SUCCESS`, `FAILED`, `BLOCKED`, `UNSUPPORTED` or `PARTIAL`, and keeps what was tested apart
 from what was proved. [The MCP server](docs/MCP.md) has every tool, the configuration of other clients, and
 what was tried with them.
-
-`record`, `replay`, `diff` and `gate` run the original's code, with your rights. Use them on code that you
-trust.
 
 ## Examples
 
@@ -156,16 +178,22 @@ trust.
 - Proofs cover functions over integers and booleans. Loops, strings, lists and floats have no proof here.
 - A change to an argument and printed output are not compared. Only results and the kind of error are.
 - Ports are not called from the application yet. Nothing here claims to make one faster; see
-  [the measurements](reports/performance/README.md).
+  [the measurements](reports/performance/README.md) of this tool and its examples.
+- [The benchmarks](benchmarks/README.md) compare small programs in Rattle and other languages. They are unproved
+  builds on one machine, and no ranking of languages.
 - A proof rests on Rattle's own trusted base, and Rattle is a research preview.
 
 ## More
 
-- [The MCP server](docs/MCP.md), and [the analysis behind it](docs/MCP_REFERENCE_ANALYSIS.md)
+- [The MCP server](docs/MCP.md), [the analysis behind it](docs/MCP_REFERENCE_ANALYSIS.md), and
+  [its tools beside Rust Anything's](docs/MCP_CAPABILITY_MATRIX.md)
+- Guides: [the workflow](docs/guides/workflow.md), [contracts](docs/guides/contracts.md),
+  [types](docs/guides/types.md) and [results](docs/guides/results.md)
 - [Design](docs/design.md): the unit, the protocol, and why a proof is about the program that ran
 - [Building and testing](CONTRIBUTING.md), and [running the native checks](docs/native-ci.md)
 - [Provenance](docs/provenance.md): where each part comes from
-- [Native results](reports/native-ci/README.md) and [performance](reports/performance/README.md)
+- [Native results](reports/native-ci/README.md), [performance](reports/performance/README.md),
+  [benchmarks](benchmarks/README.md) and [what changed](CHANGELOG.md)
 
 ## License
 

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="880" viewBox="0 0 880 880" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif">
+<rect width="880" height="880" fill="#FFFFFF"/>
+<text x="24" y="32" font-size="18" font-weight="700" fill="#111827">Median Execution Time — Medium Workloads (lower is better)</text>
+<text x="24" y="52" font-size="12" fill="#4B5563">Raw log(s): run_20261220T130518Z.jsonl | Measured languages: rattle, rattle_dev, rust, c, cpp, python</text>
+<line x1="175.0" y1="64" x2="175.0" y2="840" stroke="#E5E7EB" stroke-width="1"/>
+<text x="175.0" y="864" font-size="11" text-anchor="middle" fill="#6B7280">0 ms</text>
+<line x1="318.8" y1="64" x2="318.8" y2="840" stroke="#E5E7EB" stroke-width="1"/>
+<text x="318.8" y="864" font-size="11" text-anchor="middle" fill="#6B7280">299 ms</text>
+<line x1="462.5" y1="64" x2="462.5" y2="840" stroke="#E5E7EB" stroke-width="1"/>
+<text x="462.5" y="864" font-size="11" text-anchor="middle" fill="#6B7280">597 ms</text>
+<line x1="606.2" y1="64" x2="606.2" y2="840" stroke="#E5E7EB" stroke-width="1"/>
+<text x="606.2" y="864" font-size="11" text-anchor="middle" fill="#6B7280">896 ms</text>
+<line x1="750.0" y1="64" x2="750.0" y2="840" stroke="#E5E7EB" stroke-width="1"/>
+<text x="750.0" y="864" font-size="11" text-anchor="middle" fill="#6B7280">1.19e+03 ms</text>
+<text x="24" y="87" font-size="13" font-weight="600" fill="#1F2937">collatz_sum (medium)</text>
+<text x="165" y="87" font-size="11" text-anchor="end" fill="#374151">Rattle (-O3)</text>
+<rect x="175" y="72" width="19.1" height="22" rx="3" fill="#D97706"/>
+<text x="202.1" y="87" font-size="11" fill="#111827">39.64 ms</text>
+<text x="165" y="115" font-size="11" text-anchor="end" fill="#374151">Rattle (dev)</text>
+<rect x="175" y="100" width="26.3" height="22" rx="3" fill="#F59E0B"/>
+<text x="209.3" y="115" font-size="11" fill="#111827">54.72 ms</text>
+<text x="165" y="143" font-size="11" text-anchor="end" fill="#374151">Rust (-O3 LTO)</text>
+<rect x="175" y="128" width="18.1" height="22" rx="3" fill="#B45309"/>
+<text x="201.1" y="143" font-size="11" fill="#111827">37.59 ms</text>
+<text x="165" y="171" font-size="11" text-anchor="end" fill="#374151">C (-O3)</text>
+<rect x="175" y="156" width="25.2" height="22" rx="3" fill="#2563EB"/>
+<text x="208.2" y="171" font-size="11" fill="#111827">52.31 ms</text>
+<text x="165" y="199" font-size="11" text-anchor="end" fill="#374151">C++ (-O3)</text>
+<rect x="175" y="184" width="25.3" height="22" rx="3" fill="#4F46E5"/>
+<text x="208.3" y="199" font-size="11" fill="#111827">52.57 ms</text>
+<text x="165" y="227" font-size="11" text-anchor="end" fill="#374151">Python 3</text>
+<rect x="175" y="212" width="575.0" height="22" rx="3" fill="#16A34A"/>
+<text x="758.0" y="227" font-size="11" fill="#111827">1194 ms</text>
+<text x="24" y="279" font-size="13" font-weight="600" fill="#1F2937">csv_quote (medium)</text>
+<text x="165" y="279" font-size="11" text-anchor="end" fill="#374151">Rattle (-O3)</text>
+<rect x="175" y="264" width="5.7" height="22" rx="3" fill="#D97706"/>
+<text x="188.7" y="279" font-size="11" fill="#111827">11.94 ms</text>
+<text x="165" y="307" font-size="11" text-anchor="end" fill="#374151">Rattle (dev)</text>
+<rect x="175" y="292" width="7.8" height="22" rx="3" fill="#F59E0B"/>
+<text x="190.8" y="307" font-size="11" fill="#111827">16.18 ms</text>
+<text x="165" y="335" font-size="11" text-anchor="end" fill="#374151">Rust (-O3 LTO)</text>
+<rect x="175" y="320" width="7.4" height="22" rx="3" fill="#B45309"/>
+<text x="190.4" y="335" font-size="11" fill="#111827">15.46 ms</text>
+<text x="165" y="363" font-size="11" text-anchor="end" fill="#374151">C (-O3)</text>
+<rect x="175" y="348" width="6.3" height="22" rx="3" fill="#2563EB"/>
+<text x="189.3" y="363" font-size="11" fill="#111827">13.04 ms</text>
+<text x="165" y="391" font-size="11" text-anchor="end" fill="#374151">C++ (-O3)</text>
+<rect x="175" y="376" width="7.9" height="22" rx="3" fill="#4F46E5"/>
+<text x="190.9" y="391" font-size="11" fill="#111827">16.46 ms</text>
+<text x="165" y="419" font-size="11" text-anchor="end" fill="#374151">Python 3</text>
+<rect x="175" y="404" width="166.9" height="22" rx="3" fill="#16A34A"/>
+<text x="349.9" y="419" font-size="11" fill="#111827">346.5 ms</text>
+<text x="24" y="471" font-size="13" font-weight="600" fill="#1F2937">sieve_sum (medium)</text>
+<text x="165" y="471" font-size="11" text-anchor="end" fill="#374151">Rattle (-O3)</text>
+<rect x="175" y="456" width="6.8" height="22" rx="3" fill="#D97706"/>
+<text x="189.8" y="471" font-size="11" fill="#111827">14.13 ms</text>
+<text x="165" y="499" font-size="11" text-anchor="end" fill="#374151">Rattle (dev)</text>
+<rect x="175" y="484" width="8.9" height="22" rx="3" fill="#F59E0B"/>
+<text x="191.9" y="499" font-size="11" fill="#111827">18.48 ms</text>
+<text x="165" y="527" font-size="11" text-anchor="end" fill="#374151">Rust (-O3 LTO)</text>
+<rect x="175" y="512" width="6.3" height="22" rx="3" fill="#B45309"/>
+<text x="189.3" y="527" font-size="11" fill="#111827">13.12 ms</text>
+<text x="165" y="555" font-size="11" text-anchor="end" fill="#374151">C (-O3)</text>
+<rect x="175" y="540" width="7.4" height="22" rx="3" fill="#2563EB"/>
+<text x="190.4" y="555" font-size="11" fill="#111827">15.36 ms</text>
+<text x="165" y="583" font-size="11" text-anchor="end" fill="#374151">C++ (-O3)</text>
+<rect x="175" y="568" width="7.3" height="22" rx="3" fill="#4F46E5"/>
+<text x="190.3" y="583" font-size="11" fill="#111827">15.21 ms</text>
+<text x="165" y="611" font-size="11" text-anchor="end" fill="#374151">Python 3</text>
+<rect x="175" y="596" width="64.7" height="22" rx="3" fill="#16A34A"/>
+<text x="247.7" y="611" font-size="11" fill="#111827">134.4 ms</text>
+<text x="24" y="663" font-size="13" font-weight="600" fill="#1F2937">matmul_f64 (medium)</text>
+<text x="165" y="663" font-size="11" text-anchor="end" fill="#374151">Rattle (-O3)</text>
+<rect x="175" y="648" width="2.0" height="22" rx="3" fill="#D97706"/>
+<text x="185.0" y="663" font-size="11" fill="#111827">2.271 ms</text>
+<text x="165" y="691" font-size="11" text-anchor="end" fill="#374151">Rattle (dev)</text>
+<rect x="175" y="676" width="2.1" height="22" rx="3" fill="#F59E0B"/>
+<text x="185.1" y="691" font-size="11" fill="#111827">4.377 ms</text>
+<text x="165" y="719" font-size="11" text-anchor="end" fill="#374151">Rust (-O3 LTO)</text>
+<rect x="175" y="704" width="2.0" height="22" rx="3" fill="#B45309"/>
+<text x="185.0" y="719" font-size="11" fill="#111827">3.324 ms</text>
+<text x="165" y="747" font-size="11" text-anchor="end" fill="#374151">C (-O3)</text>
+<rect x="175" y="732" width="2.0" height="22" rx="3" fill="#2563EB"/>
+<text x="185.0" y="747" font-size="11" fill="#111827">3.295 ms</text>
+<text x="165" y="775" font-size="11" text-anchor="end" fill="#374151">C++ (-O3)</text>
+<rect x="175" y="760" width="2.0" height="22" rx="3" fill="#4F46E5"/>
+<text x="185.0" y="775" font-size="11" fill="#111827">3.525 ms</text>
+<text x="165" y="803" font-size="11" text-anchor="end" fill="#374151">Python 3</text>
+<rect x="175" y="788" width="48.2" height="22" rx="3" fill="#16A34A"/>
+<text x="231.2" y="803" font-size="11" fill="#111827">100.2 ms</text>
+</svg>

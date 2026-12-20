@@ -70,6 +70,7 @@ pub struct Unit {
 
 impl Unit {
     pub fn load(dir: &Path) -> Result<Unit> {
+        crate::job::unlinked(dir)?;
         let path = dir.join(MANIFEST);
         let text = std::fs::read_to_string(&path).map_err(|e| {
             let message = format!(
@@ -113,6 +114,8 @@ impl Unit {
 
     pub fn source_path(&self, dir: &Path) -> Result<PathBuf> {
         let path = dir.join(&self.source);
+        // The manifest comes from the project, and may name anything.
+        crate::job::allowed(&path)?;
         path.canonicalize()
             .with_context(|| format!("the original, {}, is not there", path.display()))
     }

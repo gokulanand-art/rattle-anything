@@ -273,7 +273,7 @@ pub fn held_out(dir: &Path, driver: &Path, count: usize, seed: Option<u64>) -> R
     })
 }
 
-fn compare(unit: &Unit, driver: &Path, cases: &[Value]) -> Outcome {
+pub(crate) fn compare(unit: &Unit, driver: &Path, cases: &[Value]) -> Outcome {
     let lines: Vec<Result<String, String>> = cases.iter().map(|c| line(unit, c)).collect();
     let asked: Vec<String> = lines.iter().flatten().cloned().collect();
     let mut replies = replay(driver, &asked).into_iter();
@@ -299,6 +299,32 @@ fn compare(unit: &Unit, driver: &Path, cases: &[Value]) -> Outcome {
         }
     }
     outcome
+}
+
+/// The first case that `driver` gets wrong. It stops there, and does not ask again which case it was that
+/// ended the program or never came back: that a batch had no answers is enough.
+pub(crate) fn first_difference(unit: &Unit, driver: &Path, cases: &[Value]) -> Option<Value> {
+    for some in cases.chunks(25) {
+        let lines: Vec<String> = some.iter().flat_map(|c| line(unit, c)).collect();
+        if lines.len() != some.len() {
+            return some.first().cloned();
+        }
+        let replies = match run_batch(driver, &lines) {
+            Some(replies) => replies,
+            // A batch is two lines or more.
+            None if lines.len() == 1 => match run_driver(driver, &lines[0]) {
+                Ok(reply) => vec![reply],
+                Err(_) => return some.first().cloned(),
+            },
+            None => return some.first().cloned(),
+        };
+        for (case, reply) in some.iter().zip(replies) {
+            if judge(unit, case, Ok(reply)).is_some() {
+                return Some(case.clone());
+            }
+        }
+    }
+    None
 }
 
 /// What the driver did instead, or nothing if it did the same.

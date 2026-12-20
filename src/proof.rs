@@ -158,7 +158,7 @@ fn library_build(name: &str, deps: &[String]) -> String {
 }
 
 /// Bodies that ignore the job: a constant, and each argument of the result's type.
-fn trivial_bodies(f: &Function) -> Vec<String> {
+pub(crate) fn trivial_bodies(f: &Function) -> Vec<String> {
     let mut bodies = vec![
         match f.returns {
             Type::Int => "0",
@@ -318,11 +318,12 @@ pub(crate) fn source_files(dir: &Path) -> Result<Vec<String>> {
 }
 
 /// Files at the unit's root that no build reads.
-const UNBUILT: [&str; 9] = [
+const UNBUILT: [&str; 10] = [
     MANIFEST,
     "cases.jsonl",
     "recorded-from.json",
     "rattle-state.json",
+    "gate-history.jsonl",
     "proof-evidence.json",
     "README.md",
     ".gitignore",
@@ -330,7 +331,7 @@ const UNBUILT: [&str; 9] = [
     "MODULE.bazel.lock",
 ];
 
-fn may_hold(rel: &str) -> bool {
+pub(crate) fn may_hold(rel: &str) -> bool {
     UNBUILT.contains(&rel)
         || (rel.starts_with("port/src/") && rel.ends_with(".rt"))
         || (["port/specs/", "port/proofs/", "port/lemmas/"]
@@ -379,13 +380,13 @@ fn module_line_is_known(line: &str) -> bool {
 
 pub const MODULE_BAZEL: &str = "bazel_dep(name = \"rattle\")\n# The gate passes --override_module with the Rattle checkout it found.\n";
 
-fn sha256_file(path: &Path) -> Result<String> {
+pub(crate) fn sha256_file(path: &Path) -> Result<String> {
     let bytes = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
     Ok(crate::util::sha256_hex(&bytes))
 }
 
 /// The digest of each file a build reads, and of the manifest that the generated ones come from.
-fn source_digests(dir: &Path) -> Result<BTreeMap<String, String>> {
+pub(crate) fn source_digests(dir: &Path) -> Result<BTreeMap<String, String>> {
     source_files(dir)?
         .into_iter()
         .filter(|rel| !UNBUILT.contains(&rel.as_str()) || rel == MANIFEST || rel == "MODULE.bazel")
@@ -475,6 +476,20 @@ fn built(tc: &Toolchain, dir: &Path, checkout: Option<&Path>, rel: &str) -> Resu
         bail!("`bazel {}` did not say where it builds", args.join(" "));
     }
     Ok(root.join(rel))
+}
+
+/// Ends the server that Bazel keeps for `dir`, and removes what it built. For a folder that goes away.
+pub(crate) fn discard(tc: &Toolchain, dir: &Path) {
+    let args = ["clean".to_string(), "--expunge".to_string()];
+    if let (Some(bin), true) = (&tc.bazel, dir.join("MODULE.bazel").is_file()) {
+        let mut cmd = Command::new(bin);
+        cmd.args(args).current_dir(dir);
+        if let Some(root) = &tc.checkout {
+            let rattle = root.join("rattle");
+            cmd.arg(format!("--override_module=rattle={}", rattle.display()));
+        }
+        let _ = process::output(&mut cmd, Duration::from_secs(60));
+    }
 }
 
 fn text_of(out: &process::Output) -> String {

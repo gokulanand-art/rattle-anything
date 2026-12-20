@@ -1,5 +1,6 @@
 /bazel-*
 /build/
 /rattle-state.json
+/gate-history.jsonl
 /proof-evidence.json
 /MODULE.bazel.lock

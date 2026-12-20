@@ -1,9 +1,13 @@
 # Native results
 
 [`results.json`](results.json) is what `scripts/native-ci.sh` wrote on 20 December 2026 in a fresh clone of
-this repository at commit `5720343d`, with an empty proof cache. Later commits changed documentation, CI,
-reports and the provenance check only. Rattle was at revision `3237c149`, its compiler had the digest
+this repository at commit `5720343d`, with an empty proof cache. The tables below are about it. Rattle was at revision `3237c149`, its compiler had the digest
 `f33002fb…`, and the machine was x86-64 Linux with 24 CPUs.
+
+> **A second run, on later code.** [`working-tree-20261220.json`](working-tree-20261220.json) is from the same
+> day, after the MCP server grew to 25 tools. It ran on a copy of a working tree on top of commit `2557cde5`
+> that was **not committed**, and says `"clean": false` for that reason. Everything passed and was refused as
+> below, with the same two proved executables. A release needs a run on its own commit.
 
 ## Proved
 

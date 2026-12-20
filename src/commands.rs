@@ -31,7 +31,12 @@ pub struct Answer {
 }
 
 impl Answer {
-    fn new(verdict: Verdict, summary: impl Into<String>, json: Value, text: String) -> Answer {
+    pub(crate) fn new(
+        verdict: Verdict,
+        summary: impl Into<String>,
+        json: Value,
+        text: String,
+    ) -> Answer {
         Answer {
             verdict,
             code: None,
@@ -62,7 +67,8 @@ impl Page {
 }
 
 /// The unit's folder by its full path, since compilers run in other folders than this process.
-fn folder(dir: &Path) -> Result<PathBuf> {
+pub(crate) fn folder(dir: &Path) -> Result<PathBuf> {
+    job::allowed(dir)?;
     dir.canonicalize().map_err(|e| {
         let message = format!("no unit in {}: {e}", dir.display());
         stop(Verdict::Failed, "no_unit", message)
@@ -71,7 +77,7 @@ fn folder(dir: &Path) -> Result<PathBuf> {
 
 /// Held while a command works on a unit, so that two of them do not write or build it at once. It is a
 /// lock on the manifest, which goes away with the process.
-struct Held(#[allow(dead_code)] Option<std::fs::File>);
+pub(crate) struct Held(#[allow(dead_code)] Option<std::fs::File>);
 
 fn hold(dir: &Path) -> Result<Held> {
     // Elsewhere a locked file cannot even be read.
@@ -94,7 +100,7 @@ fn hold(dir: &Path) -> Result<Held> {
 }
 
 /// A unit that this command may write and run.
-fn open(dir: &Path) -> Result<(PathBuf, Unit, Held)> {
+pub(crate) fn open(dir: &Path) -> Result<(PathBuf, Unit, Held)> {
     let dir = folder(dir)?;
     Unit::load(&dir)?;
     let held = hold(&dir)?;
@@ -102,11 +108,11 @@ fn open(dir: &Path) -> Result<(PathBuf, Unit, Held)> {
     Ok((dir, unit, held))
 }
 
-fn first_line(text: &str) -> &str {
+pub(crate) fn first_line(text: &str) -> &str {
     text.lines().next().unwrap_or_default()
 }
 
-fn step(outcome: &StepOutcome, code: &'static str) -> Result<Answer> {
+pub(crate) fn step(outcome: &StepOutcome, code: &'static str) -> Result<Answer> {
     let mut text = format!("{}: {}\n", outcome.status.as_str(), outcome.detail);
     for missing in &outcome.missing {
         text.push_str(&format!("missing: {missing}\n"));
@@ -174,6 +180,7 @@ pub fn doctor() -> Result<Answer> {
 
 /// The files of one page, with the totals of all.
 fn paged(path: &Path, page: Page) -> Result<(analyze::Report, Value, Option<String>)> {
+    job::allowed(path)?;
     job::stage("reading source files");
     let mut report = analyze::report(path)?;
     let total = report.files.len();
@@ -310,7 +317,7 @@ fn code(dir: &Path, unit: &Unit) -> Result<Vec<Value>> {
         .collect()
 }
 
-fn edits(open: &[Open]) -> Vec<Next> {
+pub(crate) fn edits(open: &[Open]) -> Vec<Next> {
     open.iter()
         .map(|o| Next::Edit {
             path: o.file.clone(),
@@ -320,6 +327,10 @@ fn edits(open: &[Open]) -> Vec<Next> {
 }
 
 pub fn new(source: &Path, options: &scaffold::Options) -> Result<Answer> {
+    job::allowed(source)?;
+    if let Some(out) = &options.out {
+        job::allowed(out)?;
+    }
     job::stage("generating the unit");
     let made = scaffold::scaffold(source, options)?;
     let mut text = format!(
@@ -389,6 +400,9 @@ pub fn new(source: &Path, options: &scaffold::Options) -> Result<Answer> {
 
 pub fn record(dir: &Path, options: &recording::Options) -> Result<Answer> {
     let (dir, _, _held) = open(dir)?;
+    if let Some(inputs) = &options.inputs {
+        job::allowed(inputs)?;
+    }
     job::stage("running the original");
     let recorded = recording::record(&dir, options)?;
     let mut text = format!("{} cases from {}\n", recorded.cases, recorded.runtime);
@@ -490,7 +504,7 @@ pub fn verify(dir: &Path) -> Result<Answer> {
     Ok(answer)
 }
 
-fn mismatches(outcome: &replay::Outcome) -> String {
+pub(crate) fn mismatches(outcome: &replay::Outcome) -> String {
     let mut text = String::new();
     for m in outcome.mismatches.iter().take(10) {
         text.push_str(&format!(
@@ -744,19 +758,56 @@ pub fn status(path: &Path) -> Result<Answer> {
     Ok(answer)
 }
 
+/// Why the last gate did not pass, check by check, and what to do about each.
 pub fn explain(dir: &Path) -> Result<Answer> {
     let dir = &folder(dir)?;
-    Unit::load(dir)?;
+    let unit = Unit::load(dir)?;
     let lines = gate::explain_error(dir);
     let text = lines.join("\n") + "\n";
-    let verdict = match gate::load_state(dir).status {
-        Status::NotStarted => Verdict::Partial,
-        _ => Verdict::Success,
+    let state = gate::load_state(dir);
+    let current =
+        state.inputs_sha256.is_some() && state.inputs_sha256 == progress::inputs_sha256(dir, &unit);
+    let open: Vec<_> = state.checks.iter().filter(|c| !c.passed).collect();
+    let mut next = Vec::new();
+    let mut say = |command, why| next.push(progress::run(command, dir, why));
+    for check in &open {
+        match (check.name.as_str(), check.status) {
+            (_, Status::Blocked) if check.fix.is_some() && check.name != "proof" => {}
+            ("behavior", _) if recording::trusted(dir, &unit).is_err() => {
+                say(
+                    "record",
+                    "the recording is missing, or is about another original",
+                );
+            }
+            ("behavior" | "held-out", _) => say("search", "find the smallest input that differs"),
+            ("proof", Status::Failed) => say("contracts", "read what has to be proved"),
+            ("compilation", Status::Failed) => say("compile", "after mending the port"),
+            _ => {}
+        }
+    }
+    if !state.complete_verified {
+        say("gate", "once each check is mended");
+    }
+    let (verdict, summary) = match state.status {
+        Status::NotStarted => (Verdict::Partial, first_line(&text).to_string()),
+        _ if open.is_empty() => (
+            Verdict::Success,
+            "the last gate passed every check".to_string(),
+        ),
+        _ => {
+            let names: Vec<_> = open.iter().map(|c| c.name.as_str()).collect();
+            let summary = format!("the last gate did not pass: {}", names.join(", "));
+            (Verdict::Success, summary)
+        }
     };
-    Ok(Answer::new(
-        verdict,
-        first_line(&text),
-        json!({"lines": lines}),
-        text.clone(),
-    ))
+    let json = json!({
+        "lines": lines, "status": state.status, "complete_verified": state.complete_verified,
+        "at": state.at, "is_current": current, "open": open,
+    });
+    let mut answer = Answer::new(verdict, summary, json, text);
+    answer.next = next;
+    if state.status != Status::NotStarted && !current {
+        answer.warnings = vec!["the unit changed since that gate".to_string()];
+    }
+    Ok(answer)
 }

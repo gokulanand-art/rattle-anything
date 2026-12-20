@@ -12,10 +12,12 @@
 Rattle's standard library cannot start a process, so the host is in Rust. The host gathers evidence and
 never decides. Without the native core, a gate is `BLOCKED`.
 
-The host has three layers. `src/mcp.rs` and `src/main.rs` speak to agents and people, and hold no rule about
-migrations. `src/commands.rs` has one function for each operation, whose answer says how it ended and what it
-established. Under it, the analysis, the units, the recording and the gate call other programs only through
-`src/process.rs`, which limits their time and ends them when a call is cancelled.
+The host has three layers. `src/mcp/` (`mod.rs` and `tools.rs`), `src/prompts.rs`, `src/resources.rs` and
+`src/main.rs` speak to agents and people, and hold no rule about migrations. `src/commands.rs`, `src/inspect.rs`
+and `src/experiments.rs` hold the operations, whose answers say how each ended and what it established. Under
+them, the analysis, the units, the recording, mutation testing (`src/mutants.rs`) and the gate call other
+programs only through `src/process.rs`, which limits their time and ends them when a call is cancelled.
+`src/job.rs` carries cancellation, stage reporting and optional `--root` folder confinement.
 
 ## A unit
 

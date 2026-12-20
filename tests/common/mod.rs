@@ -2,6 +2,9 @@
 //! Shared by the integration tests. They need `python3`; no test needs Rattle, whose place a few
 //! shell scripts take. The real one is tested by `scripts/native-ci.sh`.
 
+#[cfg(unix)]
+pub mod server;
+
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -53,7 +56,13 @@ pub fn copy_dir(from: &Path, to: &Path) {
         // What a build or a gate left in the checkout is no part of the unit.
         let text = name.to_string_lossy();
         if text.starts_with("bazel-")
-            || ["build", "rattle-state.json", "proof-evidence.json"].contains(&text.as_ref())
+            || [
+                "build",
+                "rattle-state.json",
+                "gate-history.jsonl",
+                "proof-evidence.json",
+            ]
+            .contains(&text.as_ref())
         {
             continue;
         }

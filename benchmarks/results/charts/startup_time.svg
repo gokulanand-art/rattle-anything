@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="304" viewBox="0 0 880 304" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif">
+<rect width="880" height="304" fill="#FFFFFF"/>
+<text x="24" y="32" font-size="18" font-weight="700" fill="#111827">Startup Time — Minimal &#x27;ok&#x27; Program (lower is better)</text>
+<text x="24" y="52" font-size="12" fill="#4B5563">Whole-process wall time, seen by polling every 1 ms: differences of 1-2 ms mean nothing</text>
+<line x1="175.0" y1="64" x2="175.0" y2="264" stroke="#E5E7EB" stroke-width="1"/>
+<text x="175.0" y="288" font-size="11" text-anchor="middle" fill="#6B7280">0 ms</text>
+<line x1="318.8" y1="64" x2="318.8" y2="264" stroke="#E5E7EB" stroke-width="1"/>
+<text x="318.8" y="288" font-size="11" text-anchor="middle" fill="#6B7280">3.04 ms</text>
+<line x1="462.5" y1="64" x2="462.5" y2="264" stroke="#E5E7EB" stroke-width="1"/>
+<text x="462.5" y="288" font-size="11" text-anchor="middle" fill="#6B7280">6.08 ms</text>
+<line x1="606.2" y1="64" x2="606.2" y2="264" stroke="#E5E7EB" stroke-width="1"/>
+<text x="606.2" y="288" font-size="11" text-anchor="middle" fill="#6B7280">9.12 ms</text>
+<line x1="750.0" y1="64" x2="750.0" y2="264" stroke="#E5E7EB" stroke-width="1"/>
+<text x="750.0" y="288" font-size="11" text-anchor="middle" fill="#6B7280">12.2 ms</text>
+<text x="24" y="87" font-size="13" font-weight="600" fill="#1F2937">startup</text>
+<text x="165" y="87" font-size="11" text-anchor="end" fill="#374151">Rattle (-O3)</text>
+<rect x="175" y="72" width="107.4" height="22" rx="3" fill="#D97706"/>
+<text x="290.4" y="87" font-size="11" fill="#111827">2.271 ms</text>
+<text x="165" y="115" font-size="11" text-anchor="end" fill="#374151">Rattle (dev)</text>
+<rect x="175" y="100" width="56.2" height="22" rx="3" fill="#F59E0B"/>
+<text x="239.2" y="115" font-size="11" fill="#111827">1.187 ms</text>
+<text x="165" y="143" font-size="11" text-anchor="end" fill="#374151">Rust (-O3 LTO)</text>
+<rect x="175" y="128" width="106.9" height="22" rx="3" fill="#B45309"/>
+<text x="289.9" y="143" font-size="11" fill="#111827">2.26 ms</text>
+<text x="165" y="171" font-size="11" text-anchor="end" fill="#374151">C (-O3)</text>
+<rect x="175" y="156" width="57.5" height="22" rx="3" fill="#2563EB"/>
+<text x="240.5" y="171" font-size="11" fill="#111827">1.215 ms</text>
+<text x="165" y="199" font-size="11" text-anchor="end" fill="#374151">C++ (-O3)</text>
+<rect x="175" y="184" width="107.5" height="22" rx="3" fill="#4F46E5"/>
+<text x="290.5" y="199" font-size="11" fill="#111827">2.272 ms</text>
+<text x="165" y="227" font-size="11" text-anchor="end" fill="#374151">Python 3</text>
+<rect x="175" y="212" width="575.0" height="22" rx="3" fill="#16A34A"/>
+<text x="758.0" y="227" font-size="11" fill="#111827">12.15 ms</text>
+</svg>

@@ -1,0 +1,37 @@
+lang,workload,ok,opt_mode,cold_wall_s,cold_cpu_s,cold_peak_rss_kib,inc_mode,inc_median_s,source_bytes,binary_bytes,stripped_bytes
+c,collatz_sum,True,release,0.040524,0.03,22656,gcc (single-file full rebuild),0.037388,775,16016,14472
+c,csv_quote,True,release,0.046099,0.04,24768,,,2435,16376,14472
+c,matmul_f64,True,release,0.052257,0.04,27264,,,1593,16240,14472
+c,par_primes,True,release,0.046895,0.03,25152,,,2186,16320,14472
+c,sieve_sum,True,release,0.043772,0.04,25152,,,1540,16320,14472
+c,startup,True,release,0.031164,0.02,19776,,,69,15960,14472
+cpp,collatz_sum,True,release,0.255263,0.24,77952,g++ (single-file full rebuild),0.253349,753,16416,14472
+cpp,csv_quote,True,release,0.332009,0.32,86400,,,1795,17816,14568
+cpp,matmul_f64,True,release,0.349047,0.34,95616,,,1462,17048,14568
+cpp,par_primes,True,release,0.461325,0.45,118056,,,1845,18392,14640
+cpp,sieve_sum,True,release,0.321111,0.31,91572,,,1353,16688,14472
+cpp,startup,True,release,0.245707,0.23,75840,,,75,16336,14472
+python,collatz_sum,True,release,,,,,,624,,
+python,csv_quote,True,release,,,,,,1235,,
+python,matmul_f64,True,release,,,,,,1033,,
+python,par_primes,True,release,,,,,,1282,,
+python,sieve_sum,True,release,,,,,,1094,,
+python,startup,True,release,,,,,,35,,
+rattle,collatz_sum,True,release,0.11401,0.34,106744,,,766,158648,142072
+rattle,csv_quote,True,release,0.13728,0.46,121976,,,1472,200592,183192
+rattle,matmul_f64,True,release,0.117383,0.4,115808,,,1525,192544,174840
+rattle,par_primes,True,release,0.121508,0.4,113892,,,1718,192216,171416
+rattle,sieve_sum,True,release,0.114383,0.35,107440,,,1403,158848,142072
+rattle,startup,True,release,0.075168,0.12,83544,,,34,77792,67848
+rattle_dev,collatz_sum,True,dev,0.01504,0.01,34112,rattle --incremental (dev),0.000162,766,173408,152504
+rattle_dev,csv_quote,True,dev,0.01956,0.02,33332,,,1472,226032,198280
+rattle_dev,matmul_f64,True,dev,0.01828,0.01,33632,,,1525,208872,181528
+rattle_dev,par_primes,True,dev,0.018231,0.02,35208,,,1718,208712,178008
+rattle_dev,sieve_sum,True,dev,0.015021,0.01,35080,,,1403,178176,156632
+rattle_dev,startup,True,dev,0.011999,0.01,26880,,,34,79144,68248
+rust,collatz_sum,True,release,1.894062,1.9,186496,rustc (single-file full rebuild),1.883675,762,1969640,293736
+rust,csv_quote,True,release,1.961271,1.97,186356,,,1466,1990424,302960
+rust,matmul_f64,True,release,2.06661,2.08,189624,,,1453,2067968,316896
+rust,par_primes,True,release,2.154926,2.17,189244,,,1714,2178768,334664
+rust,sieve_sum,True,release,1.894479,1.91,186240,,,1344,1977640,295624
+rust,startup,True,release,1.84568,1.86,187932,,,34,1956432,290104

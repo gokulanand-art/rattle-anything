@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::inputs::{self, Range};
 use crate::original;
@@ -81,42 +81,122 @@ pub fn record(dir: &Path, options: &Options) -> Result<Recorded> {
     }
     let (answered, loaded) = ask(&unit, dir, &cases)?;
     let outside_types = cases.len() - answered.len();
+    let about = About {
+        seed: options.seed,
+        int_range: options.int_range,
+        outside_types,
+    };
     for f in &unit.functions {
         if !answered.iter().any(|c| c["fn"] == f.name.as_str()) {
             bail!("nothing was recorded for `{}`", f.name);
         }
     }
-    let text: String = answered.iter().map(|c| format!("{c}\n")).collect();
-    if let Some(name) = secret_in(&text) {
-        bail!(
-            "the answers hold the value of the environment variable {name}; nothing was written. \
-             Record again with `env -u {name}`"
-        );
-    }
+    save(dir, &unit, &answered, sources(dir, &loaded)?, &about)
+}
+
+struct About {
+    seed: u64,
+    int_range: Option<Range>,
+    outside_types: usize,
+}
+
+/// The digest of each file, by its path from the unit.
+fn sources(dir: &Path, loaded: &[String]) -> Result<BTreeMap<String, String>> {
     let home = dir.canonicalize()?;
     let mut sources = BTreeMap::new();
-    for path in &loaded {
+    for path in loaded {
         let path = Path::new(path);
         let name = util::relative(&home, path)
             .with_context(|| format!("{} has no path from the unit", path.display()))?;
         let bytes = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
         sources.insert(name, sha256_hex(&bytes));
     }
+    Ok(sources)
+}
+
+fn save(
+    dir: &Path,
+    unit: &Unit,
+    cases: &[Value],
+    sources: BTreeMap<String, String>,
+    about: &About,
+) -> Result<Recorded> {
+    let text: String = cases.iter().map(|c| format!("{c}\n")).collect();
+    if let Some(name) = secret_in(&text) {
+        bail!(
+            "the answers hold the value of the environment variable {name}; nothing was written. \
+             Record again with `env -u {name}`"
+        );
+    }
     let recorded = Recorded {
         schema: SCHEMA.to_string(),
-        cases: answered.len(),
+        cases: cases.len(),
         cases_sha256: sha256_hex(text.as_bytes()),
         sources,
         runtime: original::runtime(unit.language)?,
-        seed: options.seed,
-        int_range: options.int_range,
-        outside_types,
+        seed: about.seed,
+        int_range: about.int_range,
+        outside_types: about.outside_types,
         at: util::now(),
     };
     util::write_atomic(&dir.join(CASES), text.as_bytes())?;
     let about = serde_json::to_string_pretty(&recorded)? + "\n";
     util::write_atomic(&dir.join(RECORDED_FROM), about.as_bytes())?;
     Ok(recorded)
+}
+
+#[derive(Debug, Serialize)]
+pub struct Added {
+    pub added: usize,
+    /// These were recorded already.
+    pub known: usize,
+    /// The port's types cannot hold the original's answer.
+    pub outside_types: usize,
+    pub recording: Recorded,
+}
+
+/// Asks the original about more inputs, and adds its answers to a recording that can be trusted.
+pub fn add(dir: &Path, inputs: &[Value]) -> Result<Added> {
+    let unit = Unit::load(dir)?;
+    let (recorded, mut cases) = trusted(dir, &unit)?;
+    let key = |c: &Value| json!([c["fn"], c["args"]]).to_string();
+    let mut seen: BTreeSet<String> = cases.iter().map(key).collect();
+    let mut fresh = Vec::new();
+    for (n, input) in inputs.iter().enumerate() {
+        crate::replay::line(&unit, input).map_err(|e| {
+            let message = format!("case {}: {e}", n + 1);
+            stop(Verdict::Failed, "invalid_arguments", message)
+        })?;
+        if seen.insert(key(input)) {
+            fresh.push(input.clone());
+        }
+    }
+    let known = inputs.len() - fresh.len();
+    let (answered, loaded) = ask(&unit, dir, &fresh)?;
+    let outside_types = fresh.len() - answered.len();
+    let added = answered.len();
+    if added == 0 {
+        return Ok(Added {
+            added,
+            known,
+            outside_types,
+            recording: recorded,
+        });
+    }
+    cases.extend(answered);
+    let mut from = recorded.sources;
+    from.extend(sources(dir, &loaded)?);
+    let about = About {
+        seed: recorded.seed,
+        int_range: recorded.int_range,
+        outside_types: recorded.outside_types + outside_types,
+    };
+    Ok(Added {
+        added,
+        known,
+        outside_types,
+        recording: save(dir, &unit, &cases, from, &about)?,
+    })
 }
 
 /// The cases with the original's answers, without those that the port's types can't hold, and the
@@ -245,6 +325,7 @@ pub fn trusted(dir: &Path, unit: &Unit) -> Result<(Recorded, Vec<Value>)> {
 }
 
 fn checked(dir: &Path, unit: &Unit) -> Result<(Recorded, Vec<Value>)> {
+    crate::job::allowed(&dir.join(&unit.source))?;
     let (recorded, cases) = load(dir).context("the recording cannot be trusted")?;
     let mut problems = Vec::new();
     for f in &unit.functions {

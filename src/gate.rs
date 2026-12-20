@@ -20,6 +20,67 @@ pub const HELD_OUT_CASES: usize = 50;
 /// Where a unit keeps what the last gate found.
 pub const STATE_FILE: &str = "rattle-state.json";
 
+/// Every result, one on each line, the newest last.
+pub const HISTORY_FILE: &str = "gate-history.jsonl";
+
+/// One gate of the past, without the text of its checks.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Past {
+    pub at: String,
+    pub status: Status,
+    pub required_proof: bool,
+    pub compiled: Option<bool>,
+    pub tested: Option<bool>,
+    pub proved: Option<bool>,
+    pub complete_verified: bool,
+    /// The checks that did not pass.
+    pub open: Vec<String>,
+    pub inputs_sha256: Option<String>,
+    pub executable_sha256: Option<String>,
+}
+
+fn remember(dir: &Path, state: &State, required_proof: bool) -> Result<()> {
+    use std::io::Write;
+    let past = Past {
+        at: state.at.clone().unwrap_or_default(),
+        status: state.status,
+        required_proof,
+        compiled: state.compilation_passed,
+        tested: state.behavior_passed,
+        proved: state.proof_passed,
+        complete_verified: state.complete_verified,
+        open: state
+            .checks
+            .iter()
+            .filter(|c| !c.passed)
+            .map(|c| c.name.clone())
+            .collect(),
+        inputs_sha256: state.inputs_sha256.clone(),
+        executable_sha256: state.executable_sha256.clone(),
+    };
+    let path = dir.join(HISTORY_FILE);
+    let mut file = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&path)?;
+    file.write_all(format!("{}\n", serde_json::to_string(&past)?).as_bytes())?;
+    Ok(())
+}
+
+/// The gates of the past, the oldest first, and how many lines could not be read.
+pub fn history(dir: &Path) -> Result<(Vec<Past>, usize)> {
+    let text = match std::fs::read_to_string(dir.join(HISTORY_FILE)) {
+        Ok(text) => text,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
+        Err(e) => return Err(e.into()),
+    };
+    let lines: Vec<_> = text.lines().map(serde_json::from_str).collect();
+    let all = lines.len();
+    let past: Vec<Past> = lines.into_iter().flatten().collect();
+    let unreadable = all - past.len();
+    Ok((past, unreadable))
+}
+
 /// Compiles a unit without proofs, and says where the program is.
 pub fn compile(tc: &Toolchain, dir: &Path, unit: &Unit) -> (StepOutcome, Option<PathBuf>) {
     if unit.is_bound() {
@@ -237,6 +298,7 @@ pub fn gate(
     };
     let text = serde_json::to_string_pretty(&state)? + "\n";
     util::write_atomic(&dir.join(STATE_FILE), text.as_bytes())?;
+    remember(dir, &state, options.require_proof)?;
     Ok(state)
 }
 

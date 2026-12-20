@@ -1,0 +1,208 @@
+{
+  "schema": "rattle-anything/native-ci@1",
+  "commit": "2557cde5d1619379dfde5bb21d7740fccd2e110a",
+  "clean": false,
+  "machine": "Linux x86_64, 24 CPUs",
+  "native_core": "built with proofs; 432 gate verdicts checked on the built program",
+  "proved": [
+    {
+      "unit": "clamp_rt",
+      "contracts": {
+        "clamp": {
+          "ensures": [
+            {
+              "name": "inverted",
+              "clause": "high <ℤ low → result ≡ n"
+            },
+            {
+              "name": "below",
+              "clause": "low ≤ℤ high → n <ℤ low → result ≡ low"
+            },
+            {
+              "name": "above",
+              "clause": "low ≤ℤ high → high <ℤ n → result ≡ high"
+            },
+            {
+              "name": "inside",
+              "clause": "low ≤ℤ n → n ≤ℤ high → result ≡ n"
+            }
+          ]
+        }
+      },
+      "executable_sha256": "98a0730ec5d785a52bace17e701be0f3fd2e5f7da7a23f0604a8e7d05163dc3b",
+      "implementation_sha256": "a9f0fa0a857685ea93932c381771199192ca9077ac6c8d45798996b5640a687d",
+      "sources_sha256": "fc8442a853401472a5f82b7e6d77357b124127d7df14777881940b15bbcf951e",
+      "behavior": "200/200 recorded cases match the proved executable",
+      "held_out": "99/99 inputs that were not recorded match the original (seed 1755640221436877)",
+      "refused_trivial_bodies": [
+        {
+          "function": "clamp",
+          "body": "0",
+          "open_goal": "inverted"
+        },
+        {
+          "function": "clamp",
+          "body": "n",
+          "open_goal": "below"
+        },
+        {
+          "function": "clamp",
+          "body": "low",
+          "open_goal": "inverted"
+        },
+        {
+          "function": "clamp",
+          "body": "high",
+          "open_goal": "inverted"
+        }
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "rattle_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+      "not_established": [
+        "that the contract describes the original program: the recorded cases test that, and a person has to read it",
+        "that the original agrees outside the values the port's types can hold",
+        "that a refused trivial body breaks the contract: the default tactic could not prove that it meets it",
+        "anything outside Rattle's trusted base: its front end, AnTT, the x86 and Linux models, Bazel and its caches",
+        "that the program does not run out of stack or memory"
+      ]
+    },
+    {
+      "unit": "middle_rt",
+      "contracts": {
+        "middle": {
+          "ensures": [
+            {
+              "name": "abc",
+              "clause": "a ≤ℤ b → b ≤ℤ c → result ≡ b"
+            },
+            {
+              "name": "acb",
+              "clause": "a ≤ℤ c → c ≤ℤ b → result ≡ c"
+            },
+            {
+              "name": "bac",
+              "clause": "b ≤ℤ a → a ≤ℤ c → result ≡ a"
+            },
+            {
+              "name": "bca",
+              "clause": "b ≤ℤ c → c ≤ℤ a → result ≡ c"
+            },
+            {
+              "name": "cab",
+              "clause": "c ≤ℤ a → a ≤ℤ b → result ≡ a"
+            },
+            {
+              "name": "cba",
+              "clause": "c ≤ℤ b → b ≤ℤ a → result ≡ b"
+            }
+          ]
+        }
+      },
+      "executable_sha256": "e5192e2fbc2695ca927151e67dde53bced63e7633c7b4b4abfaa9b9748f9de8b",
+      "implementation_sha256": "a6240d9ce2e97d6ce05b03e01ff7d0bd9d0649b2a29b367e5abcd369b174a1ba",
+      "sources_sha256": "f988431c7d501aa04bb870c19bbf457323f84cfe9ccda7a3cde57e513ab670a2",
+      "behavior": "200/200 recorded cases match the proved executable",
+      "held_out": "100/100 inputs that were not recorded match the original (seed 1755640251869427)",
+      "refused_trivial_bodies": [
+        {
+          "function": "middle",
+          "body": "0",
+          "open_goal": "abc"
+        },
+        {
+          "function": "middle",
+          "body": "a",
+          "open_goal": "abc"
+        },
+        {
+          "function": "middle",
+          "body": "b",
+          "open_goal": "acb"
+        },
+        {
+          "function": "middle",
+          "body": "c",
+          "open_goal": "abc"
+        }
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "rattle_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+      "not_established": [
+        "that the contract describes the original program: the recorded cases test that, and a person has to read it",
+        "that the original agrees outside the values the port's types can hold",
+        "that a refused trivial body breaks the contract: the default tactic could not prove that it meets it",
+        "anything outside Rattle's trusted base: its front end, AnTT, the x86 and Linux models, Bazel and its caches",
+        "that the program does not run out of stack or memory"
+      ]
+    }
+  ],
+  "replayed_without_proof": [
+    {
+      "unit": "quote_csv_field_rt",
+      "behavior": "200/200 recorded cases match a program that no proof covers",
+      "held_out": "73/73 inputs that were not recorded match the original (seed 1755640189787182)",
+      "proof": "none"
+    },
+    {
+      "unit": "text_rt",
+      "behavior": "600/600 recorded cases match a program that no proof covers",
+      "held_out": "213/213 inputs that were not recorded match the original (seed 1755640189969381)",
+      "proof": "none"
+    },
+    {
+      "unit": "escape_rt",
+      "behavior": "203/203 recorded cases match a program that no proof covers",
+      "held_out": "74/74 inputs that were not recorded match the original (seed 1755640190164977)",
+      "proof": "none"
+    }
+  ],
+  "refused": [
+    {
+      "change": "a-planted-program",
+      "expected": "is not Bazel's link",
+      "open_goals": []
+    },
+    {
+      "change": "an-endless-loop",
+      "expected": "clamp-loop-init-goal",
+      "open_goals": [
+        "clamp-loop-init-goal"
+      ]
+    },
+    {
+      "change": "a-panic",
+      "expected": "allowed-goal",
+      "open_goals": [
+        "abort-allowed-goal"
+      ]
+    },
+    {
+      "change": "a-constant",
+      "expected": "clamp-returns-clause-inverted-goal",
+      "open_goals": [
+        "clamp-returns-clause-inverted-goal"
+      ]
+    },
+    {
+      "change": "a-missing-case",
+      "expected": "clamp-returns-clause-",
+      "open_goals": [
+        "clamp-returns-clause-inverted-goal"
+      ]
+    },
+    {
+      "change": "swapped-bounds",
+      "expected": "clamp-returns-clause-",
+      "open_goals": [
+        "clamp-returns-clause-inverted-goal"
+      ]
+    },
+    {
+      "change": "a-weaker-contract",
+      "expected": "clamp-returns-clause-above-goal",
+      "open_goals": [
+        "clamp-returns-clause-above-goal"
+      ]
+    }
+  ]
+}

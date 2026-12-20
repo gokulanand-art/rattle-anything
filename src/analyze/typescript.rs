@@ -24,6 +24,7 @@ pub(super) fn read(path: &Path, text: &str) -> Result<Vec<Found>> {
     let Some(declarations) = declaration_file(path) else {
         return Ok(found);
     };
+    crate::job::allowed(&declarations)?;
     let text = std::fs::read_to_string(&declarations)?;
     let declared = exports(&declarations, &text)?;
     for f in &mut found {
