@@ -1,6 +1,7 @@
 # Provenance
 
-Where each part of this repository comes from. [NOTICE](../NOTICE) has the licences.
+Where each part of this repository comes from. [NOTICE](../NOTICE) has the licences, and
+[provenance.tsv](provenance.tsv) has a row for every file.
 
 RATTLE ANYTHING started on 19 December 2026 as a Rattle backend inside a fork of
 [Rust Anything](https://github.com/erkamyaman/rust-anything) by Erkam Yaman, at its commit `2cdee6d4`. This
@@ -52,7 +53,10 @@ demos, the website, the plugins and skills, the packaging, and their tests and d
 
 ## How this was checked
 
-Every line of at least 25 characters was compared with the complete tree of Rust Anything at `2cdee6d4`,
-with whitespace and the two names evened out. Outside B, only single lines match: common Rust such as `use`
-and `derive` lines, and a few shared file, field and option names. It is a check of text. It cannot show
-where an idea came from, which is why the third paragraph says it.
+`scripts/provenance.py` compared every line of at least 25 characters with the complete tree of Rust Anything
+at `2cdee6d4` and with what this project had added to the fork, with whitespace and the two names evened out.
+The counts are in the table. Outside B and the licence texts, only single lines match Rust Anything: common
+Rust such as `use` and `derive` lines, a few shared file, field and option names, and the public crates in
+`Cargo.lock`.
+
+It is a check of text. It cannot show where an idea came from, which is why the third paragraph says it.

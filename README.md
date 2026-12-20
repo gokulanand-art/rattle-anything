@@ -67,29 +67,53 @@ units.py
   replay  quote_csv_field:26  (string) -> string
 ```
 
-`prove` means that the function's types and shape allow a proof, and not that there is one. For a function
-of your own:
+`prove` means that the function's types and shape allow a proof, and not that there is one.
+
+For a function of your own, here `larger(a: int, b: int) -> int` in `pick.py`:
 
 ```sh
-rattle-anything new pricing.py --fn discount     # makes rattle-anything/discount_rt/
-rattle-anything record rattle-anything/discount_rt
+rattle-anything new pick.py --fn larger          # makes rattle-anything/larger_rt/
+rattle-anything record rattle-anything/larger_rt
 ```
 
-Then write the body in the unit's `port/src/lib.rt` and its contract in `rattle-anything.json`, run
-`rattle-anything refresh`, and ask for the verdict:
+Write the port, with its contract, in the unit's `port/src/lib.rt`:
+
+```rust
+#[total]
+pub fn larger(a: i64, b: i64) -> i64
+    ensures left { b ≤ℤ a → result ≡ a }
+    ensures right { a ≤ℤ b → result ≡ b }
+{
+    if a > b { a } else { b }
+}
+```
+
+State the same contract in `rattle-anything.json`. What the gate proves is this one:
+
+```json
+"contracts": {
+  "larger": {
+    "ensures": [
+      { "name": "left", "clause": "b ≤ℤ a → result ≡ a" },
+      { "name": "right", "clause": "a ≤ℤ b → result ≡ b" }
+    ]
+  }
+}
+```
+
+Then write the generated files again, and ask for the verdict:
 
 ```sh
-rattle-anything gate rattle-anything/discount_rt
+rattle-anything refresh rattle-anything/larger_rt
+rattle-anything gate rattle-anything/larger_rt
 ```
-
-The gate of the `middle` example says:
 
 ```
 status: PASSED (compilation: passed, behavior: passed, proof: passed, complete verified: true)
-compilation  [PASSED] `bazel build //driver:middle_rt_dev` compiled the unproved driver; this says nothing about proofs
+compilation  [PASSED] `bazel build //driver:larger_rt_dev` compiled the unproved driver; this says nothing about proofs
 behavior     [PASSED] 200/200 recorded cases match the proved executable
-held-out     [PASSED] 100/100 inputs that were not recorded match the original (seed 1755626989553862)
-proof        [PASSED] port/src/lib.rt is proved to meet its contract, and executable e5192e2fbc26 was compiled from it; 4 trivial bodies were refused
+held-out     [PASSED] 100/100 inputs that were not recorded match the original (seed 1755627643155250)
+proof        [PASSED] port/src/lib.rt is proved to meet its contract, and executable 70c9604e0b4f was compiled from it; 3 trivial bodies were refused
 ```
 
 A unit without contracts passes only when you ask for less, with `--no-proof`, and its result then says

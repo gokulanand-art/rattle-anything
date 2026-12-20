@@ -6,6 +6,7 @@ cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 python3 scripts/vectors.py --check
+python3 scripts/provenance.py --check
 python3 scripts/third-party-licenses.py > /dev/null
 ```
 
@@ -18,7 +19,7 @@ Run it for a change to `native/`, the generated files, the gate or the examples.
 - Do not weaken a check to make something pass. A new way to fool the gate needs a test that tries it.
 - Say what was measured or proved, at which commit, and what was not.
 - Code from elsewhere comes with its licence, an entry in [NOTICE](NOTICE) and one in
-  [docs/provenance.md](docs/provenance.md).
+  [docs/provenance.md](docs/provenance.md). Every new file needs a row in `docs/provenance.tsv`.
 - Write generated files with the tool (`refresh`, `scripts/vectors.py`), never by hand.
 
 By contributing you agree that your work is under the [MIT licence](LICENSE).
