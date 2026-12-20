@@ -1,0 +1,80 @@
+//! The implementation of `../../text.ts`: the only code here that a person or an agent writes.
+//!
+//! It is in Rattle's Rust dialect, where an overflow or a bad index panics. Nothing here is
+//! proved.
+
+fn held(words: &Vec<String>, word: &str) -> bool {
+    let mut i: usize = 0;
+    while i < words.len() {
+        if words[i].as_str() == word {
+            return true;
+        }
+        i += 1;
+    }
+    false
+}
+
+fn keep(seen: &mut Vec<String>, current: String) -> String {
+    if !current.is_empty() && !held(seen, current.as_str()) {
+        seen.push(current);
+    }
+    String::new()
+}
+
+pub fn reverseWords(text: &str) -> String {
+    let mut words: Vec<String> = Vec::new();
+    let mut current = String::new();
+    for ch in text.chars() {
+        if ch == ' ' {
+            if !current.is_empty() {
+                words.push(current);
+                current = String::new();
+            }
+        } else {
+            current.push(ch);
+        }
+    }
+    if !current.is_empty() {
+        words.push(current);
+    }
+    let mut out = String::new();
+    let mut i = words.len();
+    while i > 0 {
+        i -= 1;
+        if !out.is_empty() {
+            out.push(' ');
+        }
+        out.push_str(words[i].as_str());
+    }
+    out
+}
+
+pub fn uniqueWords(text: &str) -> Vec<String> {
+    let mut seen: Vec<String> = Vec::new();
+    let mut current = String::new();
+    for ch in text.chars() {
+        if ch == ' ' {
+            current = keep(&mut seen, current);
+        } else {
+            current.push(ch);
+        }
+    }
+    keep(&mut seen, current);
+    seen
+}
+
+pub fn bracketDepth(text: &str) -> f64 {
+    let mut depth: f64 = 0.0;
+    let mut max: f64 = 0.0;
+    for ch in text.chars() {
+        if ch == '(' {
+            depth += 1.0;
+            if depth > max {
+                max = depth;
+            }
+        } else if ch == ')' && depth > 0.0 {
+            depth -= 1.0;
+        }
+    }
+    max
+}

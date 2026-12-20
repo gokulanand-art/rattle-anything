@@ -1,0 +1,12 @@
+{
+  "schema": "rattle-anything/recording@1",
+  "cases": 203,
+  "cases_sha256": "31c66903643f98ef789588a77d078c8d3f79cd0b762011a04077deb74032f541",
+  "sources": {
+    "../../index.js": "af2065ad2f2d2b91946c2121e21618daa3f4b18787af9226f8c953ca54cca2f5"
+  },
+  "runtime": "Node 26.8.1",
+  "seed": 1,
+  "outside_types": 0,
+  "at": "2026-12-20T10:12:00Z"
+}

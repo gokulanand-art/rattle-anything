@@ -1,0 +1,13 @@
+//! Generated; do not edit. This trivial body must not meet the contract.
+
+#[total]
+pub fn middle(a: i64, b: i64, c: i64) -> i64
+    ensures abc { a ≤ℤ b → b ≤ℤ c → result ≡ b }
+    ensures acb { a ≤ℤ c → c ≤ℤ b → result ≡ c }
+    ensures bac { b ≤ℤ a → a ≤ℤ c → result ≡ a }
+    ensures bca { b ≤ℤ c → c ≤ℤ a → result ≡ c }
+    ensures cab { c ≤ℤ a → a ≤ℤ b → result ≡ a }
+    ensures cba { c ≤ℤ b → b ≤ℤ a → result ≡ b }
+{
+    a
+}

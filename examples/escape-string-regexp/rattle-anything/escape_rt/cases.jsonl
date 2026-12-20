@@ -1,0 +1,203 @@
+{"fn":"default","args":[" "],"ok":" "}
+{"fn":"default","args":["\\$&_\\$&\\x2d"],"ok":"\\\\\\$&_\\\\\\$&\\\\x2d"}
+{"fn":"default","args":["\\$é)/'"],"ok":"\\\\\\$é\\)/'"}
+{"fn":"default","args":["é[]string"],"ok":"é\\[\\]string"}
+{"fn":"default","args":["-1"],"ok":"\\x2d1"}
+{"fn":"default","args":["{..Expected a string"],"ok":"\\{\\.\\.Expected a string"}
+{"fn":"default","args":[")Zé\\x2d\\x2d{}"],"ok":"\\)Zé\\\\x2d\\\\x2d\\{\\}"}
+{"fn":"default","args":["]\n*{}ß"],"ok":"\\]\n\\*\\{\\}ß"}
+{"fn":"default","args":["/字string"],"ok":"/字string"}
+{"fn":"default","args":["it's"],"ok":"it's"}
+{"fn":"default","args":[".'}"],"ok":"\\.'\\}"}
+{"fn":"default","args":["é"],"ok":"é"}
+{"fn":"default","args":["-\t\\x2dZ(a"],"ok":"\\x2d\t\\\\x2dZ\\(a"}
+{"fn":"default","args":["\n[Z\\x2dZé"],"ok":"\n\\[Z\\\\x2dZé"}
+{"fn":"default","args":["string字0\\$&b,"],"ok":"string字0\\\\\\$&b,"}
+{"fn":"default","args":["x=y&z"],"ok":"x=y&z"}
+{"fn":"default","args":["\\$&   \\$&}stringstringbß-}9\"\n-Zb\\a,aZ_string"],"ok":"\\\\\\$&   \\\\\\$&\\}stringstringbß\\x2d\\}9\"\n\\x2dZb\\\\a,aZ_string"}
+{"fn":"default","args":["hello world"],"ok":"hello world"}
+{"fn":"default","args":["\t\r\"-Expected a string"],"ok":"\t\r\"\\x2dExpected a string"}
+{"fn":"default","args":["﻿bom"],"ok":"﻿bom"}
+{"fn":"default","args":["-🦄"],"ok":"\\x2d🦄"}
+{"fn":"default","args":["a\r\nb"],"ok":"a\r\nb"}
+{"fn":"default","args":[") \r\\string"],"ok":"\\) \r\\\\string"}
+{"fn":"default","args":["A"],"ok":"A"}
+{"fn":"default","args":["stringßb\\$&$)\""],"ok":"stringßb\\\\\\$&\\$\\)\""}
+{"fn":"default","args":["\n$"],"ok":"\n\\$"}
+{"fn":"default","args":["Expected a string{  🦄}{"],"ok":"Expected a string\\{  🦄\\}\\{"}
+{"fn":"default","args":["*\\x2d[\\$&Z\\$&字(\\x2d.,/Expected a string\\$&ab.}éstring\\$&*"],"ok":"\\*\\\\x2d\\[\\\\\\$&Z\\\\\\$&字\\(\\\\x2d\\.,/Expected a string\\\\\\$&ab\\.\\}éstring\\\\\\$&\\*"}
+{"fn":"default","args":["]\\$&9é/*"],"ok":"\\]\\\\\\$&9é/\\*"}
+{"fn":"default","args":["*\\$&Expected a string"],"ok":"\\*\\\\\\$&Expected a string"}
+{"fn":"default","args":["*."],"ok":"\\*\\."}
+{"fn":"default","args":["Z{*"],"ok":"Z\\{\\*"}
+{"fn":"default","args":["日本語"],"ok":"日本語"}
+{"fn":"default","args":["\t_Expected a string\\ "],"ok":"\t_Expected a string\\\\ "}
+{"fn":"default","args":["a"],"ok":"a"}
+{"fn":"default","args":["back\\slash"],"ok":"back\\\\slash"}
+{"fn":"default","args":["🦄.\n字*"],"ok":"🦄\\.\n字\\*"}
+{"fn":"default","args":["\\x2d "],"ok":"\\\\x2d "}
+{"fn":"default","args":["(a(b)c)"],"ok":"\\(a\\(b\\)c\\)"}
+{"fn":"default","args":["  padded  "],"ok":"  padded  "}
+{"fn":"default","args":[",-stringExpected a stringstring}"],"ok":",\\x2dstringExpected a stringstring\\}"}
+{"fn":"default","args":["\\x2dExpected a string\\$&{0Z"],"ok":"\\\\x2dExpected a string\\\\\\$&\\{0Z"}
+{"fn":"default","args":["ß\\x2d}-bstring)"],"ok":"ß\\\\x2d\\}\\x2dbstring\\)"}
+{"fn":"default","args":["👍🏽 ok"],"ok":"👍🏽 ok"}
+{"fn":"default","args":["tab\there"],"ok":"tab\there"}
+{"fn":"default","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"ok":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"fn":"default","args":["., a\t\\x2d"],"ok":"\\., a\t\\\\x2d"}
+{"fn":"default","args":["  🦄[,  Z"],"ok":"  🦄\\[,  Z"}
+{"fn":"default","args":["\tExpected a string], (]"],"ok":"\tExpected a string\\], \\(\\]"}
+{"fn":"default","args":["line1\nline2"],"ok":"line1\nline2"}
+{"fn":"default","args":["\\$&\ta"],"ok":"\\\\\\$&\ta"}
+{"fn":"default","args":["(Expected a string\rstring"],"ok":"\\(Expected a string\rstring"}
+{"fn":"default","args":["\\$&{  "],"ok":"\\\\\\$&\\{  "}
+{"fn":"default","args":["}\nb\\Expected a string"],"ok":"\\}\nb\\\\Expected a string"}
+{"fn":"default","args":["0"],"ok":"0"}
+{"fn":"default","args":["\\$&Z$\"\n\r"],"ok":"\\\\\\$&Z\\$\"\n\r"}
+{"fn":"default","args":["Ελλάς"],"ok":"Ελλάς"}
+{"fn":"default","args":["*ß é\\"],"ok":"\\*ß é\\\\"}
+{"fn":"default","args":["a a a"],"ok":"a a a"}
+{"fn":"default","args":["/\\x2d{\\$&[🦄'string_string**\\$&9Z\"字\t[-Z\\\r🦄"],"ok":"/\\\\x2d\\{\\\\\\$&\\[🦄'string_string\\*\\*\\\\\\$&9Z\"字\t\\[\\x2dZ\\\\\r🦄"}
+{"fn":"default","args":["3.14"],"ok":"3\\.14"}
+{"fn":"default","args":["\\$&}(ß'Expected a stringa\\x2d\tExpected a string$[Expected a stringExpected a string0"],"ok":"\\\\\\$&\\}\\(ß'Expected a stringa\\\\x2d\tExpected a string\\$\\[Expected a stringExpected a string0"}
+{"fn":"default","args":["\\\\x2d🦄-"],"ok":"\\\\\\\\x2d🦄\\x2d"}
+{"fn":"default","args":["\\x2dExpected a string"],"ok":"\\\\x2dExpected a string"}
+{"fn":"default","args":["}"],"ok":"\\}"}
+{"fn":"default","args":["}Expected a string\"'字"],"ok":"\\}Expected a string\"'字"}
+{"fn":"default","args":["Z\t\"\\x2d\r字}"],"ok":"Z\t\"\\\\x2d\r字\\}"}
+{"fn":"default","args":["{Z\\$&*"],"ok":"\\{Z\\\\\\$&\\*"}
+{"fn":"default","args":[""],"ok":""}
+{"fn":"default","args":["é*-("],"ok":"é\\*\\x2d\\("}
+{"fn":"default","args":["camelCaseText"],"ok":"camelCaseText"}
+{"fn":"default","args":["\"'\\x2d(\\\t"],"ok":"\"'\\\\x2d\\(\\\\\t"}
+{"fn":"default","args":["{)0/0b"],"ok":"\\{\\)0/0b"}
+{"fn":"default","args":["Expected a string\"\"*_\t"],"ok":"Expected a string\"\"\\*_\t"}
+{"fn":"default","args":["\nstring( é"],"ok":"\nstring\\( é"}
+{"fn":"default","args":["Expected a string,ßstring0Expected a string"],"ok":"Expected a string,ßstring0Expected a string"}
+{"fn":"default","args":[" 9é0."],"ok":" 9é0\\."}
+{"fn":"default","args":["'stringExpected a string-string{_  $)Expected a string\""],"ok":"'stringExpected a string\\x2dstring\\{_  \\$\\)Expected a string\""}
+{"fn":"default","args":["-\\x2dExpected a string*"],"ok":"\\x2d\\\\x2dExpected a string\\*"}
+{"fn":"default","args":["\n}\\x2dstring["],"ok":"\n\\}\\\\x2dstring\\["}
+{"fn":"default","args":["\\$&[\"Expected a string_"],"ok":"\\\\\\$&\\[\"Expected a string_"}
+{"fn":"default","args":["a/"],"ok":"a/"}
+{"fn":"default","args":[" nbsp "],"ok":" nbsp "}
+{"fn":"default","args":["Expected a string.\\$&$-stringExpected a string"],"ok":"Expected a string\\.\\\\\\$&\\$\\x2dstringExpected a string"}
+{"fn":"default","args":["_   字\\$&a0"],"ok":"_   字\\\\\\$&a0"}
+{"fn":"default","args":["9\tß\\x2d9string  "],"ok":"9\tß\\\\x2d9string  "}
+{"fn":"default","args":["string[Expected a string__ string)Expected a string \\x2d]$aZ'\\x2d]\\x2d  *🦄"],"ok":"string\\[Expected a string__ string\\)Expected a string \\\\x2d\\]\\$aZ'\\\\x2d\\]\\\\x2d  \\*🦄"}
+{"fn":"default","args":["\"\\x2d9-0ß]"],"ok":"\"\\\\x2d9\\x2d0ß\\]"}
+{"fn":"default","args":["\"quoted\""],"ok":"\"quoted\""}
+{"fn":"default","args":["*\\$&$\\$&\"ß\""],"ok":"\\*\\\\\\$&\\$\\\\\\$&\"ß\""}
+{"fn":"default","args":["\t\\,"],"ok":"\t\\\\,"}
+{"fn":"default","args":["a[\".Expected a string"],"ok":"a\\[\"\\.Expected a string"}
+{"fn":"default","args":["a:b:c"],"ok":"a:b:c"}
+{"fn":"default","args":["Expected a string{\\$&"],"ok":"Expected a string\\{\\\\\\$&"}
+{"fn":"default","args":["\\$&)Expected a stringa"],"ok":"\\\\\\$&\\)Expected a stringa"}
+{"fn":"default","args":["\\ß🦄\\x2d"],"ok":"\\\\ß🦄\\\\x2d"}
+{"fn":"default","args":["\n{"],"ok":"\n\\{"}
+{"fn":"default","args":["\"\\$&🦄ß\\0\tastringstring  $"],"ok":"\"\\\\\\$&🦄ß\\\\0\tastringstring  \\$"}
+{"fn":"default","args":["   $*\\x2d\t字"],"ok":"   \\$\\*\\\\x2d\t字"}
+{"fn":"default","args":["stringa0\\x2d,string]00string字0_字$9\\$&  \\$& \\x2d,"],"ok":"stringa0\\\\x2d,string\\]00string字0_字\\$9\\\\\\$&  \\\\\\$& \\\\x2d,"}
+{"fn":"default","args":["\\Expected a string\n🦄0b"],"ok":"\\\\Expected a string\n🦄0b"}
+{"fn":"default","args":["\\$&'Expected a string"],"ok":"\\\\\\$&'Expected a string"}
+{"fn":"default","args":["ünïcödé"],"ok":"ünïcödé"}
+{"fn":"default","args":["(}\t{\\$&}"],"ok":"\\(\\}\t\\{\\\\\\$&\\}"}
+{"fn":"default","args":["\n9\\$&ß/\\\t"],"ok":"\n9\\\\\\$&ß/\\\\\t"}
+{"fn":"default","args":["'\\$&aExpected a string-_"],"ok":"'\\\\\\$&aExpected a string\\x2d_"}
+{"fn":"default","args":["*"],"ok":"\\*"}
+{"fn":"default","args":["_é$\tbExpected a stringa"],"ok":"_é\\$\tbExpected a stringa"}
+{"fn":"default","args":["{stringß /"],"ok":"\\{stringß /"}
+{"fn":"default","args":["Z \"Expected a string\\x2d \\$&"],"ok":"Z \"Expected a string\\\\x2d \\\\\\$&"}
+{"fn":"default","args":["\n"],"ok":"\n"}
+{"fn":"default","args":["_ß{)$"],"ok":"_ß\\{\\)\\$"}
+{"fn":"default","args":["\na"],"ok":"\na"}
+{"fn":"default","args":["foo_bar-baz"],"ok":"foo_bar\\x2dbaz"}
+{"fn":"default","args":["{\r.aß\\$&(\\x2d🦄' a\\$&-\n\r,)'\n{🦄\\$&Expected a string"],"ok":"\\{\r\\.aß\\\\\\$&\\(\\\\x2d🦄' a\\\\\\$&\\x2d\n\r,\\)'\n\\{🦄\\\\\\$&Expected a string"}
+{"fn":"default","args":["\\x2dß\\x2d🦄["],"ok":"\\\\x2dß\\\\x2d🦄\\["}
+{"fn":"default","args":["9ß"],"ok":"9ß"}
+{"fn":"default","args":["\\$&,\\x2d"],"ok":"\\\\\\$&,\\\\x2d"}
+{"fn":"default","args":["-ß🦄é🦄\n🦄Expected a string-Expected a string{{9[Expected a string9"],"ok":"\\x2dß🦄é🦄\n🦄Expected a string\\x2dExpected a string\\{\\{9\\[Expected a string9"}
+{"fn":"default","args":["\\x2dZ🦄/"],"ok":"\\\\x2dZ🦄/"}
+{"fn":"default","args":["0\\x2d"],"ok":"0\\\\x2d"}
+{"fn":"default","args":["string\n\\0stringExpected a string🦄Z\\x2dßstring.\\x2d[🦄][a"],"ok":"string\n\\\\0stringExpected a string🦄Z\\\\x2dßstring\\.\\\\x2d\\[🦄\\]\\[a"}
+{"fn":"default","args":["stringstring\\"],"ok":"stringstring\\\\"}
+{"fn":"default","args":["'(\\x2d}\r\\}"],"ok":"'\\(\\\\x2d\\}\r\\\\\\}"}
+{"fn":"default","args":["9/_Expected a string$*\\$&"],"ok":"9/_Expected a string\\$\\*\\\\\\$&"}
+{"fn":"default","args":["🦄\\Expected a string/)\\$&string"],"ok":"🦄\\\\Expected a string/\\)\\\\\\$&string"}
+{"fn":"default","args":["\\$&"],"ok":"\\\\\\$&"}
+{"fn":"default","args":["[\\x2d\\{ *\"\\x2d"],"ok":"\\[\\\\x2d\\\\\\{ \\*\"\\\\x2d"}
+{"fn":"default","args":["\\$&\tßstring{string"],"ok":"\\\\\\$&\tßstring\\{string"}
+{"fn":"default","args":[",$\\x2d\\\\$&\\$&stringa\\\\$&]\t\""],"ok":",\\$\\\\x2d\\\\\\\\\\$&\\\\\\$&stringa\\\\\\\\\\$&\\]\t\""}
+{"fn":"default","args":["a,b"],"ok":"a,b"}
+{"fn":"default","args":["🦄$,(\\x2d"],"ok":"🦄\\$,\\(\\\\x2d"}
+{"fn":"default","args":["){a"],"ok":"\\)\\{a"}
+{"fn":"default","args":["$"],"ok":"\\$"}
+{"fn":"default","args":["9\ta,Expected a string'Expected a string"],"ok":"9\ta,Expected a string'Expected a string"}
+{"fn":"default","args":["["],"ok":"\\["}
+{"fn":"default","args":["Z$"],"ok":"Z\\$"}
+{"fn":"default","args":["] \\$&9"],"ok":"\\] \\\\\\$&9"}
+{"fn":"default","args":[",é\t'-🦄"],"ok":",é\t'\\x2d🦄"}
+{"fn":"default","args":["{🦄字]\\"],"ok":"\\{🦄字\\]\\\\"}
+{"fn":"default","args":[",\t"],"ok":",\t"}
+{"fn":"default","args":["-\\x2da\n0 /\\"],"ok":"\\x2d\\\\x2da\n0 /\\\\"}
+{"fn":"default","args":["-"],"ok":"\\x2d"}
+{"fn":"default","args":["_Expected a string\\x2d🦄\\$&9ß"],"ok":"_Expected a string\\\\x2d🦄\\\\\\$&9ß"}
+{"fn":"default","args":["string$$(string"],"ok":"string\\$\\$\\(string"}
+{"fn":"default","args":["-{\\$&Expected a string"],"ok":"\\x2d\\{\\\\\\$&Expected a string"}
+{"fn":"default","args":["Z{Expected a string\\x2db\\x2d"],"ok":"Z\\{Expected a string\\\\x2db\\\\x2d"}
+{"fn":"default","args":["'$,\"9\\$&.\\*)🦄*"],"ok":"'\\$,\"9\\\\\\$&\\.\\\\\\*\\)🦄\\*"}
+{"fn":"default","args":["\\x2d\\-."],"ok":"\\\\x2d\\\\\\x2d\\."}
+{"fn":"default","args":["é"],"ok":"é"}
+{"fn":"default","args":["*字string\\$&ß-](\\$&.'\\$&]stringExpected a string_\\$&"],"ok":"\\*字string\\\\\\$&ß\\x2d\\]\\(\\\\\\$&\\.'\\\\\\$&\\]stringExpected a string_\\\\\\$&"}
+{"fn":"default","args":["[Expected a string'_\\x2d\\\\x2d_ß\\"],"ok":"\\[Expected a string'_\\\\x2d\\\\\\\\x2d_ß\\\\"}
+{"fn":"default","args":["  é,_Expected a stringé_"],"ok":"  é,_Expected a stringé_"}
+{"fn":"default","args":["string\\]"],"ok":"string\\\\\\]"}
+{"fn":"default","args":["\\\\x2d"],"ok":"\\\\\\\\x2d"}
+{"fn":"default","args":["$\tExpected a string\\x2d\rExpected a stringstringé "],"ok":"\\$\tExpected a string\\\\x2d\rExpected a stringstringé "}
+{"fn":"default","args":["\ta-'\\x2d[Z,\naaZ\r_\\x2d\"0  \\$&)Z[-"],"ok":"\ta\\x2d'\\\\x2d\\[Z,\naaZ\r_\\\\x2d\"0  \\\\\\$&\\)Z\\[\\x2d"}
+{"fn":"default","args":["*$\\x2d0"],"ok":"\\*\\$\\\\x2d0"}
+{"fn":"default","args":["_*]$.\\$&/"],"ok":"_\\*\\]\\$\\.\\\\\\$&/"}
+{"fn":"default","args":["string9string."],"ok":"string9string\\."}
+{"fn":"default","args":["-string\\$&\\x2d,a"],"ok":"\\x2dstring\\\\\\$&\\\\x2d,a"}
+{"fn":"default","args":["){}$  \\"],"ok":"\\)\\{\\}\\$  \\\\"}
+{"fn":"default","args":["é/\tExpected a string🦄Zb,)\\x2dß\n字\\$&\nExpected a string\\x2d\\$&.string"],"ok":"é/\tExpected a string🦄Zb,\\)\\\\x2dß\n字\\\\\\$&\nExpected a string\\\\x2d\\\\\\$&\\.string"}
+{"fn":"default","args":["字string\\$&__0"],"ok":"字string\\\\\\$&__0"}
+{"fn":"default","args":["\t🦄ß\\$&"],"ok":"\t🦄ß\\\\\\$&"}
+{"fn":"default","args":["9\t\\.  "],"ok":"9\t\\\\\\.  "}
+{"fn":"default","args":["Zstring\\x2d"],"ok":"Zstring\\\\x2d"}
+{"fn":"default","args":["{}0\\}"],"ok":"\\{\\}0\\\\\\}"}
+{"fn":"default","args":["İstanbul ß"],"ok":"İstanbul ß"}
+{"fn":"default","args":["\r},$"],"ok":"\r\\},\\$"}
+{"fn":"default","args":["/string\\x2d🦄\\x2d0🦄"],"ok":"/string\\\\x2d🦄\\\\x2d0🦄"}
+{"fn":"default","args":["\\$&Z"],"ok":"\\\\\\$&Z"}
+{"fn":"default","args":["string"],"ok":"string"}
+{"fn":"default","args":["\\x2dé\n"],"ok":"\\\\x2dé\n"}
+{"fn":"default","args":["9"],"ok":"9"}
+{"fn":"default","args":["[],\\x2d$"],"ok":"\\[\\],\\\\x2d\\$"}
+{"fn":"default","args":["_$\r9*string )\\$&b🦄[\""],"ok":"_\\$\r9\\*string \\)\\\\\\$&b🦄\\[\""}
+{"fn":"default","args":["Expected a string\""],"ok":"Expected a string\""}
+{"fn":"default","args":["-]-.字"],"ok":"\\x2d\\]\\x2d\\.字"}
+{"fn":"default","args":["\n\\x2d[9"],"ok":"\n\\\\x2d\\[9"}
+{"fn":"default","args":["🦄("],"ok":"🦄\\("}
+{"fn":"default","args":["é ]9({]  é/,Z字"],"ok":"é \\]9\\(\\{\\]  é/,Z字"}
+{"fn":"default","args":[")\\x2d"],"ok":"\\)\\\\x2d"}
+{"fn":"default","args":["astring\n{string字\\$&\r\"Expected a string*/   Expected a string\\$&9)\\stringß"],"ok":"astring\n\\{string字\\\\\\$&\r\"Expected a string\\*/   Expected a string\\\\\\$&9\\)\\\\stringß"}
+{"fn":"default","args":["\"  \"ß*\n/b string\"])🦄*🦄{\"/Expected a string"],"ok":"\"  \"ß\\*\n/b string\"\\]\\)🦄\\*🦄\\{\"/Expected a string"}
+{"fn":"default","args":["\t'(Z\\x2dé"],"ok":"\t'\\(Z\\\\x2dé"}
+{"fn":"default","args":["\\$&  \rß[[a🦄Expected a stringß-Expected a string\"]0'"],"ok":"\\\\\\$&  \rß\\[\\[a🦄Expected a stringß\\x2dExpected a string\"\\]0'"}
+{"fn":"default","args":["\\$&\\$&"],"ok":"\\\\\\$&\\\\\\$&"}
+{"fn":"default","args":["stringExpected a string("],"ok":"stringExpected a string\\("}
+{"fn":"default","args":["Z,\\x2dExpected a string"],"ok":"Z,\\\\x2dExpected a string"}
+{"fn":"default","args":["Z\\x2dExpected a string0/,"],"ok":"Z\\\\x2dExpected a string0/,"}
+{"fn":"default","args":["-[/"],"ok":"\\x2d\\[/"}
+{"fn":"default","args":["{*字_\\x2d"],"ok":"\\{\\*字_\\\\x2d"}
+{"fn":"default","args":["stringExpected a stringExpected a string\t\t"],"ok":"stringExpected a stringExpected a string\t\t"}
+{"fn":"default","args":["\\$&stringstringa/é))'🦄bExpected a string\\{ß字Expected a string  \""],"ok":"\\\\\\$&stringstringa/é\\)\\)'🦄bExpected a string\\\\\\{ß字Expected a string  \""}
+{"fn":"default","args":["ZExpected a string}]a$字"],"ok":"ZExpected a string\\}\\]a\\$字"}
+{"fn":"default","args":["ßstring"],"ok":"ßstring"}
+{"fn":"default","args":["string))\\$&"],"ok":"string\\)\\)\\\\\\$&"}
+{"fn":"default","args":["-\n"],"ok":"\\x2d\n"}
+{"fn":"default","args":["{_\\$&-}/$"],"ok":"\\{_\\\\\\$&\\x2d\\}/\\$"}
+{"fn":"default","args":["\\ ^ $ * + ? . ( ) | { } [ ]"],"ok":"\\\\ \\^ \\$ \\* \\+ \\? \\. \\( \\) \\| \\{ \\} \\[ \\]"}
+{"fn":"default","args":["foo - bar"],"ok":"foo \\x2d bar"}
+{"fn":"default","args":["How much $ for a 🦄?"],"ok":"How much \\$ for a 🦄\\?"}

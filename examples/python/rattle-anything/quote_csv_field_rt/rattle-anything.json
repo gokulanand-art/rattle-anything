@@ -1,0 +1,19 @@
+{
+  "schema": "rattle-anything/unit@1",
+  "crate_name": "quote_csv_field_rt",
+  "source": "../../units.py",
+  "language": "python",
+  "driver_protocol": "rattle-anything/driver@1",
+  "functions": [
+    {
+      "name": "quote_csv_field",
+      "params": [
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "returns": "string"
+    }
+  ]
+}

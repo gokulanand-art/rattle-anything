@@ -1,0 +1,12 @@
+{
+  "schema": "rattle-anything/recording@1",
+  "cases": 200,
+  "cases_sha256": "a9f4db085c2d7cf72377840ab08ade6f767d2db81ce15cdd2e9c030d03c459c3",
+  "sources": {
+    "../../units.py": "fc616f2f5cd94192e02101f7cea1401adc305c917d4e9dbb30454b483dd46980"
+  },
+  "runtime": "Python 3.14.9",
+  "seed": 1,
+  "outside_types": 0,
+  "at": "2026-12-20T10:20:11Z"
+}

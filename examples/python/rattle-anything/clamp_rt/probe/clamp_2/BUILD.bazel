@@ -1,0 +1,8 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "clamp_rt_probe_clamp_2",
+    deps = [
+        "@rattle//library/std",
+    ],
+)

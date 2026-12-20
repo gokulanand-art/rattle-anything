@@ -1,0 +1,20 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# The proved program: Rattle compiles it from the MIR that its verdict checked.
+rattle_binary(
+    name = "clamp_rt_driver",
+    deps = [
+        "//contract:clamp_rt_contract",
+        "@rattle//library/std",
+    ],
+)
+
+# For quick edits only. Nothing is proved about it, and no gate calls it verified.
+rattle_binary(
+    name = "clamp_rt_dev",
+    proved = False,
+    deps = [
+        "//contract:clamp_rt_contract",
+        "@rattle//library/std",
+    ],
+)

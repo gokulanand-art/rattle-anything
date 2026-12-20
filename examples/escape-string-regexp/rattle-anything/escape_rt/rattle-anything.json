@@ -1,0 +1,19 @@
+{
+  "schema": "rattle-anything/unit@1",
+  "crate_name": "escape_rt",
+  "source": "../../index.js",
+  "language": "typescript",
+  "driver_protocol": "rattle-anything/driver@1",
+  "functions": [
+    {
+      "name": "default",
+      "params": [
+        {
+          "name": "string",
+          "type": "string"
+        }
+      ],
+      "returns": "string"
+    }
+  ]
+}

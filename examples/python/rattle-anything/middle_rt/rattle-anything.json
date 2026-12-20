@@ -1,0 +1,57 @@
+{
+  "schema": "rattle-anything/unit@1",
+  "crate_name": "middle_rt",
+  "source": "../../units.py",
+  "language": "python",
+  "driver_protocol": "rattle-anything/driver@1",
+  "functions": [
+    {
+      "name": "middle",
+      "params": [
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        },
+        {
+          "name": "c",
+          "type": "int"
+        }
+      ],
+      "returns": "int"
+    }
+  ],
+  "contracts": {
+    "middle": {
+      "ensures": [
+        {
+          "name": "abc",
+          "clause": "a ≤ℤ b → b ≤ℤ c → result ≡ b"
+        },
+        {
+          "name": "acb",
+          "clause": "a ≤ℤ c → c ≤ℤ b → result ≡ c"
+        },
+        {
+          "name": "bac",
+          "clause": "b ≤ℤ a → a ≤ℤ c → result ≡ a"
+        },
+        {
+          "name": "bca",
+          "clause": "b ≤ℤ c → c ≤ℤ a → result ≡ c"
+        },
+        {
+          "name": "cab",
+          "clause": "c ≤ℤ a → a ≤ℤ b → result ≡ a"
+        },
+        {
+          "name": "cba",
+          "clause": "c ≤ℤ b → b ≤ℤ a → result ≡ b"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,200 @@
+{"fn":"quote_csv_field","args":[" "],"ok":" "}
+{"fn":"quote_csv_field","args":["\"_\"\"\""],"ok":"\"\"\"_\"\"\"\"\"\"\""}
+{"fn":"quote_csv_field","args":["\\$é)/'"],"ok":"\\$é)/'"}
+{"fn":"quote_csv_field","args":["é[]\""],"ok":"\"é[]\"\"\""}
+{"fn":"quote_csv_field","args":["-1"],"ok":"-1"}
+{"fn":"quote_csv_field","args":["{..\""],"ok":"\"{..\"\"\""}
+{"fn":"quote_csv_field","args":[")Zé\"\"\"\"{}"],"ok":"\")Zé\"\"\"\"\"\"\"\"{}\""}
+{"fn":"quote_csv_field","args":["]\n*{}ß"],"ok":"\"]\n*{}ß\""}
+{"fn":"quote_csv_field","args":["/字\""],"ok":"\"/字\"\"\""}
+{"fn":"quote_csv_field","args":["it's"],"ok":"it's"}
+{"fn":"quote_csv_field","args":[".'}"],"ok":".'}"}
+{"fn":"quote_csv_field","args":["é"],"ok":"é"}
+{"fn":"quote_csv_field","args":["-\t\"\"Z(a"],"ok":"\"-\t\"\"\"\"Z(a\""}
+{"fn":"quote_csv_field","args":["\n[Z\"\"Zé"],"ok":"\"\n[Z\"\"\"\"Zé\""}
+{"fn":"quote_csv_field","args":["\"字0\"b,"],"ok":"\"\"\"字0\"\"b,\""}
+{"fn":"quote_csv_field","args":["x=y&z"],"ok":"x=y&z"}
+{"fn":"quote_csv_field","args":["\"   \"}\"\"bß-}9\"\n-Zb\\a,aZ_\""],"ok":"\"\"\"   \"\"}\"\"\"\"bß-}9\"\"\n-Zb\\a,aZ_\"\"\""}
+{"fn":"quote_csv_field","args":["hello world"],"ok":"hello world"}
+{"fn":"quote_csv_field","args":["\t\r\"-\""],"ok":"\"\t\r\"\"-\"\"\""}
+{"fn":"quote_csv_field","args":["﻿bom"],"ok":"﻿bom"}
+{"fn":"quote_csv_field","args":["-🦄"],"ok":"-🦄"}
+{"fn":"quote_csv_field","args":["a\r\nb"],"ok":"\"a\r\nb\""}
+{"fn":"quote_csv_field","args":[") \r\\\""],"ok":"\") \r\\\"\"\""}
+{"fn":"quote_csv_field","args":["A"],"ok":"A"}
+{"fn":"quote_csv_field","args":["\"ßb\"$)\""],"ok":"\"\"\"ßb\"\"$)\"\"\""}
+{"fn":"quote_csv_field","args":["\n$"],"ok":"\"\n$\""}
+{"fn":"quote_csv_field","args":["\"{  🦄}{"],"ok":"\"\"\"{  🦄}{\""}
+{"fn":"quote_csv_field","args":["*\"\"[\"Z\"字(\"\".,/\"\"ab.}é\"\"*"],"ok":"\"*\"\"\"\"[\"\"Z\"\"字(\"\"\"\".,/\"\"\"\"ab.}é\"\"\"\"*\""}
+{"fn":"quote_csv_field","args":["]\"9é/*"],"ok":"\"]\"\"9é/*\""}
+{"fn":"quote_csv_field","args":["*\"\""],"ok":"\"*\"\"\"\"\""}
+{"fn":"quote_csv_field","args":["*."],"ok":"*."}
+{"fn":"quote_csv_field","args":["Z{*"],"ok":"Z{*"}
+{"fn":"quote_csv_field","args":["日本語"],"ok":"日本語"}
+{"fn":"quote_csv_field","args":["\t_\"\\ "],"ok":"\"\t_\"\"\\ \""}
+{"fn":"quote_csv_field","args":["a"],"ok":"a"}
+{"fn":"quote_csv_field","args":["back\\slash"],"ok":"back\\slash"}
+{"fn":"quote_csv_field","args":["🦄.\n字*"],"ok":"\"🦄.\n字*\""}
+{"fn":"quote_csv_field","args":["\"\" "],"ok":"\"\"\"\"\" \""}
+{"fn":"quote_csv_field","args":["(a(b)c)"],"ok":"(a(b)c)"}
+{"fn":"quote_csv_field","args":["  padded  "],"ok":"  padded  "}
+{"fn":"quote_csv_field","args":[",-\"\"\"}"],"ok":"\",-\"\"\"\"\"\"}\""}
+{"fn":"quote_csv_field","args":["\"\"\"\"{0Z"],"ok":"\"\"\"\"\"\"\"\"\"{0Z\""}
+{"fn":"quote_csv_field","args":["ß\"\"}-b\")"],"ok":"\"ß\"\"\"\"}-b\"\")\""}
+{"fn":"quote_csv_field","args":["👍🏽 ok"],"ok":"👍🏽 ok"}
+{"fn":"quote_csv_field","args":["tab\there"],"ok":"tab\there"}
+{"fn":"quote_csv_field","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"ok":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"fn":"quote_csv_field","args":["., a\t\"\""],"ok":"\"., a\t\"\"\"\"\""}
+{"fn":"quote_csv_field","args":["  🦄[,  Z"],"ok":"\"  🦄[,  Z\""}
+{"fn":"quote_csv_field","args":["\t\"], (]"],"ok":"\"\t\"\"], (]\""}
+{"fn":"quote_csv_field","args":["line1\nline2"],"ok":"\"line1\nline2\""}
+{"fn":"quote_csv_field","args":["\"\ta"],"ok":"\"\"\"\ta\""}
+{"fn":"quote_csv_field","args":["(\"\r\""],"ok":"\"(\"\"\r\"\"\""}
+{"fn":"quote_csv_field","args":["\"{  "],"ok":"\"\"\"{  \""}
+{"fn":"quote_csv_field","args":["}\nb\\\""],"ok":"\"}\nb\\\"\"\""}
+{"fn":"quote_csv_field","args":["0"],"ok":"0"}
+{"fn":"quote_csv_field","args":["\"Z$\"\n\r"],"ok":"\"\"\"Z$\"\"\n\r\""}
+{"fn":"quote_csv_field","args":["Ελλάς"],"ok":"Ελλάς"}
+{"fn":"quote_csv_field","args":["*ß é\\"],"ok":"*ß é\\"}
+{"fn":"quote_csv_field","args":["a a a"],"ok":"a a a"}
+{"fn":"quote_csv_field","args":["/\"\"{\"[🦄'\"_\"**\"9Z\"字\t[-Z\\\r🦄"],"ok":"\"/\"\"\"\"{\"\"[🦄'\"\"_\"\"**\"\"9Z\"\"字\t[-Z\\\r🦄\""}
+{"fn":"quote_csv_field","args":["3.14"],"ok":"3.14"}
+{"fn":"quote_csv_field","args":["\"}(ß'\"a\"\"\t\"$[\"\"0"],"ok":"\"\"\"}(ß'\"\"a\"\"\"\"\t\"\"$[\"\"\"\"0\""}
+{"fn":"quote_csv_field","args":["\\\"\"🦄-"],"ok":"\"\\\"\"\"\"🦄-\""}
+{"fn":"quote_csv_field","args":["\"\"\""],"ok":"\"\"\"\"\"\"\"\""}
+{"fn":"quote_csv_field","args":["}"],"ok":"}"}
+{"fn":"quote_csv_field","args":["}\"\"'字"],"ok":"\"}\"\"\"\"'字\""}
+{"fn":"quote_csv_field","args":["Z\t\"\"\"\r字}"],"ok":"\"Z\t\"\"\"\"\"\"\r字}\""}
+{"fn":"quote_csv_field","args":["{Z\"*"],"ok":"\"{Z\"\"*\""}
+{"fn":"quote_csv_field","args":[""],"ok":""}
+{"fn":"quote_csv_field","args":["é*-("],"ok":"é*-("}
+{"fn":"quote_csv_field","args":["camelCaseText"],"ok":"camelCaseText"}
+{"fn":"quote_csv_field","args":["\"'\"\"(\\\t"],"ok":"\"\"\"'\"\"\"\"(\\\t\""}
+{"fn":"quote_csv_field","args":["{)0/0b"],"ok":"{)0/0b"}
+{"fn":"quote_csv_field","args":["\"\"\"*_\t"],"ok":"\"\"\"\"\"\"\"*_\t\""}
+{"fn":"quote_csv_field","args":["\n\"( é"],"ok":"\"\n\"\"( é\""}
+{"fn":"quote_csv_field","args":["\",ß\"0\""],"ok":"\"\"\",ß\"\"0\"\"\""}
+{"fn":"quote_csv_field","args":[" 9é0."],"ok":" 9é0."}
+{"fn":"quote_csv_field","args":["'\"\"-\"{_  $)\"\""],"ok":"\"'\"\"\"\"-\"\"{_  $)\"\"\"\"\""}
+{"fn":"quote_csv_field","args":["-\"\"\"*"],"ok":"\"-\"\"\"\"\"\"*\""}
+{"fn":"quote_csv_field","args":["\n}\"\"\"["],"ok":"\"\n}\"\"\"\"\"\"[\""}
+{"fn":"quote_csv_field","args":["\"[\"\"_"],"ok":"\"\"\"[\"\"\"\"_\""}
+{"fn":"quote_csv_field","args":["a/"],"ok":"a/"}
+{"fn":"quote_csv_field","args":[" nbsp "],"ok":" nbsp "}
+{"fn":"quote_csv_field","args":["\".\"$-\"\""],"ok":"\"\"\".\"\"$-\"\"\"\"\""}
+{"fn":"quote_csv_field","args":["_   字\"a0"],"ok":"\"_   字\"\"a0\""}
+{"fn":"quote_csv_field","args":["9\tß\"\"9\"  "],"ok":"\"9\tß\"\"\"\"9\"\"  \""}
+{"fn":"quote_csv_field","args":["\"[\"__ \")\" \"\"]$aZ'\"\"]\"\"  *🦄"],"ok":"\"\"\"[\"\"__ \"\")\"\" \"\"\"\"]$aZ'\"\"\"\"]\"\"\"\"  *🦄\""}
+{"fn":"quote_csv_field","args":["\"\"\"9-0ß]"],"ok":"\"\"\"\"\"\"\"9-0ß]\""}
+{"fn":"quote_csv_field","args":["\"quoted\""],"ok":"\"\"\"quoted\"\"\""}
+{"fn":"quote_csv_field","args":["*\"$\"\"ß\""],"ok":"\"*\"\"$\"\"\"\"ß\"\"\""}
+{"fn":"quote_csv_field","args":["\t\\,"],"ok":"\"\t\\,\""}
+{"fn":"quote_csv_field","args":["a[\".\""],"ok":"\"a[\"\".\"\"\""}
+{"fn":"quote_csv_field","args":["a:b:c"],"ok":"a:b:c"}
+{"fn":"quote_csv_field","args":["\"{\""],"ok":"\"\"\"{\"\"\""}
+{"fn":"quote_csv_field","args":["\")\"a"],"ok":"\"\"\")\"\"a\""}
+{"fn":"quote_csv_field","args":["\\ß🦄\"\""],"ok":"\"\\ß🦄\"\"\"\"\""}
+{"fn":"quote_csv_field","args":["\n{"],"ok":"\"\n{\""}
+{"fn":"quote_csv_field","args":["\"\"🦄ß\\0\ta\"\"  $"],"ok":"\"\"\"\"\"🦄ß\\0\ta\"\"\"\"  $\""}
+{"fn":"quote_csv_field","args":["   $*\"\"\t字"],"ok":"\"   $*\"\"\"\"\t字\""}
+{"fn":"quote_csv_field","args":["\"a0\"\",\"]00\"字0_字$9\"  \" \"\","],"ok":"\"\"\"a0\"\"\"\",\"\"]00\"\"字0_字$9\"\"  \"\" \"\"\"\",\""}
+{"fn":"quote_csv_field","args":["\\\"\n🦄0b"],"ok":"\"\\\"\"\n🦄0b\""}
+{"fn":"quote_csv_field","args":["\"'\""],"ok":"\"\"\"'\"\"\""}
+{"fn":"quote_csv_field","args":["ünïcödé"],"ok":"ünïcödé"}
+{"fn":"quote_csv_field","args":["(}\t{\"}"],"ok":"\"(}\t{\"\"}\""}
+{"fn":"quote_csv_field","args":["\n9\"ß/\\\t"],"ok":"\"\n9\"\"ß/\\\t\""}
+{"fn":"quote_csv_field","args":["'\"a\"-_"],"ok":"\"'\"\"a\"\"-_\""}
+{"fn":"quote_csv_field","args":["*"],"ok":"*"}
+{"fn":"quote_csv_field","args":["_é$\tb\"a"],"ok":"\"_é$\tb\"\"a\""}
+{"fn":"quote_csv_field","args":["{\"ß /"],"ok":"\"{\"\"ß /\""}
+{"fn":"quote_csv_field","args":["Z \"\"\"\" \""],"ok":"\"Z \"\"\"\"\"\"\"\" \"\"\""}
+{"fn":"quote_csv_field","args":["\n"],"ok":"\"\n\""}
+{"fn":"quote_csv_field","args":["_ß{)$"],"ok":"_ß{)$"}
+{"fn":"quote_csv_field","args":["\na"],"ok":"\"\na\""}
+{"fn":"quote_csv_field","args":["foo_bar-baz"],"ok":"foo_bar-baz"}
+{"fn":"quote_csv_field","args":["{\r.aß\"(\"\"🦄' a\"-\n\r,)'\n{🦄\"\""],"ok":"\"{\r.aß\"\"(\"\"\"\"🦄' a\"\"-\n\r,)'\n{🦄\"\"\"\"\""}
+{"fn":"quote_csv_field","args":["\"\"ß\"\"🦄["],"ok":"\"\"\"\"\"ß\"\"\"\"🦄[\""}
+{"fn":"quote_csv_field","args":["9ß"],"ok":"9ß"}
+{"fn":"quote_csv_field","args":["\",\"\""],"ok":"\"\"\",\"\"\"\"\""}
+{"fn":"quote_csv_field","args":["-ß🦄é🦄\n🦄\"-\"{{9[\"9"],"ok":"\"-ß🦄é🦄\n🦄\"\"-\"\"{{9[\"\"9\""}
+{"fn":"quote_csv_field","args":["\"\"Z🦄/"],"ok":"\"\"\"\"\"Z🦄/\""}
+{"fn":"quote_csv_field","args":["0\"\""],"ok":"\"0\"\"\"\"\""}
+{"fn":"quote_csv_field","args":["\"\n\\0\"\"🦄Z\"\"ß\".\"\"[🦄][a"],"ok":"\"\"\"\n\\0\"\"\"\"🦄Z\"\"\"\"ß\"\".\"\"\"\"[🦄][a\""}
+{"fn":"quote_csv_field","args":["\"\"\\"],"ok":"\"\"\"\"\"\\\""}
+{"fn":"quote_csv_field","args":["'(\"\"}\r\\}"],"ok":"\"'(\"\"\"\"}\r\\}\""}
+{"fn":"quote_csv_field","args":["9/_\"$*\""],"ok":"\"9/_\"\"$*\"\"\""}
+{"fn":"quote_csv_field","args":["🦄\\\"/)\"\""],"ok":"\"🦄\\\"\"/)\"\"\"\"\""}
+{"fn":"quote_csv_field","args":["\""],"ok":"\"\"\"\""}
+{"fn":"quote_csv_field","args":["[\"\"\\{ *\"\"\""],"ok":"\"[\"\"\"\"\\{ *\"\"\"\"\"\"\""}
+{"fn":"quote_csv_field","args":["\"\tß\"{\""],"ok":"\"\"\"\tß\"\"{\"\"\""}
+{"fn":"quote_csv_field","args":[",$\"\"\\\"\"\"a\\\"]\t\""],"ok":"\",$\"\"\"\"\\\"\"\"\"\"\"a\\\"\"]\t\"\"\""}
+{"fn":"quote_csv_field","args":["a,b"],"ok":"\"a,b\""}
+{"fn":"quote_csv_field","args":["🦄$,(\"\""],"ok":"\"🦄$,(\"\"\"\"\""}
+{"fn":"quote_csv_field","args":["){a"],"ok":"){a"}
+{"fn":"quote_csv_field","args":["$"],"ok":"$"}
+{"fn":"quote_csv_field","args":["9\ta,\"'\""],"ok":"\"9\ta,\"\"'\"\"\""}
+{"fn":"quote_csv_field","args":["["],"ok":"["}
+{"fn":"quote_csv_field","args":["Z$"],"ok":"Z$"}
+{"fn":"quote_csv_field","args":["] \"9"],"ok":"\"] \"\"9\""}
+{"fn":"quote_csv_field","args":[",é\t'-🦄"],"ok":"\",é\t'-🦄\""}
+{"fn":"quote_csv_field","args":["{🦄字]\\"],"ok":"{🦄字]\\"}
+{"fn":"quote_csv_field","args":[",\t"],"ok":"\",\t\""}
+{"fn":"quote_csv_field","args":["-\"\"a\n0 /\\"],"ok":"\"-\"\"\"\"a\n0 /\\\""}
+{"fn":"quote_csv_field","args":["-"],"ok":"-"}
+{"fn":"quote_csv_field","args":["_\"\"\"🦄\"9ß"],"ok":"\"_\"\"\"\"\"\"🦄\"\"9ß\""}
+{"fn":"quote_csv_field","args":["\"$$(\""],"ok":"\"\"\"$$(\"\"\""}
+{"fn":"quote_csv_field","args":["-{\"\""],"ok":"\"-{\"\"\"\"\""}
+{"fn":"quote_csv_field","args":["Z{\"\"\"b\"\""],"ok":"\"Z{\"\"\"\"\"\"b\"\"\"\"\""}
+{"fn":"quote_csv_field","args":["'$,\"9\".\\*)🦄*"],"ok":"\"'$,\"\"9\"\".\\*)🦄*\""}
+{"fn":"quote_csv_field","args":["\"\"\\-."],"ok":"\"\"\"\"\"\\-.\""}
+{"fn":"quote_csv_field","args":["é"],"ok":"é"}
+{"fn":"quote_csv_field","args":["*字\"\"ß-](\".'\"]\"\"_\""],"ok":"\"*字\"\"\"\"ß-](\"\".'\"\"]\"\"\"\"_\"\"\""}
+{"fn":"quote_csv_field","args":["[\"'_\"\"\\\"\"_ß\\"],"ok":"\"[\"\"'_\"\"\"\"\\\"\"\"\"_ß\\\""}
+{"fn":"quote_csv_field","args":["  é,_\"é_"],"ok":"\"  é,_\"\"é_\""}
+{"fn":"quote_csv_field","args":["\"\\]"],"ok":"\"\"\"\\]\""}
+{"fn":"quote_csv_field","args":["\\\"\""],"ok":"\"\\\"\"\"\"\""}
+{"fn":"quote_csv_field","args":["$\t\"\"\"\r\"\"é "],"ok":"\"$\t\"\"\"\"\"\"\r\"\"\"\"é \""}
+{"fn":"quote_csv_field","args":["\ta-'\"\"[Z,\naaZ\r_\"\"\"0  \")Z[-"],"ok":"\"\ta-'\"\"\"\"[Z,\naaZ\r_\"\"\"\"\"\"0  \"\")Z[-\""}
+{"fn":"quote_csv_field","args":["*$\"\"0"],"ok":"\"*$\"\"\"\"0\""}
+{"fn":"quote_csv_field","args":["_*]$.\"/"],"ok":"\"_*]$.\"\"/\""}
+{"fn":"quote_csv_field","args":["\"9\"."],"ok":"\"\"\"9\"\".\""}
+{"fn":"quote_csv_field","args":["-\"\"\"\",a"],"ok":"\"-\"\"\"\"\"\"\"\",a\""}
+{"fn":"quote_csv_field","args":["){}$  \\"],"ok":"){}$  \\"}
+{"fn":"quote_csv_field","args":["é/\t\"🦄Zb,)\"\"ß\n字\"\n\"\"\"\".\""],"ok":"\"é/\t\"\"🦄Zb,)\"\"\"\"ß\n字\"\"\n\"\"\"\"\"\"\"\".\"\"\""}
+{"fn":"quote_csv_field","args":["字\"\"__0"],"ok":"\"字\"\"\"\"__0\""}
+{"fn":"quote_csv_field","args":["\t🦄ß\""],"ok":"\"\t🦄ß\"\"\""}
+{"fn":"quote_csv_field","args":["9\t\\.  "],"ok":"9\t\\.  "}
+{"fn":"quote_csv_field","args":["Z\"\"\""],"ok":"\"Z\"\"\"\"\"\"\""}
+{"fn":"quote_csv_field","args":["{}0\\}"],"ok":"{}0\\}"}
+{"fn":"quote_csv_field","args":["İstanbul ß"],"ok":"İstanbul ß"}
+{"fn":"quote_csv_field","args":["\r},$"],"ok":"\"\r},$\""}
+{"fn":"quote_csv_field","args":["/\"\"\"🦄\"\"0🦄"],"ok":"\"/\"\"\"\"\"\"🦄\"\"\"\"0🦄\""}
+{"fn":"quote_csv_field","args":["\"Z"],"ok":"\"\"\"Z\""}
+{"fn":"quote_csv_field","args":["\"\"é\n"],"ok":"\"\"\"\"\"é\n\""}
+{"fn":"quote_csv_field","args":["9"],"ok":"9"}
+{"fn":"quote_csv_field","args":["[],\"\"$"],"ok":"\"[],\"\"\"\"$\""}
+{"fn":"quote_csv_field","args":["_$\r9*\" )\"b🦄[\""],"ok":"\"_$\r9*\"\" )\"\"b🦄[\"\"\""}
+{"fn":"quote_csv_field","args":["\"\""],"ok":"\"\"\"\"\"\""}
+{"fn":"quote_csv_field","args":["-]-.字"],"ok":"-]-.字"}
+{"fn":"quote_csv_field","args":["\n\"\"[9"],"ok":"\"\n\"\"\"\"[9\""}
+{"fn":"quote_csv_field","args":["🦄("],"ok":"🦄("}
+{"fn":"quote_csv_field","args":["é ]9({]  é/,Z字"],"ok":"\"é ]9({]  é/,Z字\""}
+{"fn":"quote_csv_field","args":[")\"\""],"ok":"\")\"\"\"\"\""}
+{"fn":"quote_csv_field","args":["a\"\n{\"字\"\r\"\"*/   \"\"9)\\\"ß"],"ok":"\"a\"\"\n{\"\"字\"\"\r\"\"\"\"*/   \"\"\"\"9)\\\"\"ß\""}
+{"fn":"quote_csv_field","args":["\"  \"ß*\n/b \"\"])🦄*🦄{\"/\""],"ok":"\"\"\"  \"\"ß*\n/b \"\"\"\"])🦄*🦄{\"\"/\"\"\""}
+{"fn":"quote_csv_field","args":["\t'(Z\"\"é"],"ok":"\"\t'(Z\"\"\"\"é\""}
+{"fn":"quote_csv_field","args":["\"  \rß[[a🦄\"ß-\"\"]0'"],"ok":"\"\"\"  \rß[[a🦄\"\"ß-\"\"\"\"]0'\""}
+{"fn":"quote_csv_field","args":["\"\"("],"ok":"\"\"\"\"\"(\""}
+{"fn":"quote_csv_field","args":["Z,\"\"\""],"ok":"\"Z,\"\"\"\"\"\"\""}
+{"fn":"quote_csv_field","args":["Z\"\"\"0/,"],"ok":"\"Z\"\"\"\"\"\"0/,\""}
+{"fn":"quote_csv_field","args":["-[/"],"ok":"-[/"}
+{"fn":"quote_csv_field","args":["{*字_\"\""],"ok":"\"{*字_\"\"\"\"\""}
+{"fn":"quote_csv_field","args":["\"\"\"\t\t"],"ok":"\"\"\"\"\"\"\"\t\t\""}
+{"fn":"quote_csv_field","args":["\"\"\"a/é))'🦄b\"\\{ß字\"  \""],"ok":"\"\"\"\"\"\"\"a/é))'🦄b\"\"\\{ß字\"\"  \"\"\""}
+{"fn":"quote_csv_field","args":["Z\"}]a$字"],"ok":"\"Z\"\"}]a$字\""}
+{"fn":"quote_csv_field","args":["ß\""],"ok":"\"ß\"\"\""}
+{"fn":"quote_csv_field","args":["\"))\""],"ok":"\"\"\"))\"\"\""}
+{"fn":"quote_csv_field","args":["-\n"],"ok":"\"-\n\""}
+{"fn":"quote_csv_field","args":["{_\"-}/$"],"ok":"\"{_\"\"-}/$\""}
+{"fn":"quote_csv_field","args":["\\\"9{Z("],"ok":"\"\\\"\"9{Z(\""}
+{"fn":"quote_csv_field","args":[".  ]"],"ok":".  ]"}

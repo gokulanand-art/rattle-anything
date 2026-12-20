@@ -1,0 +1,2 @@
+bazel_dep(name = "rattle")
+# The gate passes --override_module with the Rattle checkout it found.

@@ -1,0 +1,27 @@
+//! The implementation of `../../units.py`: the only code here that a person or an agent writes.
+//!
+//! It is in Rattle's Rust dialect, where an overflow or a bad index panics. Nothing here is
+//! proved.
+
+pub fn quote_csv_field(text: &str) -> String {
+    let mut needs_quotes = false;
+    for ch in text.chars() {
+        if ch == ',' || ch == '"' || ch == '\n' || ch == '\r' {
+            needs_quotes = true;
+            break;
+        }
+    }
+    if !needs_quotes {
+        return text.to_string();
+    }
+    let mut out = String::new();
+    out.push('"');
+    for ch in text.chars() {
+        if ch == '"' {
+            out.push('"');
+        }
+        out.push(ch);
+    }
+    out.push('"');
+    out
+}

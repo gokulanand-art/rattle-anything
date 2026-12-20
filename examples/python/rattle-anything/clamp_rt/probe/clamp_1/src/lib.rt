@@ -1,0 +1,11 @@
+//! Generated; do not edit. This trivial body must not meet the contract.
+
+#[total]
+pub fn clamp(n: i64, low: i64, high: i64) -> i64
+    ensures inverted { high <ℤ low → result ≡ n }
+    ensures below { low ≤ℤ high → n <ℤ low → result ≡ low }
+    ensures above { low ≤ℤ high → high <ℤ n → result ≡ high }
+    ensures inside { low ≤ℤ n → n ≤ℤ high → result ≡ n }
+{
+    n
+}

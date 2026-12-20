@@ -1,0 +1,39 @@
+{
+  "schema": "rattle-anything/unit@1",
+  "crate_name": "text_rt",
+  "source": "../../text.ts",
+  "language": "typescript",
+  "driver_protocol": "rattle-anything/driver@1",
+  "functions": [
+    {
+      "name": "reverseWords",
+      "params": [
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "returns": "string"
+    },
+    {
+      "name": "uniqueWords",
+      "params": [
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "returns": "list<string>"
+    },
+    {
+      "name": "bracketDepth",
+      "params": [
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "returns": "float"
+    }
+  ]
+}

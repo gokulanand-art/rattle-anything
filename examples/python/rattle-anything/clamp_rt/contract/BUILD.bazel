@@ -1,0 +1,9 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "clamp_rt_contract",
+    deps = [
+        "//port:clamp_rt_port",
+        "@rattle//library/std",
+    ],
+)

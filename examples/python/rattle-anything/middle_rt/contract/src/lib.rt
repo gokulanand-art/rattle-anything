@@ -1,0 +1,15 @@
+//! Generated from rattle-anything.json; do not edit. Each wrapper states the manifest's
+//! contract, and a caller sees only a callee's contract. So this is proved only if the
+//! port's own contract implies it.
+
+#[total]
+pub fn middle(a: i64, b: i64, c: i64) -> i64
+    ensures abc { a ≤ℤ b → b ≤ℤ c → result ≡ b }
+    ensures acb { a ≤ℤ c → c ≤ℤ b → result ≡ c }
+    ensures bac { b ≤ℤ a → a ≤ℤ c → result ≡ a }
+    ensures bca { b ≤ℤ c → c ≤ℤ a → result ≡ c }
+    ensures cab { c ≤ℤ a → a ≤ℤ b → result ≡ a }
+    ensures cba { c ≤ℤ b → b ≤ℤ a → result ≡ b }
+{
+    middle_rt_port::middle(a, b, c)
+}

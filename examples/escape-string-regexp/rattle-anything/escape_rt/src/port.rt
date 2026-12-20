@@ -1,0 +1,19 @@
+//! The implementation of `../../index.js`: the only code here that a person or an agent writes.
+//!
+//! It is in Rattle's Rust dialect, where an overflow or a bad index panics. Nothing here is
+//! proved.
+
+pub fn default(string: &str) -> String {
+    let mut out = String::new();
+    for ch in string.chars() {
+        match ch {
+            '|' | '\\' | '{' | '}' | '(' | ')' | '[' | ']' | '^' | '$' | '+' | '*' | '?' | '.' => {
+                out.push('\\');
+                out.push(ch);
+            }
+            '-' => out.push_str("\\x2d"),
+            _ => out.push(ch),
+        }
+    }
+    out
+}

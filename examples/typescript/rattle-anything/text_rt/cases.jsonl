@@ -1,0 +1,600 @@
+{"fn":"reverseWords","args":[" "],"ok":""}
+{"fn":"reverseWords","args":["_ "],"ok":"_"}
+{"fn":"reverseWords","args":["\\$é)/'"],"ok":"\\$é)/'"}
+{"fn":"reverseWords","args":["é[]"],"ok":"é[]"}
+{"fn":"reverseWords","args":["-1"],"ok":"-1"}
+{"fn":"reverseWords","args":["{.. "],"ok":"{.."}
+{"fn":"reverseWords","args":[")Zé  {}"],"ok":"{} )Zé"}
+{"fn":"reverseWords","args":["]\n*{}ß"],"ok":"]\n*{}ß"}
+{"fn":"reverseWords","args":["/字"],"ok":"/字"}
+{"fn":"reverseWords","args":["it's"],"ok":"it's"}
+{"fn":"reverseWords","args":[".'}"],"ok":".'}"}
+{"fn":"reverseWords","args":["é"],"ok":"é"}
+{"fn":"reverseWords","args":["-\t Z(a"],"ok":"Z(a -\t"}
+{"fn":"reverseWords","args":["\n[Z Zé"],"ok":"Zé \n[Z"}
+{"fn":"reverseWords","args":["字0b,"],"ok":"字0b,"}
+{"fn":"reverseWords","args":["x=y&z"],"ok":"x=y&z"}
+{"fn":"reverseWords","args":["   }bß-}9\"\n-Zb\\a,aZ_"],"ok":"}bß-}9\"\n-Zb\\a,aZ_"}
+{"fn":"reverseWords","args":["hello world"],"ok":"world hello"}
+{"fn":"reverseWords","args":["\t\r\"- "],"ok":"\t\r\"-"}
+{"fn":"reverseWords","args":["﻿bom"],"ok":"﻿bom"}
+{"fn":"reverseWords","args":["-🦄"],"ok":"-🦄"}
+{"fn":"reverseWords","args":["a\r\nb"],"ok":"a\r\nb"}
+{"fn":"reverseWords","args":[") \r\\"],"ok":"\r\\ )"}
+{"fn":"reverseWords","args":["A"],"ok":"A"}
+{"fn":"reverseWords","args":["ßb$)\""],"ok":"ßb$)\""}
+{"fn":"reverseWords","args":["\n$"],"ok":"\n$"}
+{"fn":"reverseWords","args":[" {  🦄}{"],"ok":"🦄}{ {"}
+{"fn":"reverseWords","args":["* [Z字( .,/ ab.}é*"],"ok":"ab.}é* .,/ [Z字( *"}
+{"fn":"reverseWords","args":["]9é/*"],"ok":"]9é/*"}
+{"fn":"reverseWords","args":["* "],"ok":"*"}
+{"fn":"reverseWords","args":["*."],"ok":"*."}
+{"fn":"reverseWords","args":["Z{*"],"ok":"Z{*"}
+{"fn":"reverseWords","args":["日本語"],"ok":"日本語"}
+{"fn":"reverseWords","args":["\t_ \\ "],"ok":"\\ \t_"}
+{"fn":"reverseWords","args":["a"],"ok":"a"}
+{"fn":"reverseWords","args":["back\\slash"],"ok":"back\\slash"}
+{"fn":"reverseWords","args":["🦄.\n字*"],"ok":"🦄.\n字*"}
+{"fn":"reverseWords","args":["  "],"ok":""}
+{"fn":"reverseWords","args":["(a(b)c)"],"ok":"(a(b)c)"}
+{"fn":"reverseWords","args":["  padded  "],"ok":"padded"}
+{"fn":"reverseWords","args":[",- }"],"ok":"} ,-"}
+{"fn":"reverseWords","args":["  {0Z"],"ok":"{0Z"}
+{"fn":"reverseWords","args":["ß }-b)"],"ok":"}-b) ß"}
+{"fn":"reverseWords","args":["👍🏽 ok"],"ok":"ok 👍🏽"}
+{"fn":"reverseWords","args":["tab\there"],"ok":"tab\there"}
+{"fn":"reverseWords","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"ok":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"fn":"reverseWords","args":["., a\t "],"ok":"a\t .,"}
+{"fn":"reverseWords","args":["  🦄[,  Z"],"ok":"Z 🦄[,"}
+{"fn":"reverseWords","args":["\t ], (]"],"ok":"(] ], \t"}
+{"fn":"reverseWords","args":["line1\nline2"],"ok":"line1\nline2"}
+{"fn":"reverseWords","args":["\ta"],"ok":"\ta"}
+{"fn":"reverseWords","args":["( \r"],"ok":"\r ("}
+{"fn":"reverseWords","args":["{  "],"ok":"{"}
+{"fn":"reverseWords","args":["}\nb\\ "],"ok":"}\nb\\"}
+{"fn":"reverseWords","args":["0"],"ok":"0"}
+{"fn":"reverseWords","args":["Z$\"\n\r"],"ok":"Z$\"\n\r"}
+{"fn":"reverseWords","args":["Ελλάς"],"ok":"Ελλάς"}
+{"fn":"reverseWords","args":["*ß é\\"],"ok":"é\\ *ß"}
+{"fn":"reverseWords","args":["a a a"],"ok":"a a a"}
+{"fn":"reverseWords","args":["/ {[🦄'_**9Z\"字\t[-Z\\\r🦄"],"ok":"{[🦄'_**9Z\"字\t[-Z\\\r🦄 /"}
+{"fn":"reverseWords","args":["3.14"],"ok":"3.14"}
+{"fn":"reverseWords","args":["}(ß' a \t $[  0"],"ok":"0 $[ \t a }(ß'"}
+{"fn":"reverseWords","args":["\\ 🦄-"],"ok":"🦄- \\"}
+{"fn":"reverseWords","args":["}"],"ok":"}"}
+{"fn":"reverseWords","args":["} \"'字"],"ok":"\"'字 }"}
+{"fn":"reverseWords","args":["Z\t\" \r字}"],"ok":"\r字} Z\t\""}
+{"fn":"reverseWords","args":["{Z*"],"ok":"{Z*"}
+{"fn":"reverseWords","args":[""],"ok":""}
+{"fn":"reverseWords","args":["é*-("],"ok":"é*-("}
+{"fn":"reverseWords","args":["camelCaseText"],"ok":"camelCaseText"}
+{"fn":"reverseWords","args":["\"' (\\\t"],"ok":"(\\\t \"'"}
+{"fn":"reverseWords","args":["{)0/0b"],"ok":"{)0/0b"}
+{"fn":"reverseWords","args":[" \"\"*_\t"],"ok":"\"\"*_\t"}
+{"fn":"reverseWords","args":["\n( é"],"ok":"é \n("}
+{"fn":"reverseWords","args":[" ,ß0 "],"ok":",ß0"}
+{"fn":"reverseWords","args":[" 9é0."],"ok":"9é0."}
+{"fn":"reverseWords","args":["' -{_  $) \""],"ok":"\" $) -{_ '"}
+{"fn":"reverseWords","args":["-  *"],"ok":"* -"}
+{"fn":"reverseWords","args":["\n} ["],"ok":"[ \n}"}
+{"fn":"reverseWords","args":["[\" _"],"ok":"_ [\""}
+{"fn":"reverseWords","args":["a/"],"ok":"a/"}
+{"fn":"reverseWords","args":[" nbsp "],"ok":" nbsp "}
+{"fn":"reverseWords","args":[" .$- "],"ok":".$-"}
+{"fn":"reverseWords","args":["_   字a0"],"ok":"字a0 _"}
+{"fn":"reverseWords","args":["9\tß 9  "],"ok":"9 9\tß"}
+{"fn":"reverseWords","args":["[ __ )   ]$aZ' ]   *🦄"],"ok":"*🦄 ] ]$aZ' ) __ ["}
+{"fn":"reverseWords","args":["\" 9-0ß]"],"ok":"9-0ß] \""}
+{"fn":"reverseWords","args":["\"quoted\""],"ok":"\"quoted\""}
+{"fn":"reverseWords","args":["*$\"ß\""],"ok":"*$\"ß\""}
+{"fn":"reverseWords","args":["\t\\,"],"ok":"\t\\,"}
+{"fn":"reverseWords","args":["a[\". "],"ok":"a[\"."}
+{"fn":"reverseWords","args":["a:b:c"],"ok":"a:b:c"}
+{"fn":"reverseWords","args":[" {"],"ok":"{"}
+{"fn":"reverseWords","args":[") a"],"ok":"a )"}
+{"fn":"reverseWords","args":["\\ß🦄 "],"ok":"\\ß🦄"}
+{"fn":"reverseWords","args":["\n{"],"ok":"\n{"}
+{"fn":"reverseWords","args":["\"🦄ß\\0\ta  $"],"ok":"$ \"🦄ß\\0\ta"}
+{"fn":"reverseWords","args":["   $* \t字"],"ok":"\t字 $*"}
+{"fn":"reverseWords","args":["a0 ,]00字0_字$9    ,"],"ok":", ,]00字0_字$9 a0"}
+{"fn":"reverseWords","args":["\\ \n🦄0b"],"ok":"\n🦄0b \\"}
+{"fn":"reverseWords","args":["' "],"ok":"'"}
+{"fn":"reverseWords","args":["ünïcödé"],"ok":"ünïcödé"}
+{"fn":"reverseWords","args":["(}\t{}"],"ok":"(}\t{}"}
+{"fn":"reverseWords","args":["\n9ß/\\\t"],"ok":"\n9ß/\\\t"}
+{"fn":"reverseWords","args":["'a -_"],"ok":"-_ 'a"}
+{"fn":"reverseWords","args":["*"],"ok":"*"}
+{"fn":"reverseWords","args":["_é$\tb a"],"ok":"a _é$\tb"}
+{"fn":"reverseWords","args":["{ß /"],"ok":"/ {ß"}
+{"fn":"reverseWords","args":["Z \"   "],"ok":"\" Z"}
+{"fn":"reverseWords","args":["\n"],"ok":"\n"}
+{"fn":"reverseWords","args":["_ß{)$"],"ok":"_ß{)$"}
+{"fn":"reverseWords","args":["\na"],"ok":"\na"}
+{"fn":"reverseWords","args":["foo_bar-baz"],"ok":"foo_bar-baz"}
+{"fn":"reverseWords","args":["{\r.aß( 🦄' a-\n\r,)'\n{🦄 "],"ok":"a-\n\r,)'\n{🦄 🦄' {\r.aß("}
+{"fn":"reverseWords","args":[" ß 🦄["],"ok":"🦄[ ß"}
+{"fn":"reverseWords","args":["9ß"],"ok":"9ß"}
+{"fn":"reverseWords","args":[", "],"ok":","}
+{"fn":"reverseWords","args":["-ß🦄é🦄\n🦄 - {{9[ 9"],"ok":"9 {{9[ - -ß🦄é🦄\n🦄"}
+{"fn":"reverseWords","args":[" Z🦄/"],"ok":"Z🦄/"}
+{"fn":"reverseWords","args":["0 "],"ok":"0"}
+{"fn":"reverseWords","args":["\n\\0 🦄Z ß. [🦄][a"],"ok":"[🦄][a ß. 🦄Z \n\\0"}
+{"fn":"reverseWords","args":["\\"],"ok":"\\"}
+{"fn":"reverseWords","args":["'( }\r\\}"],"ok":"}\r\\} '("}
+{"fn":"reverseWords","args":["9/_ $*"],"ok":"$* 9/_"}
+{"fn":"reverseWords","args":["🦄\\ /)"],"ok":"/) 🦄\\"}
+{"fn":"reverseWords","args":["[ \\{ *\" "],"ok":"*\" \\{ ["}
+{"fn":"reverseWords","args":["\tß{"],"ok":"\tß{"}
+{"fn":"reverseWords","args":[",$ \\a\\]\t\""],"ok":"\\a\\]\t\" ,$"}
+{"fn":"reverseWords","args":["a,b"],"ok":"a,b"}
+{"fn":"reverseWords","args":["🦄$,( "],"ok":"🦄$,("}
+{"fn":"reverseWords","args":["){a"],"ok":"){a"}
+{"fn":"reverseWords","args":["$"],"ok":"$"}
+{"fn":"reverseWords","args":["9\ta, ' "],"ok":"' 9\ta,"}
+{"fn":"reverseWords","args":["["],"ok":"["}
+{"fn":"reverseWords","args":["Z$"],"ok":"Z$"}
+{"fn":"reverseWords","args":["] 9"],"ok":"9 ]"}
+{"fn":"reverseWords","args":[",é\t'-🦄"],"ok":",é\t'-🦄"}
+{"fn":"reverseWords","args":["{🦄字]\\"],"ok":"{🦄字]\\"}
+{"fn":"reverseWords","args":[",\t"],"ok":",\t"}
+{"fn":"reverseWords","args":["- a\n0 /\\"],"ok":"/\\ a\n0 -"}
+{"fn":"reverseWords","args":["-"],"ok":"-"}
+{"fn":"reverseWords","args":["_  🦄9ß"],"ok":"🦄9ß _"}
+{"fn":"reverseWords","args":["$$("],"ok":"$$("}
+{"fn":"reverseWords","args":["-{ "],"ok":"-{"}
+{"fn":"reverseWords","args":["Z{  b "],"ok":"b Z{"}
+{"fn":"reverseWords","args":["'$,\"9.\\*)🦄*"],"ok":"'$,\"9.\\*)🦄*"}
+{"fn":"reverseWords","args":[" \\-."],"ok":"\\-."}
+{"fn":"reverseWords","args":["é"],"ok":"é"}
+{"fn":"reverseWords","args":["*字ß-](.'] _"],"ok":"_ *字ß-](.']"}
+{"fn":"reverseWords","args":["[ '_ \\ _ß\\"],"ok":"_ß\\ \\ '_ ["}
+{"fn":"reverseWords","args":["  é,_ é_"],"ok":"é_ é,_"}
+{"fn":"reverseWords","args":["\\]"],"ok":"\\]"}
+{"fn":"reverseWords","args":["\\ "],"ok":"\\"}
+{"fn":"reverseWords","args":["$\t  \r é "],"ok":"é \r $\t"}
+{"fn":"reverseWords","args":["\ta-' [Z,\naaZ\r_ \"0  )Z[-"],"ok":")Z[- \"0 [Z,\naaZ\r_ \ta-'"}
+{"fn":"reverseWords","args":["*$ 0"],"ok":"0 *$"}
+{"fn":"reverseWords","args":["_*]$./"],"ok":"_*]$./"}
+{"fn":"reverseWords","args":["9."],"ok":"9."}
+{"fn":"reverseWords","args":["- ,a"],"ok":",a -"}
+{"fn":"reverseWords","args":["){}$  \\"],"ok":"\\ ){}$"}
+{"fn":"reverseWords","args":["é/\t 🦄Zb,) ß\n字\n  ."],"ok":". ß\n字\n 🦄Zb,) é/\t"}
+{"fn":"reverseWords","args":["字__0"],"ok":"字__0"}
+{"fn":"reverseWords","args":["\t🦄ß"],"ok":"\t🦄ß"}
+{"fn":"reverseWords","args":["9\t\\.  "],"ok":"9\t\\."}
+{"fn":"reverseWords","args":["Z "],"ok":"Z"}
+{"fn":"reverseWords","args":["{}0\\}"],"ok":"{}0\\}"}
+{"fn":"reverseWords","args":["İstanbul ß"],"ok":"ß İstanbul"}
+{"fn":"reverseWords","args":["\r},$"],"ok":"\r},$"}
+{"fn":"reverseWords","args":["/ 🦄 0🦄"],"ok":"0🦄 🦄 /"}
+{"fn":"reverseWords","args":["Z"],"ok":"Z"}
+{"fn":"reverseWords","args":[" é\n"],"ok":"é\n"}
+{"fn":"reverseWords","args":["9"],"ok":"9"}
+{"fn":"reverseWords","args":["[], $"],"ok":"$ [],"}
+{"fn":"reverseWords","args":["_$\r9* )b🦄[\""],"ok":")b🦄[\" _$\r9*"}
+{"fn":"reverseWords","args":[" \""],"ok":"\""}
+{"fn":"reverseWords","args":["-]-.字"],"ok":"-]-.字"}
+{"fn":"reverseWords","args":["\n [9"],"ok":"[9 \n"}
+{"fn":"reverseWords","args":["🦄("],"ok":"🦄("}
+{"fn":"reverseWords","args":["é ]9({]  é/,Z字"],"ok":"é/,Z字 ]9({] é"}
+{"fn":"reverseWords","args":[") "],"ok":")"}
+{"fn":"reverseWords","args":["a\n{字\r\" */    9)\\ß"],"ok":"9)\\ß */ a\n{字\r\""}
+{"fn":"reverseWords","args":["\"  \"ß*\n/b \"])🦄*🦄{\"/ "],"ok":"\"])🦄*🦄{\"/ \"ß*\n/b \""}
+{"fn":"reverseWords","args":["\t'(Z é"],"ok":"é \t'(Z"}
+{"fn":"reverseWords","args":["  \rß[[a🦄 ß- \"]0'"],"ok":"\"]0' ß- \rß[[a🦄"}
+{"fn":"reverseWords","args":[" ("],"ok":"("}
+{"fn":"reverseWords","args":["Z,  "],"ok":"Z,"}
+{"fn":"reverseWords","args":["Z  0/,"],"ok":"0/, Z"}
+{"fn":"reverseWords","args":["-[/"],"ok":"-[/"}
+{"fn":"reverseWords","args":["{*字_ "],"ok":"{*字_"}
+{"fn":"reverseWords","args":["  \t\t"],"ok":"\t\t"}
+{"fn":"reverseWords","args":["a/é))'🦄b \\{ß字   \""],"ok":"\" \\{ß字 a/é))'🦄b"}
+{"fn":"reverseWords","args":["Z }]a$字"],"ok":"}]a$字 Z"}
+{"fn":"reverseWords","args":["ß"],"ok":"ß"}
+{"fn":"reverseWords","args":["))"],"ok":"))"}
+{"fn":"reverseWords","args":["-\n"],"ok":"-\n"}
+{"fn":"reverseWords","args":["{_-}/$"],"ok":"{_-}/$"}
+{"fn":"reverseWords","args":["\\9{Z("],"ok":"\\9{Z("}
+{"fn":"reverseWords","args":[".  ]"],"ok":"] ."}
+{"fn":"reverseWords","args":[")a_ ßa"],"ok":"ßa )a_"}
+{"fn":"reverseWords","args":["[\n 0{/é 'a字\\Z"],"ok":"'a字\\Z 0{/é [\n"}
+{"fn":"uniqueWords","args":["ß$ß ["],"ok":["ß$ß","["]}
+{"fn":"uniqueWords","args":["back\\slash"],"ok":["back\\slash"]}
+{"fn":"uniqueWords","args":["👍🏽 ok"],"ok":["👍🏽","ok"]}
+{"fn":"uniqueWords","args":["ünïcödé"],"ok":["ünïcödé"]}
+{"fn":"uniqueWords","args":["-    {\"["],"ok":["-","{\"["]}
+{"fn":"uniqueWords","args":["é"],"ok":["é"]}
+{"fn":"uniqueWords","args":["}"],"ok":["}"]}
+{"fn":"uniqueWords","args":[" nbsp "],"ok":[" nbsp "]}
+{"fn":"uniqueWords","args":["-1"],"ok":["-1"]}
+{"fn":"uniqueWords","args":["*"],"ok":["*"]}
+{"fn":"uniqueWords","args":["  padded  "],"ok":["padded"]}
+{"fn":"uniqueWords","args":["a\r\nb"],"ok":["a\r\nb"]}
+{"fn":"uniqueWords","args":[""],"ok":[]}
+{"fn":"uniqueWords","args":["(a(b)c)"],"ok":["(a(b)c)"]}
+{"fn":"uniqueWords","args":[".字..*"],"ok":[".字..*"]}
+{"fn":"uniqueWords","args":["﻿bom"],"ok":["﻿bom"]}
+{"fn":"uniqueWords","args":["İstanbul ß"],"ok":["İstanbul","ß"]}
+{"fn":"uniqueWords","args":["\n\\\t$,\n"],"ok":["\n\\\t$,\n"]}
+{"fn":"uniqueWords","args":["🦄"],"ok":["🦄"]}
+{"fn":"uniqueWords","args":["\n }\n/9é9a0"],"ok":["\n","}\n/9é9a0"]}
+{"fn":"uniqueWords","args":["3.14"],"ok":["3.14"]}
+{"fn":"uniqueWords","args":[" "],"ok":[]}
+{"fn":"uniqueWords","args":[" b"],"ok":["b"]}
+{"fn":"uniqueWords","args":["a a a"],"ok":["a"]}
+{"fn":"uniqueWords","args":["é"],"ok":["é"]}
+{"fn":"uniqueWords","args":[".字/0$*"],"ok":[".字/0$*"]}
+{"fn":"uniqueWords","args":["}  \\"],"ok":["}","\\"]}
+{"fn":"uniqueWords","args":[" _,"],"ok":["_,"]}
+{"fn":"uniqueWords","args":["'\té"],"ok":["'\té"]}
+{"fn":"uniqueWords","args":["foo_bar-baz"],"ok":["foo_bar-baz"]}
+{"fn":"uniqueWords","args":["\\'🦄éß\r 0字 b _'"],"ok":["\\'🦄éß\r","0字","b","_'"]}
+{"fn":"uniqueWords","args":["  "],"ok":[]}
+{"fn":"uniqueWords","args":["-\\\n"],"ok":["-\\\n"]}
+{"fn":"uniqueWords","args":["a"],"ok":["a"]}
+{"fn":"uniqueWords","args":[".0}字  a"],"ok":[".0}字","a"]}
+{"fn":"uniqueWords","args":["/"],"ok":["/"]}
+{"fn":"uniqueWords","args":["tab\there"],"ok":["tab\there"]}
+{"fn":"uniqueWords","args":["'\r 9_ "],"ok":["'\r","9_"]}
+{"fn":"uniqueWords","args":["']9é"],"ok":["']9é"]}
+{"fn":"uniqueWords","args":["$*]é]}b$ß-./ (_\r"],"ok":["$*]é]}b$ß-./","(_\r"]}
+{"fn":"uniqueWords","args":["Ελλάς"],"ok":["Ελλάς"]}
+{"fn":"uniqueWords","args":["it's"],"ok":["it's"]}
+{"fn":"uniqueWords","args":["hello world"],"ok":["hello","world"]}
+{"fn":"uniqueWords","args":["(_.a"],"ok":["(_.a"]}
+{"fn":"uniqueWords","args":["日本語"],"ok":["日本語"]}
+{"fn":"uniqueWords","args":["é\t_)*"],"ok":["é\t_)*"]}
+{"fn":"uniqueWords","args":["b\\$]*\\$\r)\n)字-"],"ok":["b\\$]*\\$\r)\n)字-"]}
+{"fn":"uniqueWords","args":["a:b:c"],"ok":["a:b:c"]}
+{"fn":"uniqueWords","args":["} )' ß\t)[🦄"],"ok":["}",")'","ß\t)[🦄"]}
+{"fn":"uniqueWords","args":["camelCaseText"],"ok":["camelCaseText"]}
+{"fn":"uniqueWords","args":["{  /)"],"ok":["{","/)"]}
+{"fn":"uniqueWords","args":["*$\r"],"ok":["*$\r"]}
+{"fn":"uniqueWords","args":["b,"],"ok":["b,"]}
+{"fn":"uniqueWords","args":["]-ß0"],"ok":["]-ß0"]}
+{"fn":"uniqueWords","args":["\r/ {"],"ok":["\r/","{"]}
+{"fn":"uniqueWords","args":["🦄0)"],"ok":["🦄0)"]}
+{"fn":"uniqueWords","args":["'{ 🦄"],"ok":["'{","🦄"]}
+{"fn":"uniqueWords","args":["\t "],"ok":["\t"]}
+{"fn":"uniqueWords","args":["b."],"ok":["b."]}
+{"fn":"uniqueWords","args":[" \n) 字'b ß_\r\\b,"],"ok":["\n)","字'b","ß_\r\\b,"]}
+{"fn":"uniqueWords","args":["_*$"],"ok":["_*$"]}
+{"fn":"uniqueWords","args":["{ }"],"ok":["{","}"]}
+{"fn":"uniqueWords","args":["}] (\\"],"ok":["}]","(\\"]}
+{"fn":"uniqueWords","args":[".[ZZ\t"],"ok":[".[ZZ\t"]}
+{"fn":"uniqueWords","args":["\"a  ]\\"],"ok":["\"a","]\\"]}
+{"fn":"uniqueWords","args":["Zé  [,, "],"ok":["Zé","[,,"]}
+{"fn":"uniqueWords","args":["_"],"ok":["_"]}
+{"fn":"uniqueWords","args":["\" Za,"],"ok":["\"","Za,"]}
+{"fn":"uniqueWords","args":["{ba0 b "],"ok":["{ba0","b"]}
+{"fn":"uniqueWords","args":[" \nb "],"ok":["\nb"]}
+{"fn":"uniqueWords","args":["9a9字"],"ok":["9a9字"]}
+{"fn":"uniqueWords","args":["Z\"}\\0"],"ok":["Z\"}\\0"]}
+{"fn":"uniqueWords","args":["\"字."],"ok":["\"字."]}
+{"fn":"uniqueWords","args":["a\\)"],"ok":["a\\)"]}
+{"fn":"uniqueWords","args":["{_'"],"ok":["{_'"]}
+{"fn":"uniqueWords","args":["\t09"],"ok":["\t09"]}
+{"fn":"uniqueWords","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"ok":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]}
+{"fn":"uniqueWords","args":["\n_ \t ."],"ok":["\n_","\t","."]}
+{"fn":"uniqueWords","args":["/ \t"],"ok":["/","\t"]}
+{"fn":"uniqueWords","args":["  $-',"],"ok":["$-',"]}
+{"fn":"uniqueWords","args":["a]_  /_*)]b\t[\"字.*字"],"ok":["a]_","/_*)]b\t[\"字.*字"]}
+{"fn":"uniqueWords","args":["\\\"]a\t.*"],"ok":["\\\"]a\t.*"]}
+{"fn":"uniqueWords","args":["ß"],"ok":["ß"]}
+{"fn":"uniqueWords","args":["9字9,baé\r9]0,()]\r{("],"ok":["9字9,baé\r9]0,()]\r{("]}
+{"fn":"uniqueWords","args":["'\n}🦄a"],"ok":["'\n}🦄a"]}
+{"fn":"uniqueWords","args":["\" *🦄-éb"],"ok":["\"","*🦄-éb"]}
+{"fn":"uniqueWords","args":["\t,,,-} "],"ok":["\t,,,-}"]}
+{"fn":"uniqueWords","args":["a,b"],"ok":["a,b"]}
+{"fn":"uniqueWords","args":["}. -  /a  *b/.))"],"ok":["}.","-","/a","*b/.))"]}
+{"fn":"uniqueWords","args":["0"],"ok":["0"]}
+{"fn":"uniqueWords","args":["\"quoted\""],"ok":["\"quoted\""]}
+{"fn":"uniqueWords","args":["  _字"],"ok":["_字"]}
+{"fn":"uniqueWords","args":["0.0\r "],"ok":["0.0\r"]}
+{"fn":"uniqueWords","args":["  )\"\t"],"ok":[")\"\t"]}
+{"fn":"uniqueWords","args":["字"],"ok":["字"]}
+{"fn":"uniqueWords","args":["])0"],"ok":["])0"]}
+{"fn":"uniqueWords","args":["0\\\n}*\n字,)  字* 9"],"ok":["0\\\n}*\n字,)","字*","9"]}
+{"fn":"uniqueWords","args":["é0-["],"ok":["é0-["]}
+{"fn":"uniqueWords","args":["9"],"ok":["9"]}
+{"fn":"uniqueWords","args":[",  \n  *"],"ok":[",","\n","*"]}
+{"fn":"uniqueWords","args":["/.\"[{"],"ok":["/.\"[{"]}
+{"fn":"uniqueWords","args":[","],"ok":[","]}
+{"fn":"uniqueWords","args":["🦄)"],"ok":["🦄)"]}
+{"fn":"uniqueWords","args":["x=y&z"],"ok":["x=y&z"]}
+{"fn":"uniqueWords","args":["{9é \n)0$( "],"ok":["{9é","\n)0$("]}
+{"fn":"uniqueWords","args":["."],"ok":["."]}
+{"fn":"uniqueWords","args":["  {"],"ok":["{"]}
+{"fn":"uniqueWords","args":["  -)"],"ok":["-)"]}
+{"fn":"uniqueWords","args":["]{a]"],"ok":["]{a]"]}
+{"fn":"uniqueWords","args":["    -"],"ok":["-"]}
+{"fn":"uniqueWords","args":["-_"],"ok":["-_"]}
+{"fn":"uniqueWords","args":[" }"],"ok":["}"]}
+{"fn":"uniqueWords","args":["Z a)"],"ok":["Z","a)"]}
+{"fn":"uniqueWords","args":[".\n"],"ok":[".\n"]}
+{"fn":"uniqueWords","args":["  {\r"],"ok":["{\r"]}
+{"fn":"uniqueWords","args":["{"],"ok":["{"]}
+{"fn":"uniqueWords","args":["  .'0\" )"],"ok":[".'0\"",")"]}
+{"fn":"uniqueWords","args":["]"],"ok":["]"]}
+{"fn":"uniqueWords","args":["(-a("],"ok":["(-a("]}
+{"fn":"uniqueWords","args":["\n}"],"ok":["\n}"]}
+{"fn":"uniqueWords","args":[")\"ßé"],"ok":[")\"ßé"]}
+{"fn":"uniqueWords","args":["/🦄\r]é0.{ -"],"ok":["/🦄\r]é0.{","-"]}
+{"fn":"uniqueWords","args":["''\nß"],"ok":["''\nß"]}
+{"fn":"uniqueWords","args":["\té"],"ok":["\té"]}
+{"fn":"uniqueWords","args":["🦄é_]/"],"ok":["🦄é_]/"]}
+{"fn":"uniqueWords","args":[".é/$"],"ok":[".é/$"]}
+{"fn":"uniqueWords","args":["  🦄a9Zé\r🦄"],"ok":["🦄a9Zé\r🦄"]}
+{"fn":"uniqueWords","args":["ba\r},"],"ok":["ba\r},"]}
+{"fn":"uniqueWords","args":["'}Z*)"],"ok":["'}Z*)"]}
+{"fn":"uniqueWords","args":["/\r🦄Z("],"ok":["/\r🦄Z("]}
+{"fn":"uniqueWords","args":["字}/\n.Zé _["],"ok":["字}/\n.Zé","_["]}
+{"fn":"uniqueWords","args":[".字.0  9$])"],"ok":[".字.0","9$])"]}
+{"fn":"uniqueWords","args":[",0 (_)"],"ok":[",0","(_)"]}
+{"fn":"uniqueWords","args":["line1\nline2"],"ok":["line1\nline2"]}
+{"fn":"uniqueWords","args":["[_'  * \\"],"ok":["[_'","*","\\"]}
+{"fn":"uniqueWords","args":["\""],"ok":["\""]}
+{"fn":"uniqueWords","args":[",ß}"],"ok":[",ß}"]}
+{"fn":"uniqueWords","args":["$Za"],"ok":["$Za"]}
+{"fn":"uniqueWords","args":["/é"],"ok":["/é"]}
+{"fn":"uniqueWords","args":["ZZ"],"ok":["ZZ"]}
+{"fn":"uniqueWords","args":["Z "],"ok":["Z"]}
+{"fn":"uniqueWords","args":["ba}Z.9\"\t(9(0\\a["],"ok":["ba}Z.9\"\t(9(0\\a["]}
+{"fn":"uniqueWords","args":["*é"],"ok":["*é"]}
+{"fn":"uniqueWords","args":["Zß"],"ok":["Zß"]}
+{"fn":"uniqueWords","args":[".},'\n"],"ok":[".},'\n"]}
+{"fn":"uniqueWords","args":["字'\r"],"ok":["字'\r"]}
+{"fn":"uniqueWords","args":["\\a ß[.$"],"ok":["\\a","ß[.$"]}
+{"fn":"uniqueWords","args":["} 🦄"],"ok":["}","🦄"]}
+{"fn":"uniqueWords","args":["{[9'  \\\\ \"[Z \\["],"ok":["{[9'","\\\\","\"[Z","\\["]}
+{"fn":"uniqueWords","args":[",\n ,}"],"ok":[",\n",",}"]}
+{"fn":"uniqueWords","args":["- ' \r*]"],"ok":["-","'","\r*]"]}
+{"fn":"uniqueWords","args":["\" (\r"],"ok":["\"","(\r"]}
+{"fn":"uniqueWords","args":["(/-"],"ok":["(/-"]}
+{"fn":"uniqueWords","args":["-a-,'"],"ok":["-a-,'"]}
+{"fn":"uniqueWords","args":["字'."],"ok":["字'."]}
+{"fn":"uniqueWords","args":["Z  )Z"],"ok":["Z",")Z"]}
+{"fn":"uniqueWords","args":["  /b"],"ok":["/b"]}
+{"fn":"uniqueWords","args":["/0,"],"ok":["/0,"]}
+{"fn":"uniqueWords","args":["\\字.🦄"],"ok":["\\字.🦄"]}
+{"fn":"uniqueWords","args":["/  "],"ok":["/"]}
+{"fn":"uniqueWords","args":["🦄["],"ok":["🦄["]}
+{"fn":"uniqueWords","args":["  ."],"ok":["."]}
+{"fn":"uniqueWords","args":[" 🦄_b "],"ok":["🦄_b"]}
+{"fn":"uniqueWords","args":["/🦄🦄\r"],"ok":["/🦄🦄\r"]}
+{"fn":"uniqueWords","args":["(  "],"ok":["("]}
+{"fn":"uniqueWords","args":["a {{"],"ok":["a","{{"]}
+{"fn":"uniqueWords","args":["🦄9"],"ok":["🦄9"]}
+{"fn":"uniqueWords","args":["/ .Z{/a*\\ß"],"ok":["/",".Z{/a*\\ß"]}
+{"fn":"uniqueWords","args":[". \t)\t 🦄*/  é[\"(.\t"],"ok":[".","\t)\t","🦄*/","é[\"(.\t"]}
+{"fn":"uniqueWords","args":["ßß9)\"\t_,\n}( "],"ok":["ßß9)\"\t_,\n}("]}
+{"fn":"uniqueWords","args":[")9/字/"],"ok":[")9/字/"]}
+{"fn":"uniqueWords","args":[" \\9} \\"],"ok":["\\9}","\\"]}
+{"fn":"uniqueWords","args":["ß} }aß  "],"ok":["ß}","}aß"]}
+{"fn":"uniqueWords","args":["\r  ,  🦄"],"ok":["\r",",","🦄"]}
+{"fn":"uniqueWords","args":["字}--[)ß"],"ok":["字}--[)ß"]}
+{"fn":"uniqueWords","args":["ß)🦄.)9"],"ok":["ß)🦄.)9"]}
+{"fn":"uniqueWords","args":["\n_'_ß'"],"ok":["\n_'_ß'"]}
+{"fn":"uniqueWords","args":["\r"],"ok":["\r"]}
+{"fn":"uniqueWords","args":[".ß9"],"ok":[".ß9"]}
+{"fn":"uniqueWords","args":[")/ é9)"],"ok":[")/","é9)"]}
+{"fn":"uniqueWords","args":["ß]"],"ok":["ß]"]}
+{"fn":"uniqueWords","args":[".'(*"],"ok":[".'(*"]}
+{"fn":"uniqueWords","args":["\t字  \né( $[🦄ß é{9"],"ok":["\t字","\né(","$[🦄ß","é{9"]}
+{"fn":"uniqueWords","args":["a/9"],"ok":["a/9"]}
+{"fn":"uniqueWords","args":["字0"],"ok":["字0"]}
+{"fn":"uniqueWords","args":[" -Z "],"ok":["-Z"]}
+{"fn":"uniqueWords","args":["\"(."],"ok":["\"(."]}
+{"fn":"uniqueWords","args":[",ß"],"ok":[",ß"]}
+{"fn":"uniqueWords","args":[" -0_"],"ok":["-0_"]}
+{"fn":"uniqueWords","args":["\\"],"ok":["\\"]}
+{"fn":"uniqueWords","args":["字."],"ok":["字."]}
+{"fn":"uniqueWords","args":["\r\r  "],"ok":["\r\r"]}
+{"fn":"uniqueWords","args":["\"0ß/a*$Z\n  ,"],"ok":["\"0ß/a*$Z\n",","]}
+{"fn":"uniqueWords","args":[". é$"],"ok":[".","é$"]}
+{"fn":"uniqueWords","args":["{  "],"ok":["{"]}
+{"fn":"uniqueWords","args":["\t🦄a\\((ß, /"],"ok":["\t🦄a\\((ß,","/"]}
+{"fn":"uniqueWords","args":["b\n],a"],"ok":["b\n],a"]}
+{"fn":"uniqueWords","args":["a0"],"ok":["a0"]}
+{"fn":"uniqueWords","args":["()"],"ok":["()"]}
+{"fn":"uniqueWords","args":[" ,"],"ok":[","]}
+{"fn":"bracketDepth","args":["camelCaseText"],"ok":0}
+{"fn":"bracketDepth","args":["a:b:c"],"ok":0}
+{"fn":"bracketDepth","args":["b字\""],"ok":0}
+{"fn":"bracketDepth","args":["a,b"],"ok":0}
+{"fn":"bracketDepth","args":["İstanbul ß"],"ok":0}
+{"fn":"bracketDepth","args":["*)Z,(."],"ok":1}
+{"fn":"bracketDepth","args":["👍🏽 ok"],"ok":0}
+{"fn":"bracketDepth","args":["')"],"ok":0}
+{"fn":"bracketDepth","args":[")$-  )"],"ok":0}
+{"fn":"bracketDepth","args":["a"],"ok":0}
+{"fn":"bracketDepth","args":[""],"ok":0}
+{"fn":"bracketDepth","args":["﻿bom"],"ok":0}
+{"fn":"bracketDepth","args":["🦄\t(Z]/(*字"],"ok":2}
+{"fn":"bracketDepth","args":["(  '''  ("],"ok":2}
+{"fn":"bracketDepth","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"ok":0}
+{"fn":"bracketDepth","args":["Z)"],"ok":0}
+{"fn":"bracketDepth","args":[",.a\n \"("],"ok":1}
+{"fn":"bracketDepth","args":["ünïcödé"],"ok":0}
+{"fn":"bracketDepth","args":["  padded  "],"ok":0}
+{"fn":"bracketDepth","args":[" "],"ok":0}
+{"fn":"bracketDepth","args":[",)[)"],"ok":0}
+{"fn":"bracketDepth","args":["    ß{9.("],"ok":1}
+{"fn":"bracketDepth","args":["(🦄 ))"],"ok":1}
+{"fn":"bracketDepth","args":["/]$((9🦄 }]()Z[/"],"ok":3}
+{"fn":"bracketDepth","args":["\n$\r)(aé.\".)"],"ok":1}
+{"fn":"bracketDepth","args":["tab\there"],"ok":0}
+{"fn":"bracketDepth","args":["hello world"],"ok":0}
+{"fn":"bracketDepth","args":["it's"],"ok":0}
+{"fn":"bracketDepth","args":[".)((9)"],"ok":2}
+{"fn":"bracketDepth","args":["a a a"],"ok":0}
+{"fn":"bracketDepth","args":["-()'\t_字"],"ok":1}
+{"fn":"bracketDepth","args":["(Za)'*/Z\n)9]"],"ok":1}
+{"fn":"bracketDepth","args":["b\t()-(\r"],"ok":1}
+{"fn":"bracketDepth","args":[")"],"ok":0}
+{"fn":"bracketDepth","args":["back\\slash"],"ok":0}
+{"fn":"bracketDepth","args":["字"],"ok":0}
+{"fn":"bracketDepth","args":["a\r\nb"],"ok":0}
+{"fn":"bracketDepth","args":["é"],"ok":0}
+{"fn":"bracketDepth","args":["A"],"ok":0}
+{"fn":"bracketDepth","args":["字b\r)( "],"ok":1}
+{"fn":"bracketDepth","args":["Ελλάς"],"ok":0}
+{"fn":"bracketDepth","args":["/字"],"ok":0}
+{"fn":"bracketDepth","args":["line1\nline2"],"ok":0}
+{"fn":"bracketDepth","args":["日本語"],"ok":0}
+{"fn":"bracketDepth","args":["-1"],"ok":0}
+{"fn":"bracketDepth","args":["*)"],"ok":0}
+{"fn":"bracketDepth","args":["\ré-\r("],"ok":1}
+{"fn":"bracketDepth","args":["{(\t"],"ok":1}
+{"fn":"bracketDepth","args":["[("],"ok":1}
+{"fn":"bracketDepth","args":["Z]字_)\n"],"ok":0}
+{"fn":"bracketDepth","args":["3.14"],"ok":0}
+{"fn":"bracketDepth","args":[".é"],"ok":0}
+{"fn":"bracketDepth","args":["ß字[,))]"],"ok":0}
+{"fn":"bracketDepth","args":[")))*"],"ok":0}
+{"fn":"bracketDepth","args":[" nbsp "],"ok":0}
+{"fn":"bracketDepth","args":["字((Z"],"ok":2}
+{"fn":"bracketDepth","args":["(.字"],"ok":1}
+{"fn":"bracketDepth","args":["[bb([ ß"],"ok":1}
+{"fn":"bracketDepth","args":["("],"ok":1}
+{"fn":"bracketDepth","args":["\t(\rb${\")\t)"],"ok":1}
+{"fn":"bracketDepth","args":[" a)$é\\)"],"ok":0}
+{"fn":"bracketDepth","args":["))"],"ok":0}
+{"fn":"bracketDepth","args":["[,,( _("],"ok":2}
+{"fn":"bracketDepth","args":["[字a"],"ok":0}
+{"fn":"bracketDepth","args":["\"Z,_  [{"],"ok":0}
+{"fn":"bracketDepth","args":["0()\t.["],"ok":1}
+{"fn":"bracketDepth","args":["(,($"],"ok":2}
+{"fn":"bracketDepth","args":[") '/_])"],"ok":0}
+{"fn":"bracketDepth","args":["x=y&z"],"ok":0}
+{"fn":"bracketDepth","args":["é{$("],"ok":1}
+{"fn":"bracketDepth","args":[")\n(\\\n\\"],"ok":1}
+{"fn":"bracketDepth","args":["')字((ß)0( *(\"ß["],"ok":3}
+{"fn":"bracketDepth","args":["foo_bar-baz"],"ok":0}
+{"fn":"bracketDepth","args":["(,\n)(]"],"ok":1}
+{"fn":"bracketDepth","args":["(-).9"],"ok":1}
+{"fn":"bracketDepth","args":["\\))"],"ok":0}
+{"fn":"bracketDepth","args":[" ]/.**"],"ok":0}
+{"fn":"bracketDepth","args":["a(["],"ok":1}
+{"fn":"bracketDepth","args":["{-🦄0"],"ok":0}
+{"fn":"bracketDepth","args":["\r\n]字'"],"ok":0}
+{"fn":"bracketDepth","args":["0"],"ok":0}
+{"fn":"bracketDepth","args":["'(\r /"],"ok":1}
+{"fn":"bracketDepth","args":["*)(, "],"ok":1}
+{"fn":"bracketDepth","args":["(\r( ((}Z]) 字))Z[,)$_0b"],"ok":4}
+{"fn":"bracketDepth","args":["b-,"],"ok":0}
+{"fn":"bracketDepth","args":["*\nß[()"],"ok":1}
+{"fn":"bracketDepth","args":["'-()_]]  \t 字[)[a"],"ok":1}
+{"fn":"bracketDepth","args":["(a(b)c)"],"ok":2}
+{"fn":"bracketDepth","args":["($${(.."],"ok":2}
+{"fn":"bracketDepth","args":[".é)["],"ok":0}
+{"fn":"bracketDepth","args":["(**{a("],"ok":2}
+{"fn":"bracketDepth","args":["(("],"ok":2}
+{"fn":"bracketDepth","args":["字\\-"],"ok":0}
+{"fn":"bracketDepth","args":["\"')[(_$\\ß\n\n())$()0"],"ok":2}
+{"fn":"bracketDepth","args":["\"quoted\""],"ok":0}
+{"fn":"bracketDepth","args":["\r"],"ok":0}
+{"fn":"bracketDepth","args":[")/_'_'"],"ok":0}
+{"fn":"bracketDepth","args":["ZZ$Z'ß))ßß) )b)-\\"],"ok":0}
+{"fn":"bracketDepth","args":["-) 字),  "],"ok":0}
+{"fn":"bracketDepth","args":["(字"],"ok":1}
+{"fn":"bracketDepth","args":["\té)b}*_"],"ok":0}
+{"fn":"bracketDepth","args":["[a((\"/a-a\\()({"],"ok":3}
+{"fn":"bracketDepth","args":["(\n{"],"ok":1}
+{"fn":"bracketDepth","args":["  ({é))_,🦄ß()9Z("],"ok":1}
+{"fn":"bracketDepth","args":["0\"("],"ok":1}
+{"fn":"bracketDepth","args":[".,a_,(\\"],"ok":1}
+{"fn":"bracketDepth","args":["a$"],"ok":0}
+{"fn":"bracketDepth","args":[".\né"],"ok":0}
+{"fn":"bracketDepth","args":["'Z\ra\r}]"],"ok":0}
+{"fn":"bracketDepth","args":["*(_"],"ok":1}
+{"fn":"bracketDepth","args":["Z*)é)é"],"ok":0}
+{"fn":"bracketDepth","args":[",)  "],"ok":0}
+{"fn":"bracketDepth","args":["'"],"ok":0}
+{"fn":"bracketDepth","args":["-🦄0*))"],"ok":0}
+{"fn":"bracketDepth","args":["'-.a}]{"],"ok":0}
+{"fn":"bracketDepth","args":["$$a"],"ok":0}
+{"fn":"bracketDepth","args":["))a'}"],"ok":0}
+{"fn":"bracketDepth","args":["0  (,)0"],"ok":1}
+{"fn":"bracketDepth","args":["Z("],"ok":1}
+{"fn":"bracketDepth","args":["]\\ß("],"ok":1}
+{"fn":"bracketDepth","args":[")字[["],"ok":0}
+{"fn":"bracketDepth","args":["()9*"],"ok":1}
+{"fn":"bracketDepth","args":["_a)a(  "],"ok":1}
+{"fn":"bracketDepth","args":["ß"],"ok":0}
+{"fn":"bracketDepth","args":[","],"ok":0}
+{"fn":"bracketDepth","args":[")ß)"],"ok":0}
+{"fn":"bracketDepth","args":[")(("],"ok":2}
+{"fn":"bracketDepth","args":[" )ß9"],"ok":0}
+{"fn":"bracketDepth","args":["é]"],"ok":0}
+{"fn":"bracketDepth","args":[".}[a"],"ok":0}
+{"fn":"bracketDepth","args":["\\aß)))é"],"ok":0}
+{"fn":"bracketDepth","args":["\"(/0🦄/)\\-}{-🦄_(_'/\"](()"],"ok":3}
+{"fn":"bracketDepth","args":["]"],"ok":0}
+{"fn":"bracketDepth","args":["}0'(]Z'"],"ok":1}
+{"fn":"bracketDepth","args":["}0)}é}("],"ok":1}
+{"fn":"bracketDepth","args":["字{(("],"ok":2}
+{"fn":"bracketDepth","args":["Z90((/  "],"ok":2}
+{"fn":"bracketDepth","args":["(0字_\r"],"ok":1}
+{"fn":"bracketDepth","args":["]'  )(Z🦄9((-"],"ok":3}
+{"fn":"bracketDepth","args":[" 9((*09"],"ok":2}
+{"fn":"bracketDepth","args":["\\/9,)\n(\\字}"],"ok":1}
+{"fn":"bracketDepth","args":[")  ß)'字_"],"ok":0}
+{"fn":"bracketDepth","args":[")]\\'"],"ok":0}
+{"fn":"bracketDepth","args":["9)  ()99"],"ok":1}
+{"fn":"bracketDepth","args":["9\r'{,🦄a\r00*-_\t*9é("],"ok":1}
+{"fn":"bracketDepth","args":["[9"],"ok":0}
+{"fn":"bracketDepth","args":["  ,'((]"],"ok":2}
+{"fn":"bracketDepth","args":[")'$_a("],"ok":1}
+{"fn":"bracketDepth","args":["9\\"],"ok":0}
+{"fn":"bracketDepth","args":["(]("],"ok":2}
+{"fn":"bracketDepth","args":[")字\\"],"ok":0}
+{"fn":"bracketDepth","args":["])\\a9é"],"ok":0}
+{"fn":"bracketDepth","args":["-b)字)[a(a,\\'/\\\"\nZ_/]"],"ok":1}
+{"fn":"bracketDepth","args":["\\))\t$)Zb)_🦄,"],"ok":0}
+{"fn":"bracketDepth","args":["\t)-__"],"ok":0}
+{"fn":"bracketDepth","args":["{(\""],"ok":1}
+{"fn":"bracketDepth","args":["["],"ok":0}
+{"fn":"bracketDepth","args":["\n b*([0"],"ok":1}
+{"fn":"bracketDepth","args":["*/🦄\t\r9\""],"ok":0}
+{"fn":"bracketDepth","args":["ß["],"ok":0}
+{"fn":"bracketDepth","args":[")(Z-🦄\n0"],"ok":1}
+{"fn":"bracketDepth","args":["(Z)\r"],"ok":1}
+{"fn":"bracketDepth","args":[")_\t"],"ok":0}
+{"fn":"bracketDepth","args":[")ß\\字Z"],"ok":0}
+{"fn":"bracketDepth","args":["*\tZ/$("],"ok":1}
+{"fn":"bracketDepth","args":["Z"],"ok":0}
+{"fn":"bracketDepth","args":["Z()$_)\""],"ok":1}
+{"fn":"bracketDepth","args":["é"],"ok":0}
+{"fn":"bracketDepth","args":["\"]("],"ok":1}
+{"fn":"bracketDepth","args":["字a"],"ok":0}
+{"fn":"bracketDepth","args":["'9a"],"ok":0}
+{"fn":"bracketDepth","args":[")($(🦄\\b"],"ok":2}
+{"fn":"bracketDepth","args":["b{\\(9(é"],"ok":2}
+{"fn":"bracketDepth","args":["b\t"],"ok":0}
+{"fn":"bracketDepth","args":["(\t]🦄é"],"ok":1}
+{"fn":"bracketDepth","args":["\"ß"],"ok":0}
+{"fn":"bracketDepth","args":["()"],"ok":1}
+{"fn":"bracketDepth","args":[")\t\\(字a]🦄(0)(\ra()"],"ok":3}
+{"fn":"bracketDepth","args":["(),"],"ok":1}
+{"fn":"bracketDepth","args":["()[/"],"ok":1}
+{"fn":"bracketDepth","args":["){字"],"ok":0}
+{"fn":"bracketDepth","args":["\\("],"ok":1}
+{"fn":"bracketDepth","args":[")  (/"],"ok":1}
+{"fn":"bracketDepth","args":["\n()(a("],"ok":2}
+{"fn":"bracketDepth","args":["[Z(ß)\""],"ok":1}
+{"fn":"bracketDepth","args":[",)("],"ok":1}
+{"fn":"bracketDepth","args":["b\""],"ok":0}
+{"fn":"bracketDepth","args":[")("],"ok":1}
+{"fn":"bracketDepth","args":[")\n*'字$\\"],"ok":0}
+{"fn":"bracketDepth","args":["\n*字"],"ok":0}
+{"fn":"bracketDepth","args":["'.)字"],"ok":0}
+{"fn":"bracketDepth","args":["字(,)"],"ok":1}
+{"fn":"bracketDepth","args":["))\n)字$, )字)\\.]'--9"],"ok":0}
+{"fn":"bracketDepth","args":["[[()0\"("],"ok":1}
+{"fn":"bracketDepth","args":[")}\n"],"ok":0}
+{"fn":"bracketDepth","args":["b"],"ok":0}
+{"fn":"bracketDepth","args":["0\"/0)\\"],"ok":0}
+{"fn":"bracketDepth","args":["  \"()(-0🦄,(0"],"ok":2}
+{"fn":"bracketDepth","args":[".0("],"ok":1}
+{"fn":"bracketDepth","args":["'{ßb{"],"ok":0}

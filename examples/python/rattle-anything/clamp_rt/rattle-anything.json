@@ -1,0 +1,49 @@
+{
+  "schema": "rattle-anything/unit@1",
+  "crate_name": "clamp_rt",
+  "source": "../../units.py",
+  "language": "python",
+  "driver_protocol": "rattle-anything/driver@1",
+  "functions": [
+    {
+      "name": "clamp",
+      "params": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "low",
+          "type": "int"
+        },
+        {
+          "name": "high",
+          "type": "int"
+        }
+      ],
+      "returns": "int"
+    }
+  ],
+  "contracts": {
+    "clamp": {
+      "ensures": [
+        {
+          "name": "inverted",
+          "clause": "high <ℤ low → result ≡ n"
+        },
+        {
+          "name": "below",
+          "clause": "low ≤ℤ high → n <ℤ low → result ≡ low"
+        },
+        {
+          "name": "above",
+          "clause": "low ≤ℤ high → high <ℤ n → result ≡ high"
+        },
+        {
+          "name": "inside",
+          "clause": "low ≤ℤ n → n ≤ℤ high → result ≡ n"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,8 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "middle_rt_port",
+    deps = [
+        "@rattle//library/std",
+    ],
+)

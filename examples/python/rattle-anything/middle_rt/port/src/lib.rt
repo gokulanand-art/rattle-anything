@@ -1,0 +1,36 @@
+//! The implementation of `middle` from `examples/python/units.py`: the code that is proved is the code
+//! that runs. `driver/` reaches it through `contract/`, and there is no other copy.
+//!
+//! Python's integers have no bound and these have 64 bits, so the claim is about inputs that fit.
+
+/// The median of three values, by the original's three compare-and-swap steps. Each clause is one
+/// order that the arguments can have, and every three integers have at least one.
+#[total]
+pub fn middle(a: i64, b: i64, c: i64) -> i64
+    ensures abc { a ≤ℤ b → b ≤ℤ c → result ≡ b }
+    ensures acb { a ≤ℤ c → c ≤ℤ b → result ≡ c }
+    ensures bac { b ≤ℤ a → a ≤ℤ c → result ≡ a }
+    ensures bca { b ≤ℤ c → c ≤ℤ a → result ≡ c }
+    ensures cab { c ≤ℤ a → a ≤ℤ b → result ≡ a }
+    ensures cba { c ≤ℤ b → b ≤ℤ a → result ≡ b }
+{
+    let mut a = a;
+    let mut b = b;
+    let mut c = c;
+    if a > b {
+        let t = a;
+        a = b;
+        b = t;
+    }
+    if b > c {
+        let t = b;
+        b = c;
+        c = t;
+    }
+    if a > b {
+        let t = a;
+        a = b;
+        b = t;
+    }
+    b
+}
