@@ -22,7 +22,7 @@ This is an independent project. Anthropic and the authors of Rust Anything have 
 
 | For | You need |
 | --- | --- |
-| `analyze`, `new`, `record` | Rust 1.97 or newer to build the tool; Python 3 for Python, Node 22.18 or newer for TypeScript |
+| `analyze`, `new`, `record` | Rust 1.97 or newer to build the tool; Python 3.9 or newer for Python, Node 22.18 or newer for TypeScript |
 | `compile`, `diff`, `verify`, `gate` | also x86-64 Linux, Bazelisk as `bazel`, and a Rattle compiler built from source at the pinned revision |
 
 Rattle has no binary releases. Building its compiler takes 4 to 6 hours and about 32 GiB of memory.
@@ -62,9 +62,9 @@ rattle-anything analyze units.py
 
 ```
 units.py
-  prove   clamp:9  (int, int, int) -> int
-  prove   middle:20  (int, int, int) -> int
-  replay  quote_csv_field:31  (string) -> string
+  prove   clamp:4  (int, int, int) -> int
+  prove   middle:15  (int, int, int) -> int
+  replay  quote_csv_field:26  (string) -> string
 ```
 
 `prove` means that the function's types and shape allow a proof, and not that there is one. For a function

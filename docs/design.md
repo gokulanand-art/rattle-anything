@@ -84,7 +84,8 @@ the built core and the host's tests are each held to it.
 | `FAILED` | something that was asked for ran and did not hold |
 | `BLOCKED` | something that was asked for could not run |
 
-Commands exit with 0 for a good answer, 1 for a bad one, and 2 when they could not run.
+Commands exit with 0 for a good answer, 1 for a bad one (`BLOCKED` is one), and 2 for an error, such as a
+folder that holds no unit.
 
 ## What is not established
 

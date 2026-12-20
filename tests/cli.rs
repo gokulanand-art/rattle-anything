@@ -203,8 +203,29 @@ fn an_agent_can_do_the_same_over_mcp() {
     let state = call("gate", json!({"unit": unit, "held_out_cases": 0}));
     assert_eq!(state["isError"], true);
     assert_ne!(state["structuredContent"]["status"], "PASSED");
-    drop(call);
-    drop(ask);
     drop(input);
     assert!(server.wait().unwrap().success());
+}
+
+/// Debian's Python loads a file of /etc into every program. It is no source of the original.
+#[test]
+fn what_the_machine_loads_into_every_python_is_no_source() {
+    let scratch = Scratch::new();
+    std::fs::write(scratch.join("a.py"), SOURCE).unwrap();
+    let machine = scratch.join("machine");
+    std::fs::create_dir(&machine).unwrap();
+    std::fs::write(machine.join("sitecustomize.py"), "").unwrap();
+    run(&scratch, &["new", "a.py", "--fn", "count", "--no-prove"]);
+    let out = cli()
+        .current_dir(&*scratch)
+        .env("PYTHONPATH", &machine)
+        .args(["record", "rattle-anything/count_rt"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{out:?}");
+    let text = std::fs::read_to_string(scratch.join("rattle-anything/count_rt/recorded-from.json"))
+        .unwrap();
+    let recorded: Value = serde_json::from_str(&text).unwrap();
+    let sources: Vec<&String> = recorded["sources"].as_object().unwrap().keys().collect();
+    assert_eq!(sources, ["../../a.py"]);
 }

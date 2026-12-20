@@ -77,7 +77,14 @@ def answer(module, case):
         return {"refused": str(e)}
 
 
+def files():
+    found = (getattr(m, "__file__", None) for m in list(sys.modules.values()))
+    return {os.path.realpath(path) for path in found if path and path.endswith(".py")}
+
+
 source, out = sys.argv[1:3]
+# This script, and what the machine loads into every Python (Debian has one in /etc).
+started = files()
 sys.stdout = io.StringIO()
 module = load(source)
 sys.stdout = sys.__stdout__
@@ -85,14 +92,10 @@ with open(out, "w", encoding="utf-8") as file:
     for line in sys.stdin.buffer:
         # Text from JSON is fresh for every case, so no case sees what another did to its arguments.
         print(json.dumps(answer(module, json.loads(line)), allow_nan=False), file=file, flush=True)
-    loaded = {os.path.realpath(source)}
-    for m in list(sys.modules.values()):
-        path = getattr(m, "__file__", None)
-        if path and path.endswith(".py"):
-            loaded.add(os.path.realpath(path))
+    loaded = files() - started | {os.path.realpath(source)}
     # Not Python's own library, and no installed package.
     paths = sysconfig.get_paths()
     installed = {os.path.realpath(paths[k]) for k in ("stdlib", "platstdlib", "purelib", "platlib")}
     outside = tuple(p + os.sep for p in installed)
-    files = sorted(p for p in loaded if not p.startswith(outside) and "-packages" not in p)
-    print(json.dumps({"loaded": files}), file=file)
+    own = sorted(p for p in loaded if not p.startswith(outside) and "-packages" not in p)
+    print(json.dumps({"loaded": own}), file=file)

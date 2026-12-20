@@ -9,7 +9,7 @@ python3 scripts/vectors.py --check
 python3 scripts/third-party-licenses.py > /dev/null
 ```
 
-The tests need Python 3 and Node 22.18 or newer on a Unix system, and no Rattle: shell scripts stand in for
+The tests need Python 3.9 and Node 22.18, or newer ones, on a Unix system, and no Rattle: shell scripts stand in for
 it. The real one is tested by `scripts/native-ci.sh`, which [docs/native-ci.md](docs/native-ci.md) explains.
 Run it for a change to `native/`, the generated files, the gate or the examples.
 
