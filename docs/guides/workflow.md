@@ -1,5 +1,8 @@
 # Moving a function to Rattle
 
+0. `profile_workload` runs a real workload and ranks what can migrate, what is safe and what is worth migrating
+   first. `capture_cases` adds real inputs from a Python workload or test suite. `go` runs steps 2 to 8 in order
+   and stops where hand-written code is needed.
 1. `toolchain_status`: what this machine can do. `BLOCKED` says what to install.
 2. `plan_migration`: which functions can move, with their Rattle signatures, and why others stay.
 3. `generate_unit`: makes the unit. Its port is empty, so this is `PARTIAL`.

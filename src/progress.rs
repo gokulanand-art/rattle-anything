@@ -88,10 +88,11 @@ pub fn open(dir: &Path, unit: &Unit) -> Vec<Open> {
 /// The digest of everything in a unit that a person or a tool writes before a gate, and of the original.
 /// `None` when a part of it cannot be read.
 pub fn inputs_sha256(dir: &Path, unit: &Unit) -> Option<String> {
-    const RESULTS: [&str; 5] = [
+    const RESULTS: [&str; 6] = [
         gate::STATE_FILE,
         gate::HISTORY_FILE,
         proof::EVIDENCE_FILE,
+        crate::unit::LOCK_FILE,
         "MODULE.bazel.lock",
         "README.md",
     ];

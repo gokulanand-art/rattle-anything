@@ -1,0 +1,19 @@
+[package]
+name = "handwritten-mcp"
+version = "0.0.0-experiment"
+edition = "2024"
+publish = false
+description = "Separate experiment: a hand-written MCP stdio server to compare with rmcp"
+
+# Own workspace: this experiment is never part of the main product build.
+[workspace]
+
+[dependencies]
+serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+panic = "abort"
+codegen-units = 1

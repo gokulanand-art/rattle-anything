@@ -11,10 +11,12 @@ use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
 use super::ENVELOPE;
+use crate::commands::GoOptions;
 use crate::commands::{self, Answer, Page};
 use crate::gate::{GateOptions, HELD_OUT_CASES};
 use crate::outcome::{Verdict, stop};
 use crate::unit::Clause;
+use crate::workload;
 use crate::{experiments, inputs, inspect, recording, scaffold};
 
 #[derive(Deserialize, JsonSchema)]
@@ -28,21 +30,60 @@ struct ProjectArguments {
     path: PathBuf,
     /// Skip this many files that have functions (default 0)
     offset: Option<u32>,
-    /// Report on at most this many files (default 50)
-    #[schemars(range(min = 1))]
+    /// Report on at most this many files (default 50, at most 500)
+    #[schemars(range(min = 1, max = 500))]
     limit: Option<u32>,
 }
 
 impl ProjectArguments {
     fn page(&self) -> Result<Page> {
-        if self.limit == Some(0) {
-            return Err(invalid("`limit` has to be at least 1"));
-        }
+        let limit = within("limit", self.limit, 50, (1, 500))?;
         Ok(Page {
             offset: self.offset.unwrap_or(0) as usize,
-            limit: self.limit.unwrap_or(50) as usize,
+            limit,
         })
     }
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct ProfileArguments {
+    /// The project folder or source file that holds the functions to rank
+    path: PathBuf,
+    /// The workload command and its arguments, such as ["python3", "bench.py"]
+    workload: Vec<String>,
+    /// Stop the workload after this many seconds (default 60, at most 600)
+    #[schemars(range(min = 1, max = 600))]
+    seconds: Option<u32>,
+    /// Minimum share of the measured run for `migrate-first` (default 0.05, from 0 to 1)
+    #[schemars(range(min = 0.0, max = 1.0))]
+    min_share: Option<f64>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct GoArguments {
+    /// A project folder or a unit folder
+    path: PathBuf,
+    /// Require proofs (default true). Without them a pass is PARTIAL and proves nothing
+    require_proof: Option<bool>,
+    /// Also test mutations in copies of each port (default false)
+    mutate: Option<bool>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct CaptureArguments {
+    /// The unit's folder, which holds rattle-anything.json
+    unit: PathBuf,
+    /// The Python workload or test-suite command, such as ["python3", "tests.py"]
+    workload: Vec<String>,
+    /// Keep at most this many new inputs (default 500, at most 5000)
+    #[schemars(range(min = 1, max = 5000))]
+    limit: Option<u32>,
+    /// Stop the workload after this many seconds (default 60, at most 600)
+    #[schemars(range(min = 1, max = 600))]
+    seconds: Option<u32>,
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -72,7 +113,8 @@ struct UnitArguments {
 struct RecordArguments {
     /// The unit's folder, which holds rattle-anything.json
     unit: PathBuf,
-    /// Generated inputs per function (default 200)
+    /// Generated inputs per function (default 200, at most 10000)
+    #[schemars(range(min = 1, max = 10000))]
     cases: Option<u32>,
     /// Seed of the generated inputs (default 1)
     seed: Option<u64>,
@@ -89,7 +131,8 @@ struct RecordArguments {
 struct ReplayArguments {
     /// The unit's folder, which holds rattle-anything.json
     unit: PathBuf,
-    /// New inputs per function (default 50), and up to as many recorded ones with one argument changed; 0 tries none
+    /// New inputs per function (default 50, at most 5000), and up to as many recorded ones with one argument changed; 0 tries none
+    #[schemars(range(min = 0, max = 5000))]
     unseen_inputs: Option<u32>,
     /// Try the unseen inputs of an earlier run again, by the seed that it reported
     unseen_seed: Option<u64>,
@@ -102,7 +145,8 @@ struct GateArguments {
     unit: PathBuf,
     /// Require proofs (default true). Without them a pass is PARTIAL and proves nothing
     require_proof: Option<bool>,
-    /// New inputs per function (default 50), and up to as many recorded ones with one argument changed; 0 tries none
+    /// New inputs per function (default 50, at most 5000), and up to as many recorded ones with one argument changed; 0 tries none
+    #[schemars(range(min = 0, max = 5000))]
     unseen_inputs: Option<u32>,
     /// Try the unseen inputs of an earlier run again, by the seed that it reported
     unseen_seed: Option<u64>,
@@ -230,8 +274,8 @@ struct MutateArguments {
 struct HistoryArguments {
     /// The unit's folder, which holds rattle-anything.json
     unit: PathBuf,
-    /// Show at most this many gates, the newest first (default 20)
-    #[schemars(range(min = 1))]
+    /// Show at most this many gates, the newest first (default 20, at most 1000)
+    #[schemars(range(min = 1, max = 1000))]
     limit: Option<u32>,
 }
 
@@ -306,11 +350,21 @@ fn entry<A: DeserializeOwned + JsonSchema + 'static>(
     tool.description = Some(description.into());
     tool.input_schema = Arc::new(input_schema::<A>());
     tool.output_schema = Some(output_schema());
+    let destructive = matches!(touches, Touches::Written | Touches::Code)
+        || matches!(
+            name,
+            "record_original" | "refresh_unit" | "project_report" | "add_cases"
+        );
+    let idempotent = matches!(touches, Touches::Nothing)
+        || matches!(
+            name,
+            "write_port" | "set_contract" | "refresh_unit" | "compile_unit" | "replay_unit"
+        );
     tool.annotations = Some(ToolAnnotations::from_raw(
         Some(title.to_string()),
         Some(touches == Touches::Nothing),
-        Some(touches == Touches::Written),
-        Some(name != "generate_unit"),
+        Some(destructive),
+        Some(idempotent),
         // The code that it runs can do anything.
         Some(touches == Touches::Code),
     ));
@@ -470,6 +524,19 @@ pub fn registry() -> &'static [Entry] {
                 |a: ProjectArguments| commands::plan(&a.path, a.page()?),
             ),
             entry(
+                ("profile_workload", "profile", "Profile a workload"),
+                Touches::Code,
+                "Run a real Python or Node workload under its language profiler, measure the analyzed functions, and rank them: what can migrate, what is safe to migrate, what is worth migrating first for this workload, and what has to stay. Times measure the original run only; no port is called and no speedup is promised. Runs the workload with your rights.",
+                |a: ProfileArguments| {
+                    let seconds = within("seconds", a.seconds, 60, (1, 600))? as u64;
+                    let min_share = a.min_share.unwrap_or(workload::MIN_SHARE);
+                    if !(0.0..=1.0).contains(&min_share) {
+                        return Err(invalid("`min_share` has to be from 0 to 1"));
+                    }
+                    commands::profile_workload(&a.path, &a.workload, seconds, min_share)
+                }
+            ),
+            entry(
                 ("generate_unit", "new", "Generate a Rattle unit"),
                 Touches::Files,
                 "Generate a Rattle unit for functions of one source file, and return its code: manifest, build files, driver, contract wrappers, and a port whose function bodies are empty. Always PARTIAL: `result.incomplete` lists the functions and contracts that you still have to write. UNSUPPORTED when a function cannot move. Replaces no existing folder.",
@@ -530,8 +597,9 @@ pub fn registry() -> &'static [Entry] {
                         _ => return Err(invalid("`int_low` and `int_high` go together")),
                     };
                     let default = recording::Options::default();
+                    let cases = within("cases", a.cases, default.cases as u32, (1, 10_000))?;
                     let options = recording::Options {
-                        cases: a.cases.map_or(default.cases, |n| n as usize),
+                        cases,
                         seed: a.seed.unwrap_or(default.seed),
                         int_range,
                         inputs: a.inputs,
@@ -561,6 +629,30 @@ pub fn registry() -> &'static [Entry] {
                 },
             ),
             entry(
+                ("capture_cases", "capture", "Capture workload calls"),
+                Touches::Code,
+                "Run a Python workload or test suite, capture the inputs that it passes to a unit's original functions, deduplicate and sort them, and add the original's answers to the recording. Only inputs come from the workload; the original is asked again, so source fingerprints and stale-recording checks stay intact. Runs the workload and the original with your rights.",
+                |a: CaptureArguments| {
+                    let limit = within("limit", a.limit, 500, (1, 5000))?;
+                    let seconds = within("seconds", a.seconds, 60, (1, 600))? as u64;
+                    commands::capture_cases(&a.unit, &a.workload, limit, seconds)
+                }
+            ),
+            entry(
+                ("go", "go", "Run the migration workflow"),
+                Touches::Code,
+                "Coordinate the migration of a project or one unit, reusing the same application functions as the other tools: analyze, plan, generate missing units, record originals, then for units whose port and contracts are written compile, compare, optionally mutate, verify, gate and report. Stops and names edits where hand-written code is missing. Starts no agent. SUCCESS only when every unit is completely verified; runs project code and the toolchain with your rights.",
+                |a: GoArguments| {
+                    commands::go(
+                        &a.path,
+                        &GoOptions {
+                            require_proof: a.require_proof.unwrap_or(true),
+                            mutate: a.mutate.unwrap_or(false),
+                        },
+                    )
+                }
+            ),
+            entry(
                 ("check_original", "check-original", "Check the original again"),
                 Touches::Code,
                 "Ask the original every recorded input again, and compare with what it answered when it was recorded. FAILED lists the answers that changed, so the port has to follow or the function is not steady. PARTIAL when only its files changed. Changes nothing. Runs the project's code with your rights.",
@@ -577,7 +669,7 @@ pub fn registry() -> &'static [Entry] {
                 Touches::Code,
                 "Compile the port as it is now, and compare its answers with the original's on every recorded input and on unseen ones. Counts passed, failed and skipped separately, and lists the differences. This is testing, not proof. Runs the project's code with your rights.",
                 |a: ReplayArguments| {
-                    let unseen = a.unseen_inputs.map_or(HELD_OUT_CASES, |n| n as usize);
+                    let unseen = within("unseen_inputs", a.unseen_inputs, HELD_OUT_CASES as u32, (0, 5_000))?;
                     commands::replay(&a.unit, unseen, a.unseen_seed)
                 },
             ),
@@ -616,9 +708,10 @@ pub fn registry() -> &'static [Entry] {
                 "The verdict on a unit: compile, prove, and compare the proved executable with the original on recorded and unseen inputs. The native core, itself proved in Rattle, decides. SUCCESS only for a complete verified migration; PARTIAL for a pass that did not include proofs. Runs the project's code with your rights. Can take many minutes the first time.",
                 |a: GateArguments| {
                     let default = GateOptions::default();
+                    let held_out = within("unseen_inputs", a.unseen_inputs, default.held_out as u32, (0, 5_000))?;
                     let options = GateOptions {
                         require_proof: a.require_proof.unwrap_or(true),
-                        held_out: a.unseen_inputs.map_or(default.held_out, |n| n as usize),
+                        held_out,
                         held_out_seed: a.unseen_seed,
                         ..default
                     };
@@ -636,7 +729,7 @@ pub fn registry() -> &'static [Entry] {
                 Touches::Nothing,
                 "Read the results of a unit's earlier gates, the newest first: what was compiled, tested and proved, which checks were open, and the digests of what each was about. A plain file that anyone can edit, so it is a log and no verdict.",
                 |a: HistoryArguments| {
-                    let limit = within("limit", a.limit, 20, (1, u32::MAX))?;
+                    let limit = within("limit", a.limit, 20, (1, 1_000))?;
                     inspect::history(&a.unit, limit)
                 },
             ),

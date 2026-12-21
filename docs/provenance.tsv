@@ -1,7 +1,7 @@
 file	class	origin	licence	lines	upstream	fork
 .gitattributes	own	new	MIT, Gokulanand	3	0	0
 .github/workflows/checks.yml	own	new	MIT, Gokulanand	18	3	4
-.gitignore	own	new	MIT, Gokulanand	0	0	0
+.gitignore	own	new	MIT, Gokulanand	1	0	0
 CHANGELOG.md	own	new	MIT, Gokulanand	17	0	0
 CONTRIBUTING.md	own	new	MIT, Gokulanand	22	0	0
 Cargo.lock	generated	by Cargo; it names the same public crates as other projects do	MIT, Gokulanand	399	336	0
@@ -75,9 +75,20 @@ benchmarks/src/rust/matmul_f64.rs	own	new	MIT, Gokulanand	16	0	0
 benchmarks/src/rust/par_primes.rs	own	new	MIT, Gokulanand	16	1	0
 benchmarks/src/rust/sieve_sum.rs	own	new	MIT, Gokulanand	13	0	0
 benchmarks/src/rust/startup.rs	own	new	MIT, Gokulanand	0	0	0
+docs/EXECUTION_ADAPTER_DESIGN.md	own	new	MIT, Gokulanand	-	-	-
+docs/HANDWRITTEN_MCP_EXPERIMENT.md	own	new	MIT, Gokulanand	-	-	-
+docs/KNOWN_LIMITATIONS.md	own	new	MIT, Gokulanand	-	-	-
 docs/MCP.md	own	new	MIT, Gokulanand	225	0	0
 docs/MCP_CAPABILITY_MATRIX.md	own	new	MIT, Gokulanand	47	0	0
 docs/MCP_REFERENCE_ANALYSIS.md	own	new	MIT, Gokulanand	92	0	0
+docs/MIGRATION_ORCHESTRATION_DESIGN.md	own	new	MIT, Gokulanand	-	-	-
+docs/RELEASE_READINESS.md	own	new	MIT, Gokulanand	-	-	-
+docs/REMEDIATION_AUDIT.md	own	new	MIT, Gokulanand	-	-	-
+docs/RUST_ANYTHING_COMPARISON_2026.md	own	new	MIT, Gokulanand	-	-	-
+docs/SECURITY_REVIEW.md	own	new	MIT, Gokulanand	-	-	-
+docs/VERIFICATION_EVIDENCE.md	own	new	MIT, Gokulanand	-	-	-
+docs/WHOLE_APPLICATION_ROADMAP.md	own	new	MIT, Gokulanand	-	-	-
+docs/WORKLOAD_PROFILING_DESIGN.md	own	new	MIT, Gokulanand	-	-	-
 docs/assets/architecture-dark.svg	generated	by scripts/readme-assets.py	MIT, Gokulanand	68	0	0
 docs/assets/architecture-light.svg	generated	by scripts/readme-assets.py	MIT, Gokulanand	68	0	0
 docs/assets/benchmark-host-dark.svg	generated	by scripts/readme-assets.py	MIT, Gokulanand	124	0	0
@@ -180,6 +191,10 @@ examples/typescript/rattle-anything/text_rt/recorded-from.json	generated	by `new
 examples/typescript/rattle-anything/text_rt/src/main.rs	generated	by `new`, `record` and `refresh`	MIT, Gokulanand	39	10	18
 examples/typescript/rattle-anything/text_rt/src/port.rt	own	moved from the fork's demo/	MIT, Gokulanand	19	4	13
 examples/typescript/text.ts	own	moved from the fork's demo/	MIT, Gokulanand	12	0	11
+experiments/handwritten-mcp/.gitignore	own	new	MIT, Gokulanand	-	-	-
+experiments/handwritten-mcp/Cargo.lock	own	new	MIT, Gokulanand	-	-	-
+experiments/handwritten-mcp/Cargo.toml	own	new	MIT, Gokulanand	-	-	-
+experiments/handwritten-mcp/src/main.rs	own	new	MIT, Gokulanand	-	-	-
 licenses/crates/oxc	licence	the oxc crates	MIT, their authors	16	14	2
 licenses/crates/oxc-index-vec	licence	the oxc crates	MIT, their authors	19	0	19
 licenses/rattle/LICENSE	licence	Rattle and AnTT	Apache-2.0, Anthropic	167	167	0
@@ -249,6 +264,7 @@ src/recording.rs	own	new	MIT, Gokulanand	173	23	6
 src/replay.rs	own	parts moved from the fork's src/rattle_diff.rs; reads Rust Anything's `$num` notation	MIT, Gokulanand	205	12	49
 src/resources.rs	own	new; that a server offers resources was seen in Rust Anything	MIT, Gokulanand	125	5	0
 src/runtime/node.mjs	own	new	MIT, Gokulanand	44	1	0
+src/runtime/profile_python.py	own	new	MIT, Gokulanand	-	-	-
 src/runtime/python.py	own	new	MIT, Gokulanand	51	1	0
 src/scaffold.rs	own	new	MIT, Gokulanand	163	24	16
 src/status.rs	own	parts moved from the fork's src/rattle.rs	MIT, Gokulanand	39	7	15
@@ -256,10 +272,12 @@ src/toolchain.rs	own	moved from the fork's src/rattle.rs	MIT, Gokulanand	225	13	
 src/types.rs	own	new	MIT, Gokulanand	38	2	2
 src/unit.rs	own	new	MIT, Gokulanand	65	13	8
 src/util.rs	own	new	MIT, Gokulanand	68	13	4
+src/workload.rs	own	new	MIT, Gokulanand	-	-	-
 tests/cli.rs	own	new, with cases from the fork's tests/rattle.rs	MIT, Gokulanand	139	7	1
 tests/common/mod.rs	adapted	Scratch: Rust Anything, tests/common/mod.rs; the rest is own	MIT, Erkam Yaman and Gokulanand	148	15	34
 tests/common/server.rs	own	new	MIT, Gokulanand	127	13	1
 tests/gate.rs	own	new, with cases from the fork's tests/rattle.rs	MIT, Gokulanand	280	7	80
 tests/mcp.rs	own	new	MIT, Gokulanand	412	10	0
 tests/mcp_services.rs	own	new	MIT, Gokulanand	763	19	1
+tests/mcp_workflow.rs	own	new	MIT, Gokulanand	-	-	-
 tests/replay.rs	own	new, with cases from the fork's tests/rattle.rs	MIT, Gokulanand	149	3	4

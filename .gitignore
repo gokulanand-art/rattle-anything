@@ -1,3 +1,5 @@
 /target/
 **/bazel-*
 __pycache__/
+/common-context.json
+/docs/HOST_VALIDATION_RUNBOOK.md

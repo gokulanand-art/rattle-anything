@@ -172,6 +172,14 @@ pub fn add(dir: &Path, inputs: &[Value]) -> Result<Added> {
         }
     }
     let known = inputs.len() - fresh.len();
+    if fresh.is_empty() {
+        return Ok(Added {
+            added: 0,
+            known,
+            outside_types: 0,
+            recording: recorded,
+        });
+    }
     let (answered, loaded) = ask(&unit, dir, &fresh)?;
     let outside_types = fresh.len() - answered.len();
     let added = answered.len();
@@ -222,7 +230,7 @@ pub fn ask(unit: &Unit, dir: &Path, cases: &[Value]) -> Result<(Vec<Value>, Vec<
         {
             // An integer past 64 bits is a value the port can't hold. Anything else says that the
             // original's annotation is wrong, and then the port's types are wrong too.
-            if value.to_string().contains("\"$int\"") {
+            if has_big_int(value) {
                 continue;
             }
             bail!(
@@ -239,7 +247,18 @@ pub fn ask(unit: &Unit, dir: &Path, cases: &[Value]) -> Result<(Vec<Value>, Vec<
     Ok((out, ran.loaded))
 }
 
+const MAX_INPUTS_BYTES: u64 = 16 * 1024 * 1024;
+
 fn read_inputs(path: &Path, unit: &Unit) -> Result<Vec<Value>> {
+    let meta = std::fs::metadata(path).with_context(|| format!("reading {}", path.display()))?;
+    if meta.len() > MAX_INPUTS_BYTES {
+        bail!(
+            "{} is {} bytes, above the {} byte limit",
+            path.display(),
+            meta.len(),
+            MAX_INPUTS_BYTES
+        );
+    }
     let text =
         std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
     let mut out = Vec::new();
@@ -266,17 +285,37 @@ fn read_inputs(path: &Path, unit: &Unit) -> Result<Vec<Value>> {
 
 /// The name of an environment variable whose secret is in `text`. A recording is made to be
 /// committed.
+fn has_big_int(value: &Value) -> bool {
+    match value {
+        Value::Object(map) => map.len() == 1 && map.get("$int").is_some_and(|v| v.is_string()),
+        Value::Array(items) => items.iter().any(has_big_int),
+        _ => false,
+    }
+}
+
 fn secret_in(text: &str) -> Option<String> {
-    const WORDS: [&str; 6] = [
+    let vars = std::env::vars_os()
+        .filter_map(|(name, value)| Some((name.into_string().ok()?, value.into_string().ok()?)));
+    secret_in_vars(text, vars)
+}
+
+fn secret_in_vars(text: &str, mut vars: impl Iterator<Item = (String, String)>) -> Option<String> {
+    const WORDS: [&str; 13] = [
         "TOKEN",
         "PASSWORD",
+        "PASSPHRASE",
         "SECRET",
         "CREDENTIAL",
         "API_KEY",
+        "ACCESS_KEY",
+        "AUTH_KEY",
         "PRIVATE_KEY",
+        "BEARER",
+        "COOKIE",
+        "SESSION_ID",
+        "DSN",
     ];
-    std::env::vars_os().find_map(|(name, value)| {
-        let (name, value) = (name.into_string().ok()?, value.into_string().ok()?);
+    vars.find_map(|(name, value)| {
         let secret = WORDS.iter().any(|w| name.to_uppercase().contains(w)) && value.len() >= 8;
         let json = serde_json::to_string(&value).ok()?;
         (secret && text.contains(json.trim_matches('"'))).then_some(name)
@@ -351,4 +390,32 @@ fn checked(dir: &Path, unit: &Unit) -> Result<(Recorded, Vec<Value>)> {
         );
     }
     Ok((recorded, cases))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn has_big_int_only_matches_structured_int_markers() {
+        assert!(has_big_int(&json!({"$int": "123456789012345678901"})));
+        assert!(has_big_int(&json!([1, {"$int": "-99999999999999999999"}])));
+        assert!(!has_big_int(&json!("{\"$int\": \"not an int\"}")));
+        assert!(!has_big_int(&json!({"$int": 123})));
+        assert!(!has_big_int(&json!({"$int": "123", "extra": true})));
+        assert!(!has_big_int(&json!(42)));
+    }
+
+    #[test]
+    fn secret_in_vars_catches_expanded_secret_names() {
+        let vars = [
+            ("MY_ACCESS_KEY".to_string(), "supersecretvalue".to_string()),
+            ("SHORT_TOKEN".to_string(), "short".to_string()),
+        ];
+        assert_eq!(
+            secret_in_vars("{\"ok\":\"supersecretvalue\"}", vars.clone().into_iter()),
+            Some("MY_ACCESS_KEY".to_string())
+        );
+        assert_eq!(secret_in_vars("{\"ok\":\"short\"}", vars.into_iter()), None);
+    }
 }

@@ -44,6 +44,7 @@ ORIGIN = [
     ("src/*", OWN, "new", MIT),
     ("tests/mcp.rs", OWN, "new", MIT),
     ("tests/mcp_services.rs", OWN, "new", MIT),
+    ("tests/mcp_workflow.rs", OWN, "new", MIT),
     ("tests/common/server.rs", OWN, "new", MIT),
     ("tests/*", OWN, "new, with cases from the fork's tests/rattle.rs", MIT),
     ("native/MODULE.bazel.lock", MADE, "by Bazel", MIT),

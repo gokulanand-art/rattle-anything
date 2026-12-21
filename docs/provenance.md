@@ -20,11 +20,11 @@ holding inputs out and gating is Rust Anything's, and this code was written with
 | `src/proof.rs`, `src/gate.rs`, `src/toolchain.rs`, `src/status.rs` | moved, then adapted to the new unit format |
 | `src/replay.rs`, `src/driver.rs` | parts moved, the rest new |
 | `src/analyze/`, `src/recording.rs`, `src/original.rs`, `src/runtime/`, `src/inputs.rs` | new, in place of Rust Anything's analysis and recorders, apart from the lines in B |
-| `src/scaffold.rs`, `src/unit.rs`, `src/types.rs`, `src/commands.rs`, `src/inspect.rs`, `src/experiments.rs`, `src/mutants.rs`, `src/prompts.rs`, `src/resources.rs`, `src/outcome.rs`, `src/plan.rs`, `src/progress.rs`, `src/job.rs`, `src/main.rs`, `src/mcp/mod.rs`, `src/mcp/tools.rs`, `src/util.rs`, `src/lib.rs` | new |
+| `src/scaffold.rs`, `src/unit.rs`, `src/types.rs`, `src/commands.rs`, `src/inspect.rs`, `src/experiments.rs`, `src/mutants.rs`, `src/prompts.rs`, `src/resources.rs`, `src/outcome.rs`, `src/plan.rs`, `src/progress.rs`, `src/job.rs`, `src/main.rs`, `src/mcp/mod.rs`, `src/mcp/tools.rs`, `src/workload.rs`, `src/runtime/profile_python.py`, `src/util.rs`, `src/lib.rs` | new |
 | `examples/python`, `examples/typescript`, and the port in `examples/escape-string-regexp` | moved; units generated and recorded again |
 | `tests/` | new, apart from the line in B |
 | `scripts/native-ci.sh`, `scripts/native-ci-results.py`, `scripts/third-party-licenses.py` | moved, then adapted |
-| `scripts/bench.sh`, the documentation with `docs/guides/`, the workflow, the reports | new |
+| `scripts/bench.sh`, the documentation with `docs/guides/`, the workflow, the reports, and `experiments/handwritten-mcp/` (a separate comparison crate) | new |
 | `benchmarks/`: the harness, the analysis, and 36 programs in six languages | new. `csv_quote` follows `quote_csv_field` of `examples/python/units.py` |
 | `benchmarks/results/` | made by the harness (`raw/`, with local paths taken out by `sanitize.py`) and from that by the analysis |
 

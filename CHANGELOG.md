@@ -14,6 +14,19 @@ The first version of RATTLE ANYTHING as a repository of its own.
   See docs/MCP.md.
 - New CLI and MCP operations: `inspect`, `contracts`, `contract`, `cases`, `add-cases`, `check-original`,
   `search`, `mutate`, `evidence`, `history`, `report`, and `selftest`, plus per-unit `gate-history.jsonl`.
+- `profile_workload` / `profile`: measures a real Python workload under `sys.setprofile` or a Node workload
+  under `--cpu-prof`, ranks analyzed functions (`can_migrate`, `safe_to_migrate`, `worth_migrating`, `stay`) and
+  warns that times are of the original only; no port is timed and no speedup is promised.
+- `capture_cases` / `capture`: adds real inputs from a Python workload or test suite through the existing
+  recording path (the original is asked again), so checksums, fingerprints and stale-recording checks stay
+  intact. Node capture is refused explicitly.
+- `go` / `go`: runs analyze, plan, generate, record, then compile, replay, optionally mutate, verify, gate and
+  report for a project or one unit; it starts no agent, stops where hand-written code is needed, and still
+  relies on `run_gate` for `complete_verified`.
+- The MCP server exposes 28 tools. A hand-written MCP prototype lives only as a separate experiment in
+  `experiments/handwritten-mcp/`; the product server keeps `rmcp`.
+- Design notes for workload profiling, orchestration, whole-application migration and the execution adapter
+  are in `docs/`; whole-application migration and adapters are designs only.
 - Every file has its origin in `docs/provenance.tsv`, which CI checks.
 - `plan` says what a migration would take, `replay` compares a port as it is now, and `status` covers every unit
   in a folder and notices changes since the last gate.

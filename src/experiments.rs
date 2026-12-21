@@ -169,7 +169,13 @@ fn size(v: &Value) -> u128 {
             .map(|c| 1_000 + u128::from(u32::from(c) != 97))
             .sum(),
         Value::Array(items) => items.iter().map(|i| 1_000_000 + size(i)).sum(),
-        Value::Object(_) => 1 << 80,
+        Value::Object(_) => match replay::float_of(v) {
+            Some(f) if f.is_nan() => 5,
+            Some(f) if f.is_infinite() => 4 + u128::from(f.is_sign_negative()),
+            Some(f) if f == 0.0 && f.is_sign_negative() => 3,
+            Some(f) => (f.abs().min(1e30) * 2.0) as u128 + 2 + u128::from(f.is_sign_negative()),
+            None => 1 << 80,
+        },
     }
 }
 
@@ -184,10 +190,16 @@ fn smaller(v: &Value, t: &Type) -> Vec<Value> {
                 .to_vec()
         }
         (Value::Number(_) | Value::Object(_), Type::Float) => {
-            let n = v.as_f64().unwrap_or_default();
+            let Some(n) = replay::float_of(v) else {
+                return Vec::new();
+            };
+            if n.is_nan() || n.is_infinite() {
+                return vec![replay::float_json(0.0), replay::float_json(1.0)];
+            }
             [0.0, 1.0, n.trunc(), (n / 2.0).trunc(), n.abs()]
-                .map(|f| json!(f))
-                .to_vec()
+                .into_iter()
+                .map(replay::float_json)
+                .collect()
         }
         (Value::String(s), _) => {
             let chars: Vec<char> = s.chars().collect();
@@ -613,7 +625,6 @@ fn selftest_in(home: &Path, prove: bool) -> Result<Answer> {
             ..Default::default()
         },
     )?;
-    let unit = Unit::load(&made.dir)?;
     let bound = Bound {
         dir: made.dir.clone(),
         tc: &tc,
@@ -622,6 +633,8 @@ fn selftest_in(home: &Path, prove: bool) -> Result<Answer> {
     let wanted: Unit = serde_json::from_str(CLAMP)?;
     let contract = wanted.contract("clamp").cloned().unwrap_or_default();
     set_contract(dir, contract)?;
+    // The contract changed the manifest and the generated files; reload what is on disk.
+    let unit = Unit::load(dir)?;
     let port = dir.join(scaffold::port_file(&unit));
     std::fs::write(&port, PORT)?;
     recording::record(
@@ -856,4 +869,24 @@ fn set_contract(dir: &Path, contract: Contract) -> Result<()> {
     )?;
     scaffold::refresh(dir)?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn shrinking_handles_special_floats_without_nulls() {
+        for special in [
+            json!({"$num": "-0"}),
+            json!({"$num": "NaN"}),
+            json!({"$num": "Infinity"}),
+            json!({"$num": "-Infinity"}),
+        ] {
+            assert!(size(&special) < (1 << 20), "{special}");
+            let candidates = smaller(&special, &Type::Float);
+            assert!(!candidates.is_empty(), "{special}");
+            assert!(candidates.iter().all(|c| !c.is_null()), "{candidates:?}");
+        }
+    }
 }

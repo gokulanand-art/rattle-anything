@@ -121,7 +121,8 @@ fn exports(path: &Path, text: &str) -> Result<Vec<Found>> {
             _ => {}
         }
     }
-    names.dedup();
+    let mut seen_names = std::collections::BTreeSet::new();
+    names.retain(|pair| seen_names.insert(pair.clone()));
     for (inner, outer) in names {
         if let Some(found) = local.get(&inner) {
             out.push(Found {
@@ -394,7 +395,17 @@ impl<'a> Visit<'a> for Body {
     }
 
     fn visit_unary_expression(&mut self, e: &UnaryExpression<'a>) {
-        let outer = std::mem::replace(&mut self.negative, e.operator.as_str() == "-");
+        let flip = e.operator.as_str() == "-"
+            && matches!(
+                e.argument,
+                Expression::NumericLiteral(_) | Expression::UnaryExpression(_)
+            );
+        let outer = self.negative;
+        if flip {
+            self.negative = !self.negative;
+        } else {
+            self.negative = false;
+        }
         walk::walk_unary_expression(self, e);
         self.negative = outer;
     }

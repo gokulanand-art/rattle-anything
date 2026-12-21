@@ -14,7 +14,7 @@ use crate::unit::{self, Contract, Function, MANIFEST, Param, Refused, Unit};
 use crate::util;
 
 /// What a build and a gate leave in a unit: outputs, and results that hold this machine's paths.
-const GITIGNORE: &str = "/bazel-*\n/build/\n/rattle-state.json\n/gate-history.jsonl\n/proof-evidence.json\n/MODULE.bazel.lock\n";
+const GITIGNORE: &str = "/bazel-*\n/build/\n/rattle-state.json\n/gate-history.jsonl\n/proof-evidence.json\n/MODULE.bazel.lock\n/.rattle-anything.lock\n";
 
 #[derive(Clone, Debug, Default)]
 pub struct Options {
@@ -212,9 +212,24 @@ pub fn refresh(dir: &Path) -> Result<Vec<String>> {
     if unit.is_bound() {
         for part in ["contract", "driver", "probe"] {
             let old = dir.join(part);
-            if old.is_dir() {
-                std::fs::remove_dir_all(&old)
-                    .with_context(|| format!("removing {}", old.display()))?;
+            match std::fs::symlink_metadata(&old) {
+                Ok(meta) if meta.file_type().is_symlink() => {
+                    return Err(stop(
+                        Verdict::Failed,
+                        "outside_roots",
+                        format!(
+                            "{} is a symbolic link; a unit holds only folders",
+                            old.display()
+                        ),
+                    ));
+                }
+                Ok(meta) if meta.is_dir() => {
+                    std::fs::remove_dir_all(&old)
+                        .with_context(|| format!("removing {}", old.display()))?;
+                }
+                Ok(_) => {}
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                Err(e) => return Err(e).with_context(|| format!("checking {}", old.display())),
             }
         }
     }

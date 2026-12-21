@@ -221,17 +221,34 @@ pub fn discover_from(
     };
     tc.allow_unpinned =
         get_env("RATTLE_ANYTHING_ALLOW_UNPINNED_RATTLE").is_some_and(|value| value == "1");
-    tc.bazel = get_env("RATTLE_ANYTHING_BAZEL_BIN")
-        .filter(|v| !v.is_empty())
-        .map(PathBuf::from)
-        .filter(|p| is_executable(p))
-        .or_else(|| on_path("bazel", path_var))
-        .or_else(|| on_path("bazelisk", path_var));
-    tc.antt = get_env("ANTT")
-        .filter(|v| !v.is_empty())
-        .map(PathBuf::from)
-        .filter(|p| is_executable(p))
-        .or_else(|| on_path("antt", path_var));
+    tc.bazel = match get_env("RATTLE_ANYTHING_BAZEL_BIN").filter(|v| !v.is_empty()) {
+        Some(v) => {
+            let bin = PathBuf::from(v);
+            let found = is_executable(&bin);
+            if !found {
+                tc.notes.push(format!(
+                    "RATTLE_ANYTHING_BAZEL_BIN is set but {} is not an executable file; not falling through to PATH",
+                    bin.display()
+                ));
+            }
+            found.then_some(bin)
+        }
+        None => on_path("bazel", path_var).or_else(|| on_path("bazelisk", path_var)),
+    };
+    tc.antt = match get_env("ANTT").filter(|v| !v.is_empty()) {
+        Some(v) => {
+            let bin = PathBuf::from(v);
+            let found = is_executable(&bin);
+            if !found {
+                tc.notes.push(format!(
+                    "ANTT is set but {} is not an executable file; not falling through to PATH",
+                    bin.display()
+                ));
+            }
+            found.then_some(bin)
+        }
+        None => on_path("antt", path_var),
+    };
     tc.core = match get_env("RATTLE_ANYTHING_CORE_BIN").filter(|v| !v.is_empty()) {
         Some(v) => {
             let bin = PathBuf::from(v);
@@ -466,5 +483,26 @@ mod tests {
             checkout_of(Path::new("/co/build/rattle")).unwrap(),
             Path::new("/co")
         );
+    }
+
+    #[test]
+    fn explicit_invalid_bazel_and_antt_do_not_fall_through() {
+        let tc = discover_from(
+            &|name| match name {
+                "RATTLE_ANYTHING_BAZEL_BIN" => Some("/nonexistent/bazel".into()),
+                "ANTT" => Some("/nonexistent/antt".into()),
+                _ => None,
+            },
+            None,
+            Some(std::ffi::OsStr::new("/usr/bin:/bin")),
+        );
+        assert!(tc.bazel.is_none());
+        assert!(tc.antt.is_none());
+        assert!(
+            tc.notes
+                .iter()
+                .any(|n| n.contains("RATTLE_ANYTHING_BAZEL_BIN"))
+        );
+        assert!(tc.notes.iter().any(|n| n.contains("ANTT")));
     }
 }

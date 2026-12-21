@@ -5,6 +5,12 @@ describes them. It is a comparison of purposes: nothing here calls that program,
 these tools. [MCP_REFERENCE_ANALYSIS.md](MCP_REFERENCE_ANALYSIS.md) tells how its server behaves, and
 [provenance.md](provenance.md) what this project owes it.
 
+> **Update, 21 December 2026 (`productization/mcp-usability`):** Rattle Anything now has 28 MCP tools. The two
+> rows below marked *now done* were added as `profile_workload` and `capture_cases`; `go` exists as an
+> orchestration step without a bridge or an external agent (`go` in the table below).
+> [RUST_ANYTHING_COMPARISON_2026.md](RUST_ANYTHING_COMPARISON_2026.md) compares this with Rust Anything 6.3.0
+> and its `go` workflow.
+
 | | Tools |
 | --- | --- |
 | 1. Done here, for Rattle | 18 |
@@ -19,7 +25,7 @@ these tools. [MCP_REFERENCE_ANALYSIS.md](MCP_REFERENCE_ANALYSIS.md) tells how it
 | `analyze` | `analyze_project`, `plan_migration` | Python and TypeScript only. Says per function whether a proof is possible |
 | `bridge` | `generate_unit` | a Rattle unit with a driver program, and no binding into Python or Node |
 | `refresh` | `refresh_unit` | |
-| `record` | `record_original`, `add_cases` | inputs are generated, or given. Calls of a test suite are not captured |
+| `record` | `record_original`, `add_cases`, `capture_cases` | inputs are generated, given, or captured from a Python workload/test suite (**now done**; Node capture is refused) |
 | `build` | `compile_unit` | |
 | `diff` | `replay_unit` | also tries inputs that were not recorded |
 | `gate` | `run_gate` | needs a proof by default, and a core proved in Rattle gives the verdict |
@@ -43,13 +49,14 @@ Without a counterpart there: `toolchain_status`, `inspect_unit`, `write_port`, `
 | --- | --- |
 | `rules` | a file of rules that the prompts hand on |
 | `bench` | timing the original and the driver program. It could not say what a caller would gain, since none can call the port. `scripts/bench.sh` does it for this repository's examples |
-| `profile` | running a workload under a profiler. While no application can call a port, knowing its hottest function helps nobody |
+| `profile` | **now done** as `profile_workload`: Python `sys.setprofile` and Node `--cpu-prof`, measured on the original workload only; no port is called and no speedup is promised |
 
 ## 3. Needs a part that does not exist here
 
 | Rust Anything | Missing |
 | --- | --- |
-| `enable`, `disable`, `shadow`, `package`, `go` | a way to call a Rattle port from Python or Node. `go` also starts another agent, which this server would not do by itself |
+| `enable`, `disable`, `shadow`, `package` | a way to call a Rattle port from Python or Node |
+| `go` | **now partly done** as the `go` tool: analyze, plan, generate, record, then compile, replay, optionally mutate, verify, gate and report. It starts no agent, stops where hand-written code is needed, and still needs a bridge for `enable`/`bench`/`shadow` |
 | `explore` | classes and state. Only functions without effects can move |
 | `app_record`, `app_replay`, `app_front_door`, `app_wire`, `app_lift` | whole programs: arguments, files, HTTP and their effects |
 | `app_drift` | the same. For the functions of a unit, `check_original` asks again |
@@ -65,6 +72,7 @@ Its server also has an extension for skills, which is no tool. The prompts here 
 
 ## Where this leaves a user
 
-Rattle Anything can tell whether a port answers as its original does on the inputs that were tried, and whether
-it meets its contract. It cannot put one into an application, and it has no tool
-whose name would suggest so.
+Rattle Anything can measure a workload, capture real inputs, run the unit workflow, tell whether a port answers
+as its original does on the inputs that were tried, and whether it meets its contract. It cannot put a port
+into an application yet, and it has no tool whose name would suggest so. The designs for that are
+[WHOLE_APPLICATION_ROADMAP.md](WHOLE_APPLICATION_ROADMAP.md) and [EXECUTION_ADAPTER_DESIGN.md](EXECUTION_ADAPTER_DESIGN.md).

@@ -42,6 +42,31 @@ enum Command {
         #[arg(default_value = ".")]
         path: PathBuf,
     },
+    /// Profile a real workload and rank what can move, what is safe, and what is worth it
+    Profile {
+        #[arg(default_value = ".")]
+        path: PathBuf,
+        /// Stop the workload after this many seconds
+        #[arg(long, default_value_t = 60)]
+        seconds: u64,
+        /// Minimum share of the measured run for `migrate-first` (0 to 1)
+        #[arg(long, default_value_t = 0.05)]
+        min_share: f64,
+        /// The workload command, after `--`
+        #[arg(last = true, required = true, value_name = "COMMAND")]
+        workload: Vec<String>,
+    },
+    /// Run the whole workflow: analyze, plan, generate, record, then compile, compare, prove, gate
+    Go {
+        #[arg(default_value = ".")]
+        path: PathBuf,
+        /// Do not ask for proofs. The result then claims none
+        #[arg(long = "no-proof", action = ArgAction::SetFalse)]
+        proof: bool,
+        /// Also test mutations in copies of the port
+        #[arg(long)]
+        mutate: bool,
+    },
     /// Make a unit for functions of one source file
     New {
         source: PathBuf,
@@ -154,6 +179,20 @@ enum Command {
         #[arg(long, default_value_t = 3)]
         examples: usize,
     },
+    /// Capture the inputs that a workload passes to a unit's original functions
+    Capture {
+        #[command(flatten)]
+        unit: UnitDir,
+        /// Keep at most this many new inputs
+        #[arg(long, default_value_t = 500)]
+        limit: usize,
+        /// Stop the workload after this many seconds
+        #[arg(long, default_value_t = 60)]
+        seconds: u64,
+        /// The workload command, after `--`
+        #[arg(last = true, required = true, value_name = "COMMAND")]
+        workload: Vec<String>,
+    },
     /// Ask the original more, and add its answers to the recording
     AddCases {
         unit: PathBuf,
@@ -249,6 +288,23 @@ fn run(command: Command) -> anyhow::Result<Option<Answer>> {
         Command::Doctor => commands::doctor()?,
         Command::Analyze { path } => commands::analyze(&path, Page::ALL)?,
         Command::Plan { path } => commands::plan(&path, Page::ALL)?,
+        Command::Profile {
+            path,
+            seconds,
+            min_share,
+            workload,
+        } => commands::profile_workload(&path, &workload, seconds, min_share)?,
+        Command::Go {
+            path,
+            proof,
+            mutate,
+        } => commands::go(
+            &path,
+            &commands::GoOptions {
+                require_proof: proof,
+                mutate,
+            },
+        )?,
         Command::New {
             source,
             only,
@@ -317,6 +373,12 @@ fn run(command: Command) -> anyhow::Result<Option<Answer>> {
             ensures,
         } => inspect::set_contract(&unit, &function, ensures)?,
         Command::Cases { unit, examples } => inspect::recorded(&unit.unit, examples)?,
+        Command::Capture {
+            unit,
+            limit,
+            seconds,
+            workload,
+        } => commands::capture_cases(&unit.unit, &workload, limit, seconds)?,
         Command::AddCases { unit, cases } => experiments::add_cases(&unit, &cases)?,
         Command::CheckOriginal(u) => experiments::check_original(&u.unit)?,
         Command::Search {
@@ -348,7 +410,7 @@ fn run(command: Command) -> anyhow::Result<Option<Answer>> {
     }))
 }
 
-/// 0: good. 1: it ran, and what it found is not. 2: it could not run.
+/// 0: good (SUCCESS or PARTIAL). 1: FAILED, BLOCKED, or UNSUPPORTED. 2: fatal command error.
 fn main() -> ExitCode {
     let cli = Cli::parse();
     match run(cli.command) {

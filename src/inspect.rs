@@ -37,6 +37,7 @@ fn role(unit: &Unit, generated: &BTreeMap<String, String>, rel: &str) -> &'stati
     }
     match rel {
         MANIFEST => "manifest",
+        crate::unit::LOCK_FILE => "lock",
         recording::CASES | recording::RECORDED_FROM => "recording",
         gate::STATE_FILE | gate::HISTORY_FILE | proof::EVIDENCE_FILE => "result",
         _ if rel == scaffold::port_file(unit) => "port",
@@ -948,7 +949,7 @@ pub fn report(path: &Path, out: Option<&Path>) -> Result<Answer> {
         });
     }
     let summary = format!("{complete} of {} unit(s) verified completely", units.len());
-    let verdict = if complete == units.len() {
+    let verdict = if !units.is_empty() && complete == units.len() {
         Verdict::Success
     } else {
         Verdict::Partial

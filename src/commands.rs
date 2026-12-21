@@ -11,8 +11,11 @@ use crate::gate::{self, GateOptions};
 use crate::outcome::{Artifact, Evidence, Next, Verdict, class, stop};
 use crate::progress::{self, Open, Stage};
 use crate::status::{Status, StepOutcome};
-use crate::unit::{MANIFEST, Unit};
-use crate::{analyze, job, original, plan, proof, recording, replay, scaffold, toolchain, util};
+use crate::unit::{LOCK_FILE, MANIFEST, Unit};
+use crate::{
+    analyze, inputs, inspect, job, original, plan, proof, recording, replay, scaffold, toolchain,
+    util, workload,
+};
 
 pub struct Answer {
     pub verdict: Verdict,
@@ -76,25 +79,43 @@ pub(crate) fn folder(dir: &Path) -> Result<PathBuf> {
 }
 
 /// Held while a command works on a unit, so that two of them do not write or build it at once. It is a
-/// lock on the manifest, which goes away with the process.
+/// lock on a dedicated file that is never renamed or replaced, so atomic manifest writes cannot split it.
 pub(crate) struct Held(#[allow(dead_code)] Option<std::fs::File>);
+
+#[cfg(unix)]
+fn open_lock_file(dir: &Path) -> Result<std::fs::File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    let path = dir.join(LOCK_FILE);
+    std::fs::OpenOptions::new()
+        .create(true)
+        .read(true)
+        .write(true)
+        .custom_flags(libc::O_NOFOLLOW)
+        .open(&path)
+        .with_context(|| format!("opening unit lock {}", path.display()))
+}
 
 fn hold(dir: &Path) -> Result<Held> {
     // Elsewhere a locked file cannot even be read.
-    if !cfg!(unix) {
+    #[cfg(not(unix))]
+    {
+        let _ = dir;
         return Ok(Held(None));
     }
-    let file = std::fs::File::open(dir.join(MANIFEST))?;
-    loop {
-        match file.try_lock() {
-            Ok(()) => return Ok(Held(Some(file))),
-            Err(std::fs::TryLockError::WouldBlock) => {
-                job::stage("waiting for another command on this unit");
-                job::check()?;
-                std::thread::sleep(std::time::Duration::from_millis(50));
+    #[cfg(unix)]
+    {
+        let file = open_lock_file(dir)?;
+        loop {
+            match file.try_lock() {
+                Ok(()) => return Ok(Held(Some(file))),
+                Err(std::fs::TryLockError::WouldBlock) => {
+                    job::stage("waiting for another command on this unit");
+                    job::check()?;
+                    std::thread::sleep(std::time::Duration::from_millis(50));
+                }
+                // A file system without locks.
+                Err(std::fs::TryLockError::Error(_)) => return Ok(Held(None)),
             }
-            // A file system without locks.
-            Err(std::fs::TryLockError::Error(_)) => return Ok(Held(None)),
         }
     }
 }
@@ -464,7 +485,7 @@ pub fn compile(dir: &Path) -> Result<Answer> {
     let mut answer = step(&outcome, "compile_failed")?;
     answer.evidence.compiled = outcome.passed_evidence();
     if let Some(path) = built {
-        let sha = util::sha256_hex(&std::fs::read(&path)?);
+        let sha = util::sha256_file(&path)?;
         answer.json["program"] = json!(path);
         answer.json["program_sha256"] = json!(sha);
         answer.artifacts = vec![Artifact {
@@ -639,7 +660,7 @@ pub fn replay(dir: &Path, unseen: usize, seed: Option<u64>) -> Result<Answer> {
         .join("; ");
     let json = json!({
         "program": program,
-        "program_sha256": util::sha256_hex(&std::fs::read(&program)?),
+        "program_sha256": util::sha256_file(&program)?,
         "compilation": outcome,
         "recorded": {"passed": known.passed, "failed": known.failed, "skipped": recorded.outside_types},
         "unseen": fresh,
@@ -734,7 +755,7 @@ pub fn status(path: &Path) -> Result<Answer> {
         }
     }
     text.push_str(&format!("{summary}\n"));
-    let verdict = if complete == units.len() {
+    let verdict = if !units.is_empty() && complete == units.len() {
         Verdict::Success
     } else {
         Verdict::Partial
@@ -810,4 +831,978 @@ pub fn explain(dir: &Path) -> Result<Answer> {
         answer.warnings = vec!["the unit changed since that gate".to_string()];
     }
     Ok(answer)
+}
+
+/// Runs a real workload under its language profiler and ranks the analyzed functions: what can
+/// migrate, what is safe to migrate, what is worth migrating first for this workload, and what has
+/// to stay. Times are of the original run only; no port is called and no speedup is promised.
+pub fn profile_workload(
+    path: &Path,
+    command: &[String],
+    seconds: u64,
+    min_share: f64,
+) -> Result<Answer> {
+    job::allowed(path)?;
+    if !(1..=workload::MAX_SECONDS).contains(&seconds) {
+        return Err(stop(
+            Verdict::Failed,
+            "invalid_arguments",
+            format!("`seconds` has to be from 1 to {}", workload::MAX_SECONDS),
+        ));
+    }
+    if !min_share.is_finite() || !(0.0..=1.0).contains(&min_share) {
+        return Err(stop(
+            Verdict::Failed,
+            "invalid_arguments",
+            "`min_share` has to be a number from 0 to 1",
+        ));
+    }
+    let Some(language) = workload::runtime(command) else {
+        return Err(stop(
+            Verdict::Unsupported,
+            "unsupported_language",
+            "`workload` has to start with a Python or Node program, such as python3 or node",
+        ));
+    };
+    let meta = std::fs::metadata(path).map_err(|e| {
+        let message = format!("no file or folder {}: {e}", path.display());
+        stop(Verdict::Failed, "not_found", message)
+    })?;
+    let cwd = if meta.is_dir() {
+        path.canonicalize()?
+    } else {
+        path.canonicalize()?
+            .parent()
+            .map_or_else(|| path.canonicalize(), |p| Ok(p.to_path_buf()))?
+    };
+    job::stage("reading source files");
+    let report = analyze::report(path)?;
+    if report.totals.prove + report.totals.replay + report.totals.stay == 0
+        && report.unread.is_empty()
+    {
+        let message = "there is no Python, TypeScript or JavaScript function here".to_string();
+        return Err(stop(Verdict::Unsupported, "nothing_to_migrate", message));
+    }
+    let root = report.root.canonicalize()?;
+    let mut targets = Vec::new();
+    let mut keyed: Vec<Vec<PathBuf>> = Vec::new();
+    for file in &report.files {
+        let full = root.join(&file.file).canonicalize().ok();
+        let mut keys = Vec::new();
+        for f in &file.functions {
+            keys.push(full.clone().unwrap_or_default());
+            if file.language == language
+                && let Some(full) = &full
+            {
+                targets.push(workload::Target {
+                    path: full.clone(),
+                    name: f.name.clone(),
+                    line: f.line,
+                    lines: f.lines,
+                    capture: false,
+                });
+            }
+        }
+        keyed.push(keys);
+    }
+    job::stage("running the workload under the profiler");
+    let run = workload::measure(language, &targets, command, &cwd, seconds, 0)?;
+    job::check()?;
+    let mut rows = Vec::new();
+    let mut matched = std::collections::BTreeSet::new();
+    for (file, keys) in report.files.iter().zip(keyed.iter()) {
+        for (f, full) in file.functions.iter().zip(keys.iter()) {
+            let measured = run
+                .functions
+                .get(&(full.to_string_lossy().into_owned(), f.name.clone()));
+            if measured.is_some() {
+                matched.insert((full.to_string_lossy().into_owned(), f.name.clone()));
+            }
+            let can_migrate = f.plan != analyze::Plan::Stay;
+            let safe_to_migrate = f.plan == analyze::Plan::Prove;
+            let worth = can_migrate
+                && measured.is_some_and(|m| {
+                    run.run_ms >= workload::MIN_RUN_MS
+                        && m.share_of_run >= min_share
+                        && m.share_of_run > 0.0
+                });
+            let recommendation = if !can_migrate {
+                "stay"
+            } else if worth {
+                "migrate-first"
+            } else {
+                "migrate"
+            };
+            let why = if !can_migrate {
+                f.reason
+                    .clone()
+                    .unwrap_or_else(|| "not supported".to_string())
+            } else if worth {
+                "measured in this workload above the threshold".to_string()
+            } else if measured.is_some() {
+                "measured, but below the time threshold or the run was short".to_string()
+            } else {
+                "not called by this workload".to_string()
+            };
+            rows.push(json!({
+                "file": file.file, "function": f.name, "line": f.line,
+                "language": file.language, "plan": f.plan,
+                "can_migrate": can_migrate, "safe_to_migrate": safe_to_migrate,
+                "worth_migrating": worth, "recommendation": recommendation,
+                "reason": why, "measured": measured,
+            }));
+        }
+    }
+    rows.sort_by(|a, b| {
+        let rank = |r: &Value| match r["recommendation"].as_str() {
+            Some("migrate-first") => 0,
+            Some("migrate") => 1,
+            _ => 2,
+        };
+        let share = |r: &Value| r["measured"]["share_of_run"].as_f64().unwrap_or(-1.0);
+        let inclusive = |r: &Value| r["measured"]["inclusive_ms"].as_f64().unwrap_or(-1.0);
+        rank(a)
+            .cmp(&rank(b))
+            .then(
+                share(b)
+                    .partial_cmp(&share(a))
+                    .unwrap_or(std::cmp::Ordering::Equal),
+            )
+            .then(
+                inclusive(b)
+                    .partial_cmp(&inclusive(a))
+                    .unwrap_or(std::cmp::Ordering::Equal),
+            )
+            .then(a["file"].as_str().cmp(&b["file"].as_str()))
+            .then(a["line"].as_u64().cmp(&b["line"].as_u64()))
+    });
+    let count = |what: &str| rows.iter().filter(|r| r[what] == true).count();
+    let migrate_first = count("worth_migrating");
+    let can_migrate = count("can_migrate");
+    let safe = count("safe_to_migrate");
+    let stay = rows
+        .iter()
+        .filter(|r| r["recommendation"] == "stay")
+        .count();
+    let measured_count = rows.iter().filter(|r| !r["measured"].is_null()).count();
+    let mut other: Vec<Value> = run
+        .functions
+        .iter()
+        .filter(|(k, m)| !matched.contains(*k) && m.share_of_run > 0.0)
+        .map(|((file, name), m)| json!({"file": file, "function": name, "measured": m}))
+        .collect();
+    other.sort_by(|a, b| {
+        b["measured"]["share_of_run"]
+            .as_f64()
+            .partial_cmp(&a["measured"]["share_of_run"].as_f64())
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
+    other.truncate(10);
+    let mut warnings = vec![
+        "times measure the original workload only; no port was called and no speedup is promised"
+            .to_string(),
+        format!(
+            "timings are sampled by {} and are approximate",
+            run.profiler
+        ),
+    ];
+    if run.run_ms < workload::MIN_RUN_MS {
+        warnings.push(format!(
+            "the workload ran for {:.0} ms, under {:.0} ms; a short run cannot show where time goes",
+            run.run_ms,
+            workload::MIN_RUN_MS
+        ));
+    }
+    if measured_count == 0 {
+        warnings.push("no analyzed function was called by this workload".to_string());
+    }
+    warnings.extend(run.notes.clone());
+    let mut next = Vec::new();
+    if let Some(top) = rows.iter().find(|r| r["worth_migrating"] == true) {
+        let file = report.root.join(top["file"].as_str().unwrap_or_default());
+        next.push(Next::Run {
+            command: "new",
+            arguments: json!({
+                "source": file,
+                "functions": [top["function"]],
+                "prove": top["safe_to_migrate"] == true,
+            }),
+            why: "the hottest function that can migrate in this workload".to_string(),
+        });
+    }
+    let summary = format!(
+        "{migrate_first} function(s) worth migrating first, {can_migrate} can migrate ({safe} safe for proofs), {stay} stay; workload {:.0} ms",
+        run.run_ms
+    );
+    let verdict = if measured_count == 0 {
+        Verdict::Partial
+    } else {
+        Verdict::Success
+    };
+    let json = json!({
+        "schema": "rattle-anything/profile@1",
+        "path": root,
+        "language": language,
+        "command": command,
+        "profiler": run.profiler,
+        "run_ms": run.run_ms,
+        "thresholds": {"min_run_ms": workload::MIN_RUN_MS, "min_share": min_share},
+        "totals": {
+            "analyzed": rows.len(), "can_migrate": can_migrate, "safe_to_migrate": safe,
+            "worth_migrating": migrate_first, "stay": stay, "measured": measured_count,
+        },
+        "functions": rows,
+        "measured_other": other,
+        "notes": run.notes,
+    });
+    let mut text = format!("{summary}\n");
+    for r in rows.iter().take(20) {
+        let measured = match r["measured"].as_object() {
+            Some(m) => format!(
+                "  calls {} self {} ms inclusive {} ms ({:.0}% of run)",
+                m.get("calls")
+                    .map_or_else(|| "?".to_string(), Value::to_string),
+                m.get("self_ms")
+                    .map_or_else(|| "?".to_string(), Value::to_string),
+                m.get("inclusive_ms")
+                    .map_or_else(|| "?".to_string(), Value::to_string),
+                m.get("share_of_run").and_then(Value::as_f64).unwrap_or(0.0) * 100.0
+            ),
+            None => "  not measured".to_string(),
+        };
+        text.push_str(&format!(
+            "{:14} {}:{} {}{measured}\n",
+            r["recommendation"].as_str().unwrap_or_default(),
+            r["file"].as_str().unwrap_or_default(),
+            r["line"],
+            r["function"].as_str().unwrap_or_default()
+        ));
+    }
+    let mut answer = Answer::new(verdict, summary, json, text);
+    (answer.warnings, answer.next) = (warnings, next);
+    Ok(answer)
+}
+
+/// Runs a workload or test suite and captures the inputs that it passes to a unit's original
+/// functions. Only inputs are taken from the workload; the original is asked again through
+/// `recording::add`, so determinism, source fingerprints and stale-recording checks stay intact.
+pub fn capture_cases(dir: &Path, command: &[String], limit: usize, seconds: u64) -> Result<Answer> {
+    let (dir, unit, _held) = open(dir)?;
+    if !(1..=workload::MAX_CAPTURE_LIMIT).contains(&limit) {
+        return Err(stop(
+            Verdict::Failed,
+            "invalid_arguments",
+            format!(
+                "`limit` has to be from 1 to {}",
+                workload::MAX_CAPTURE_LIMIT
+            ),
+        ));
+    }
+    if !(1..=workload::MAX_SECONDS).contains(&seconds) {
+        return Err(stop(
+            Verdict::Failed,
+            "invalid_arguments",
+            format!("`seconds` has to be from 1 to {}", workload::MAX_SECONDS),
+        ));
+    }
+    let Some(language) = workload::runtime(command) else {
+        return Err(stop(
+            Verdict::Unsupported,
+            "unsupported_language",
+            "`workload` has to start with a Python program, such as python3",
+        ));
+    };
+    if language != Language::Python {
+        return Err(stop(
+            Verdict::Unsupported,
+            "unsupported_language",
+            "workload capture of real calls is implemented for Python only",
+        ));
+    }
+    let source = unit.source_path(&dir)?;
+    let (_, found) = analyze::file(&source)?;
+    let mut targets = Vec::new();
+    for f in &unit.functions {
+        let Some(now) = found.iter().find(|n| n.name == f.name) else {
+            return Err(stop(
+                Verdict::Failed,
+                "untrusted_recording",
+                format!("`{}` is no longer in {}", f.name, unit.source),
+            ));
+        };
+        targets.push(workload::Target {
+            path: source.clone(),
+            name: f.name.clone(),
+            line: now.line,
+            lines: now.lines,
+            capture: true,
+        });
+    }
+    let capture_limit = limit.saturating_mul(4).min(20_000).max(limit);
+    job::stage("running the workload to capture calls");
+    let run = workload::measure(
+        language,
+        &targets,
+        command,
+        source.parent().unwrap_or(&dir),
+        seconds,
+        capture_limit,
+    )?;
+    job::check()?;
+    let mut seen = std::collections::BTreeSet::new();
+    let mut valid = Vec::new();
+    let mut skipped_invalid = 0usize;
+    for call in &run.captured {
+        if !unit.functions.iter().any(|f| f.name == call.function) {
+            continue;
+        }
+        let case = inputs::case(&call.function, call.args.clone());
+        if replay::line(&unit, &case).is_err() {
+            skipped_invalid += 1;
+            continue;
+        }
+        let key = json!([case["fn"], case["args"]]).to_string();
+        if seen.insert(key) {
+            valid.push(case);
+        }
+    }
+    let unique = valid.len();
+    valid.sort_by(|a, b| {
+        (a["fn"].as_str(), a["args"].to_string()).cmp(&(b["fn"].as_str(), b["args"].to_string()))
+    });
+    valid.truncate(limit);
+    if valid.is_empty() {
+        let summary = format!(
+            "no input was captured: {} call(s) seen, {skipped_invalid} did not fit the unit's types",
+            run.capture_seen
+        );
+        let json = json!({
+            "schema": "rattle-anything/capture@1", "unit": dir, "command": command,
+            "profiler": run.profiler, "run_ms": run.run_ms, "calls_seen": run.capture_seen,
+            "inputs_unique": 0, "considered": 0, "added": 0, "known": 0,
+            "skipped_invalid": skipped_invalid, "outside_types": 0,
+        });
+        let mut answer = Answer::new(Verdict::Failed, summary.clone(), json, summary + "\n");
+        answer.code = Some("nothing_captured");
+        answer.warnings = run.notes;
+        return Ok(answer);
+    }
+    job::stage("asking the original about the captured inputs");
+    let added = recording::add(&dir, &valid)?;
+    let mut warnings = vec![
+        "the workload supplied inputs only; the original's answers were recorded again, so the recording stays deterministic and fingerprinted".to_string(),
+        "captured inputs were deduplicated and sorted before they were added".to_string(),
+    ];
+    warnings.extend(run.notes.clone());
+    if skipped_invalid > 0 {
+        warnings.push(format!(
+            "{skipped_invalid} captured call(s) did not fit the unit's types and were left out"
+        ));
+    }
+    if unique > limit {
+        warnings.push(format!(
+            "{unique} distinct inputs were captured; the first {limit} were kept"
+        ));
+    }
+    if run.capture_seen > run.captured.len() {
+        warnings.push(format!(
+            "{} call(s) were seen, but the profiler kept only the first {} to bound memory; calls past that cap were not captured",
+            run.capture_seen,
+            run.captured.len()
+        ));
+    }
+    let verdict = if added.outside_types > 0 {
+        Verdict::Partial
+    } else {
+        Verdict::Success
+    };
+    let summary = format!(
+        "captured {} call(s), {unique} distinct input(s), added {} case(s), {} already there; the recording holds {}",
+        run.capture_seen, added.added, added.known, added.recording.cases
+    );
+    let json = json!({
+        "schema": "rattle-anything/capture@1",
+        "unit": dir,
+        "command": command,
+        "profiler": run.profiler,
+        "run_ms": run.run_ms,
+        "calls_seen": run.capture_seen,
+        "calls_kept": run.captured.len(),
+        "inputs_unique": unique,
+        "considered": valid.len(),
+        "added": added.added,
+        "known": added.known,
+        "skipped_invalid": skipped_invalid,
+        "outside_types": added.outside_types,
+        "recording": added.recording,
+    });
+    let mut answer = Answer::new(verdict, summary.clone(), json, summary + "\n");
+    answer.warnings = warnings;
+    answer.artifacts = vec![Artifact {
+        path: dir.join(recording::CASES),
+        role: "recording",
+    }];
+    answer.next = vec![progress::run(
+        "replay",
+        &dir,
+        "compare the port on the new cases",
+    )];
+    Ok(answer)
+}
+
+pub struct GoOptions {
+    pub require_proof: bool,
+    pub mutate: bool,
+}
+
+impl Default for GoOptions {
+    fn default() -> Self {
+        GoOptions {
+            require_proof: true,
+            mutate: false,
+        }
+    }
+}
+
+/// The end-to-end workflow: analyze, plan, generate units, record originals, and, for units whose
+/// port and contracts are written, compile, compare, test mutations, prove, gate and report. It
+/// starts no agent and writes no port: a unit that waits for hand-written code stops there and says
+/// what to edit. Every step calls the same application function that the command line uses.
+pub fn go(path: &Path, options: &GoOptions) -> Result<Answer> {
+    job::allowed(path)?;
+    let root = folder(path)?;
+    if !root.is_dir() {
+        return Err(stop(
+            Verdict::Failed,
+            "invalid_arguments",
+            "`path` has to be a folder: a project folder or a unit folder",
+        ));
+    }
+    let single = root.join(MANIFEST).is_file();
+    let mut steps: Vec<Value> = Vec::new();
+    let mut next: Vec<Next> = Vec::new();
+    let mut warnings: Vec<String> = Vec::new();
+    let mut failure: Option<(Verdict, &'static str)> = None;
+    let mut any_failed = false;
+    let mut any_blocked = false;
+    let mut generation_failed = false;
+    fn set_failure(
+        failure: &mut Option<(Verdict, &'static str)>,
+        verdict: Verdict,
+        code: &'static str,
+        any_failed: &mut bool,
+        any_blocked: &mut bool,
+    ) {
+        match verdict {
+            Verdict::Blocked => *any_blocked = true,
+            Verdict::Failed => *any_failed = true,
+            _ => {}
+        }
+        match failure {
+            None => *failure = Some((verdict, code)),
+            Some((old, _)) if *old == Verdict::Blocked && verdict != Verdict::Blocked => {
+                *failure = Some((verdict, code));
+            }
+            _ => {}
+        }
+    }
+    fn note(steps: &mut Vec<Value>, step: &str, answer: &Answer, warnings: &mut Vec<String>) {
+        steps.push(json!({
+            "step": step, "status": answer.verdict, "code": answer.code,
+            "summary": answer.summary,
+        }));
+        warnings.extend(answer.warnings.iter().take(3).cloned());
+    }
+    fn failed(answer: &Answer) -> bool {
+        matches!(answer.verdict, Verdict::Failed | Verdict::Blocked)
+    }
+    if !single {
+        let analysis = analyze(&root, Page::ALL)?;
+        note(&mut steps, "analyze", &analysis, &mut warnings);
+        let planned = plan(&root, Page::ALL)?;
+        note(&mut steps, "plan", &planned, &mut warnings);
+        let proposed = planned.json["units"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
+        for unit in proposed {
+            let Some(source) = unit["source"].as_str().map(PathBuf::from) else {
+                continue;
+            };
+            let name = unit["name"].as_str().unwrap_or_default().to_string();
+            let out = unit["out"].as_str().map(PathBuf::from);
+            let only: Vec<String> = unit["functions"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|f| f["name"].as_str().map(str::to_string))
+                .collect();
+            let prove = unit["proofs"].as_bool();
+            let made = new(
+                &source,
+                &scaffold::Options {
+                    out,
+                    crate_name: (!name.is_empty()).then_some(name.clone()),
+                    only,
+                    prove,
+                },
+            )?;
+            note(
+                &mut steps,
+                &format!("generate:{name}"),
+                &made,
+                &mut warnings,
+            );
+            if failed(&made) {
+                set_failure(
+                    &mut failure,
+                    made.verdict,
+                    made.code.unwrap_or("generate_failed"),
+                    &mut any_failed,
+                    &mut any_blocked,
+                );
+                generation_failed = true;
+            }
+        }
+    }
+    let unit_dirs = progress::units(&root)?;
+    if unit_dirs.is_empty() {
+        let json = json!({
+            "schema": "rattle-anything/go@1", "path": root, "units": [], "steps": steps,
+            "evidence": {"generated": 0, "recorded": 0, "compiled": 0, "tested": 0,
+                "mutated": 0, "proved": 0, "complete_verified": 0},
+        });
+        let summary = "there is no unit to migrate here".to_string();
+        let mut answer = Answer::new(Verdict::Unsupported, summary.clone(), json, summary + "\n");
+        answer.code = Some("nothing_to_migrate");
+        answer.warnings = warnings;
+        return Ok(answer);
+    }
+    let mut units_out = Vec::new();
+    let (mut generated, mut recorded, mut compiled, mut tested, mut mutated, mut proved) =
+        (0usize, 0usize, 0usize, 0usize, 0usize, 0usize);
+    let mut all_complete = !generation_failed;
+    let mut any_pending = false;
+    for unit_dir in &unit_dirs {
+        job::check()?;
+        let mut unit = match Unit::load(unit_dir) {
+            Ok(unit) => unit,
+            Err(e) => {
+                let message = format!("{e:#}");
+                steps.push(json!({"step": format!("unit:{}", unit_dir.display()), "status": "FAILED", "code": "no_unit", "summary": message}));
+                set_failure(
+                    &mut failure,
+                    Verdict::Failed,
+                    "no_unit",
+                    &mut any_failed,
+                    &mut any_blocked,
+                );
+                all_complete = false;
+                continue;
+            }
+        };
+        let crate_name = unit.crate_name.clone();
+        generated += 1;
+        let mut unit_evidence = json!({
+            "recorded": false, "compiled": null, "tested": null, "mutated": null,
+            "proved": null, "complete_verified": false,
+        });
+        let mut unit_next: Vec<Next> = Vec::new();
+        // Generated files that were changed by hand, or left behind by a manifest change,
+        // are written again before anything reads them. The port is never changed here.
+        if unit.is_bound() {
+            match proof::layout_problems(unit_dir, &unit) {
+                Ok(problems) if !problems.is_empty() => {
+                    job::stage(&format!("refreshing {crate_name}"));
+                    match refresh(unit_dir) {
+                        Ok(answer) => {
+                            note(
+                                &mut steps,
+                                &format!("refresh:{crate_name}"),
+                                &answer,
+                                &mut warnings,
+                            );
+                            if failed(&answer) {
+                                set_failure(
+                                    &mut failure,
+                                    answer.verdict,
+                                    answer.code.unwrap_or("refresh_failed"),
+                                    &mut any_failed,
+                                    &mut any_blocked,
+                                );
+                                all_complete = false;
+                                units_out.push(json!({
+                                    "unit": unit_dir, "crate_name": crate_name, "functions": unit.functions.iter().map(|f| &f.name).collect::<Vec<_>>(),
+                                    "evidence": unit_evidence, "status": "refresh-failed",
+                                }));
+                                continue;
+                            }
+                            unit = Unit::load(unit_dir)?;
+                        }
+                        Err(e) => {
+                            let (verdict, code) = class(&e);
+                            let message = format!("{e:#}");
+                            steps.push(json!({
+                                "step": format!("refresh:{crate_name}"), "status": verdict,
+                                "code": code, "summary": message,
+                            }));
+                            set_failure(
+                                &mut failure,
+                                verdict,
+                                code,
+                                &mut any_failed,
+                                &mut any_blocked,
+                            );
+                            all_complete = false;
+                            units_out.push(json!({
+                                "unit": unit_dir, "crate_name": crate_name, "functions": unit.functions.iter().map(|f| &f.name).collect::<Vec<_>>(),
+                                "evidence": unit_evidence, "status": "refresh-failed",
+                            }));
+                            continue;
+                        }
+                    }
+                }
+                Ok(_) => {}
+                Err(e) => {
+                    let (verdict, code) = class(&e);
+                    let message = format!("{e:#}");
+                    steps.push(json!({
+                        "step": format!("refresh:{crate_name}"), "status": verdict,
+                        "code": code, "summary": message,
+                    }));
+                    set_failure(
+                        &mut failure,
+                        verdict,
+                        code,
+                        &mut any_failed,
+                        &mut any_blocked,
+                    );
+                    all_complete = false;
+                    units_out.push(json!({
+                        "unit": unit_dir, "crate_name": crate_name, "functions": unit.functions.iter().map(|f| &f.name).collect::<Vec<_>>(),
+                        "evidence": unit_evidence, "status": "refresh-failed",
+                    }));
+                    continue;
+                }
+            }
+        }
+        let mut trusted = recording::trusted(unit_dir, &unit);
+        if trusted.is_err() {
+            job::stage(&format!("recording {crate_name}"));
+            let recorded_at = record(unit_dir, &recording::Options::default())?;
+            note(
+                &mut steps,
+                &format!("record:{crate_name}"),
+                &recorded_at,
+                &mut warnings,
+            );
+            if failed(&recorded_at) {
+                set_failure(
+                    &mut failure,
+                    recorded_at.verdict,
+                    recorded_at.code.unwrap_or("failed"),
+                    &mut any_failed,
+                    &mut any_blocked,
+                );
+                all_complete = false;
+                unit_next.extend(recorded_at.next.clone());
+                units_out.push(json!({
+                    "unit": unit_dir, "crate_name": crate_name, "functions": unit.functions.iter().map(|f| &f.name).collect::<Vec<_>>(),
+                    "evidence": unit_evidence, "status": "failed to record",
+                }));
+                next.extend(unit_next);
+                continue;
+            }
+            trusted = recording::trusted(unit_dir, &unit);
+        }
+        if trusted.is_ok() {
+            recorded += 1;
+            unit_evidence["recorded"] = json!(true);
+        }
+        let open = progress::open(unit_dir, &unit);
+        if !open.is_empty() || trusted.is_err() {
+            any_pending = true;
+            all_complete = false;
+            let blockers: Vec<String> = open.iter().map(|o| o.what.clone()).collect();
+            steps.push(json!({
+                "step": format!("awaiting-author:{crate_name}"), "status": "PARTIAL",
+                "code": Value::Null, "summary": format!("{} thing(s) still have to be written: {}", open.len(), blockers.join("; ")),
+            }));
+            unit_next.extend(edits(&open));
+            next.extend(unit_next);
+            units_out.push(json!({
+                "unit": unit_dir, "crate_name": crate_name, "functions": unit.functions.iter().map(|f| &f.name).collect::<Vec<_>>(),
+                "evidence": unit_evidence, "status": "awaiting-author", "blockers": blockers,
+            }));
+            continue;
+        }
+        job::stage(&format!("compiling {crate_name}"));
+        let built = compile(unit_dir)?;
+        note(
+            &mut steps,
+            &format!("compile:{crate_name}"),
+            &built,
+            &mut warnings,
+        );
+        unit_evidence["compiled"] = json!(built.evidence.compiled);
+        if built.evidence.compiled == Some(true) {
+            compiled += 1;
+        }
+        if failed(&built) {
+            set_failure(
+                &mut failure,
+                built.verdict,
+                built.code.unwrap_or("compile_failed"),
+                &mut any_failed,
+                &mut any_blocked,
+            );
+            all_complete = false;
+            unit_next.extend(built.next.clone());
+            next.extend(unit_next);
+            units_out.push(json!({
+                "unit": unit_dir, "crate_name": crate_name, "functions": unit.functions.iter().map(|f| &f.name).collect::<Vec<_>>(),
+                "evidence": unit_evidence,
+                "status": if built.verdict == Verdict::Blocked { "compile-blocked" } else { "compile-failed" },
+            }));
+            continue;
+        }
+        job::stage(&format!("comparing {crate_name}"));
+        let compared = replay(unit_dir, gate::HELD_OUT_CASES, None)?;
+        note(
+            &mut steps,
+            &format!("replay:{crate_name}"),
+            &compared,
+            &mut warnings,
+        );
+        unit_evidence["tested"] = json!(compared.evidence.tested);
+        if compared.evidence.tested == Some(true) {
+            tested += 1;
+        }
+        if failed(&compared) {
+            set_failure(
+                &mut failure,
+                compared.verdict,
+                compared.code.unwrap_or("behavior_differs"),
+                &mut any_failed,
+                &mut any_blocked,
+            );
+            all_complete = false;
+            unit_next.extend(compared.next.clone());
+        }
+        if options.mutate {
+            job::stage(&format!("mutating {crate_name}"));
+            match crate::experiments::mutate(unit_dir, 20, false) {
+                Ok(mutations) => {
+                    note(
+                        &mut steps,
+                        &format!("mutate:{crate_name}"),
+                        &mutations,
+                        &mut warnings,
+                    );
+                    unit_evidence["mutated"] = json!(mutations.verdict);
+                    mutated += 1;
+                }
+                Err(e) => {
+                    // Mutation is optional evidence and is not a gate blocker.
+                    let (verdict, code) = class(&e);
+                    let message = format!("{e:#}");
+                    steps.push(json!({
+                        "step": format!("mutate:{crate_name}"), "status": verdict,
+                        "code": code, "summary": message,
+                    }));
+                    warnings.push(format!("mutation was not run for {crate_name}: {message}"));
+                }
+            }
+        }
+        let mut proof_counted = false;
+        if options.require_proof && compared.evidence.tested == Some(true) {
+            job::stage(&format!("proving {crate_name}"));
+            let proofs = verify(unit_dir)?;
+            note(
+                &mut steps,
+                &format!("verify:{crate_name}"),
+                &proofs,
+                &mut warnings,
+            );
+            unit_evidence["proved"] = json!(proofs.evidence.proved);
+            if proofs.evidence.proved == Some(true) {
+                proved += 1;
+                proof_counted = true;
+            }
+            if proofs.verdict == Verdict::Blocked {
+                set_failure(
+                    &mut failure,
+                    proofs.verdict,
+                    proofs.code.unwrap_or("gate_blocked"),
+                    &mut any_failed,
+                    &mut any_blocked,
+                );
+                all_complete = false;
+            }
+        }
+        job::stage(&format!("gating {crate_name}"));
+        let gated = gate(
+            unit_dir,
+            &GateOptions {
+                require_proof: options.require_proof,
+                ..GateOptions::default()
+            },
+            None,
+        )?;
+        note(
+            &mut steps,
+            &format!("gate:{crate_name}"),
+            &gated,
+            &mut warnings,
+        );
+        unit_evidence["compiled"] = json!(gated.evidence.compiled);
+        unit_evidence["tested"] = json!(gated.evidence.tested);
+        unit_evidence["proved"] = json!(gated.evidence.proved);
+        unit_evidence["complete_verified"] = json!(gated.evidence.complete_verified);
+        if gated.evidence.complete_verified {
+            if gated.evidence.proved == Some(true) && !proof_counted {
+                proved += 1;
+            }
+        } else {
+            all_complete = false;
+        }
+        if failed(&gated) {
+            set_failure(
+                &mut failure,
+                gated.verdict,
+                gated.code.unwrap_or("gate_failed"),
+                &mut any_failed,
+                &mut any_blocked,
+            );
+        }
+        unit_next.extend(gated.next.clone());
+        next.extend(unit_next);
+        units_out.push(json!({
+            "unit": unit_dir, "crate_name": crate_name, "functions": unit.functions.iter().map(|f| &f.name).collect::<Vec<_>>(),
+            "evidence": unit_evidence, "status": if gated.evidence.complete_verified { "verified" } else if failed(&gated) { "gate-failed" } else { "incomplete" },
+        }));
+    }
+    let report = inspect::report(&root, None);
+    let markdown = match report {
+        Ok(answer) => {
+            steps.push(json!({"step": "report", "status": answer.verdict, "code": Value::Null, "summary": answer.summary}));
+            answer.json["markdown"]
+                .as_str()
+                .unwrap_or_default()
+                .to_string()
+        }
+        Err(e) => {
+            steps.push(json!({"step": "report", "status": "FAILED", "code": "failed", "summary": format!("{e:#}")}));
+            String::new()
+        }
+    };
+    let total = unit_dirs.len();
+    let complete = units_out
+        .iter()
+        .filter(|u| u["evidence"]["complete_verified"] == true)
+        .count();
+    let verdict = if failure.is_none() && all_complete && complete == total {
+        Verdict::Success
+    } else if any_failed {
+        Verdict::Failed
+    } else if failure.is_some() {
+        // A unit that waits for hand-written code makes the whole answer PARTIAL;
+        // otherwise a missing toolchain blocks the workflow.
+        if any_pending {
+            Verdict::Partial
+        } else if any_blocked {
+            Verdict::Blocked
+        } else {
+            Verdict::Failed
+        }
+    } else {
+        Verdict::Partial
+    };
+    let code = match verdict {
+        Verdict::Failed => Some(failure.map_or("failed", |(_, code)| code)),
+        Verdict::Blocked => Some(failure.map_or("gate_blocked", |(_, code)| code)),
+        _ => None,
+    };
+    let summary = format!(
+        "{complete} of {total} unit(s) completely verified; {} awaiting hand-written code, {} could not run or failed",
+        units_out
+            .iter()
+            .filter(|u| u["status"] == "awaiting-author")
+            .count(),
+        units_out
+            .iter()
+            .filter(|u| !matches!(u["status"].as_str(), Some("verified" | "awaiting-author")))
+            .count(),
+    );
+    warnings.insert(
+        0,
+        "no execution bridge exists: a verified port is a standalone program that Python or Node cannot call yet"
+            .to_string(),
+    );
+    warnings.insert(
+        0,
+        "only complete_verified from run_gate means a verified migration; compiled, tested, mutated and proved are separate claims"
+            .to_string(),
+    );
+    warnings.truncate(20);
+    let json = json!({
+        "schema": "rattle-anything/go@1",
+        "path": root,
+        "steps": steps,
+        "units": units_out,
+        "evidence": {
+            "generated": generated, "recorded": recorded, "compiled": compiled,
+            "tested": tested, "mutated": mutated, "proved": proved,
+            "complete_verified": complete,
+        },
+        "report": markdown,
+    });
+    let mut answer = Answer::new(verdict, summary.clone(), json, summary + "\n");
+    answer.code = code;
+    answer.warnings = warnings;
+    answer.artifacts = unit_dirs
+        .iter()
+        .map(|d| Artifact {
+            path: d.clone(),
+            role: "unit",
+        })
+        .collect();
+    answer.next = next;
+    Ok(answer)
+}
+
+#[cfg(all(test, unix))]
+mod lock_tests {
+    use super::*;
+
+    #[test]
+    fn unit_lock_survives_manifest_replacement_and_refuses_symlinks() {
+        let base = std::env::temp_dir().canonicalize().unwrap();
+        let dir = base.join(format!("rattle-anything-lock-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let manifest = dir.join(MANIFEST);
+        std::fs::write(&manifest, "{}\n").unwrap();
+
+        let _held = hold(&dir).unwrap();
+        // Atomically replacing the manifest must not break the held lock.
+        util::write_atomic(&manifest, b"{\"replaced\":true}\n").unwrap();
+        let second = open_lock_file(&dir).unwrap();
+        assert!(matches!(
+            second.try_lock(),
+            Err(std::fs::TryLockError::WouldBlock)
+        ));
+        drop(second);
+        drop(_held);
+
+        // A symlinked lockfile must be refused.
+        let lock = dir.join(LOCK_FILE);
+        std::fs::remove_file(&lock).unwrap();
+        let target = dir.join("other");
+        std::fs::write(&target, "").unwrap();
+        std::os::unix::fs::symlink(&target, &lock).unwrap();
+        assert!(open_lock_file(&dir).is_err());
+
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }

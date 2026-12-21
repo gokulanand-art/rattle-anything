@@ -237,9 +237,11 @@ pub fn read(uri: &str) -> Option<Content> {
         );
         return Some(Content::Answer(Box::new(Err(error))));
     }
+    if let Err(e) = job::allowed(&path) {
+        return Some(Content::Answer(Box::new(Err(e))));
+    }
     if kind == "unit"
-        && let Err(e) =
-            job::allowed(&path).and_then(|()| crate::unit::Unit::load(&path).map(|_| ()))
+        && let Err(e) = crate::unit::Unit::load(&path).map(|_| ())
     {
         return Some(Content::Answer(Box::new(Err(e))));
     }

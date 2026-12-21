@@ -190,6 +190,78 @@ fn a_plan_names_units_that_can_be_made_and_a_status_follows_them() {
     assert_eq!(status["totals"]["in_progress"], 2, "{status}");
 }
 
+/// The new productization commands, from the shell rather than MCP.
+#[test]
+fn profile_capture_and_go_work_from_the_command_line() {
+    let scratch = Scratch::new();
+    std::fs::write(
+        scratch.join("pick.py"),
+        "def larger(a: int, b: int) -> int:\n    return a if a > b else b\n",
+    )
+    .unwrap();
+    std::fs::write(
+        scratch.join("workload.py"),
+        "import pick\nfor i in range(1000):\n    pick.larger(i, i + 1)\n",
+    )
+    .unwrap();
+    let workload = scratch.join("workload.py");
+    let workload = workload.to_str().unwrap();
+
+    // `--json` comes before `--`, because everything after belongs to the workload.
+    let out = cli()
+        .current_dir(&*scratch)
+        .args(["profile", ".", "--json", "--", "python3", workload])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    let profile: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(profile["schema"], "rattle-anything/profile@1");
+    assert_eq!(profile["functions"][0]["function"], "larger");
+
+    let bad = cli()
+        .current_dir(&*scratch)
+        .args([
+            "profile",
+            ".",
+            "--min-share",
+            "2",
+            "--",
+            "python3",
+            workload,
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(bad.status.code(), Some(2), "{bad:?}");
+    assert!(
+        String::from_utf8_lossy(&bad.stderr).contains("min_share"),
+        "{bad:?}"
+    );
+
+    let (out, made) = run(&scratch, &["go"]);
+    assert_eq!(out.status.code(), Some(0), "{made}");
+    assert_eq!(made["evidence"]["generated"], 1);
+    assert_eq!(made["evidence"]["recorded"], 1);
+    assert_eq!(made["units"][0]["status"], "awaiting-author");
+
+    let out = cli()
+        .current_dir(&*scratch)
+        .args([
+            "capture",
+            "rattle-anything/larger_rt",
+            "--json",
+            "--",
+            "python3",
+            workload,
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    let captured: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(captured["schema"], "rattle-anything/capture@1");
+    assert_eq!(captured["calls_seen"], 1000);
+    assert!(captured["added"].as_u64().unwrap() > 0, "{captured}");
+}
+
 /// `Path::parent` of a bare name is an empty path, and not the folder that the name is in.
 #[test]
 fn a_file_is_planned_however_its_path_is_written() {

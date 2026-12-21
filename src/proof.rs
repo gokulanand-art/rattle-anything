@@ -73,16 +73,21 @@ fn clause_problem(clause: &Clause) -> Option<String> {
     if !is_ident(name) {
         return Some(format!("clause name `{name}` is not a plain identifier"));
     }
-    if text.is_empty() || text == "⊤" {
+    if text.is_empty() || text == "⊤" || text == "true" {
         return Some(format!("clause `{name}` says nothing"));
     }
-    if text.contains(['{', '}', '\n', '\r', '?']) || text.contains("--") {
+    if text.contains(['{', '}', '\n', '\r', '?', ';'])
+        || text.chars().any(char::is_control)
+        || ["--", "//", "/*", "*/", "{-", "-}"]
+            .iter()
+            .any(|bad| text.contains(bad))
+    {
         return Some(format!(
-            "clause `{name}` holds a brace, a line break, a comment or a hole"
+            "clause `{name}` holds a brace, a line break, a comment, a control character or a hole"
         ));
     }
     if !text
-        .split(|c: char| !c.is_alphanumeric())
+        .split(|c: char| !c.is_alphanumeric() && c != '_')
         .any(|w| w == "result")
     {
         return Some(format!("clause `{name}` does not mention `result`"));
@@ -295,6 +300,9 @@ pub(crate) fn source_files(dir: &Path) -> Result<Vec<String>> {
             // Bazel's own links. It leaves a real folder of that name alone and carries on, so a
             // program planted in one would pass for the one that Bazel built.
             if at == root && rel.starts_with("bazel-") {
+                if !crate::job::bazel_link_name(root, std::ffi::OsStr::new(&rel)) {
+                    bail!("{rel} is not a Bazel output link; remove it");
+                }
                 if !kind.is_symlink() {
                     bail!("{rel} is not Bazel's link; remove it");
                 }
@@ -318,8 +326,9 @@ pub(crate) fn source_files(dir: &Path) -> Result<Vec<String>> {
 }
 
 /// Files at the unit's root that no build reads.
-const UNBUILT: [&str; 10] = [
+const UNBUILT: [&str; 11] = [
     MANIFEST,
+    crate::unit::LOCK_FILE,
     "cases.jsonl",
     "recorded-from.json",
     "rattle-state.json",
@@ -363,12 +372,16 @@ pub fn layout_problems(dir: &Path, unit: &Unit) -> Result<Vec<String>> {
     if !dir.join("port/src/lib.rt").is_file() {
         problems.push("port/src/lib.rt, the implementation, is missing".to_string());
     }
-    let module = std::fs::read_to_string(dir.join("MODULE.bazel")).unwrap_or_default();
-    if let Some(line) = module.lines().find(|l| !module_line_is_known(l)) {
-        problems.push(format!(
-            "MODULE.bazel has an unexpected line: {}",
-            line.trim()
-        ));
+    match std::fs::read_to_string(dir.join("MODULE.bazel")) {
+        Ok(module) => {
+            if let Some(line) = module.lines().find(|l| !module_line_is_known(l)) {
+                problems.push(format!(
+                    "MODULE.bazel has an unexpected line: {}",
+                    line.trim()
+                ));
+            }
+        }
+        Err(_) => problems.push("MODULE.bazel is missing".to_string()),
     }
     Ok(problems)
 }
@@ -381,8 +394,7 @@ fn module_line_is_known(line: &str) -> bool {
 pub const MODULE_BAZEL: &str = "bazel_dep(name = \"rattle\")\n# The gate passes --override_module with the Rattle checkout it found.\n";
 
 pub(crate) fn sha256_file(path: &Path) -> Result<String> {
-    let bytes = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
-    Ok(crate::util::sha256_hex(&bytes))
+    crate::util::sha256_file(path)
 }
 
 /// The digest of each file a build reads, and of the manifest that the generated ones come from.
@@ -519,6 +531,19 @@ pub fn missing_tools(tc: &Toolchain, checkout: Option<&Path>) -> Vec<String> {
 
 /// Builds the unproved driver. Success means that it compiles, and nothing more.
 pub fn compile_dev(tc: &Toolchain, dir: &Path, unit: &Unit) -> (StepOutcome, Option<PathBuf>) {
+    match layout_problems(dir, unit) {
+        Ok(problems) if !problems.is_empty() => {
+            return (
+                StepOutcome::failed(format!(
+                    "the unit is not what its manifest describes: {}",
+                    problems.join("; ")
+                )),
+                None,
+            );
+        }
+        Err(e) => return (StepOutcome::failed(format!("{e:#}")), None),
+        Ok(_) => {}
+    }
     // The machine's own Rattle. A unit is what is being checked, so it can't name what checks it.
     let checkout = tc.checkout.as_deref();
     let missing = missing_tools(tc, checkout);
@@ -579,7 +604,10 @@ pub fn verify(tc: &Toolchain, dir: &Path) -> (StepOutcome, Option<Evidence>) {
             let saved = serde_json::to_string_pretty(&evidence)
                 .map_err(anyhow::Error::from)
                 .and_then(|text| {
-                    std::fs::write(dir.join(EVIDENCE_FILE), text + "\n").map_err(Into::into)
+                    crate::util::write_atomic(
+                        &dir.join(EVIDENCE_FILE),
+                        format!("{text}\n").as_bytes(),
+                    )
                 });
             match saved {
                 Ok(()) => (StepOutcome::passed(detail), Some(evidence)),
@@ -977,10 +1005,17 @@ mod tests {
         for bad in [
             "",
             "⊤",
+            "true",
             "n ≤ℤ low",
+            "my_result ≡ 0",
             "result ≡ ?",
             "result ≡ 0 } loop {",
             "result ≡ 0 -- x",
+            "result ≡ 0 // x",
+            "result ≡ 0 /* x */",
+            "result ≡ 0 {- x -}",
+            "result ≡ 0; x",
+            "result ≡ 0\0x",
         ] {
             let mut unit = clamp();
             unit.contracts

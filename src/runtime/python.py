@@ -9,8 +9,47 @@ import io
 import json
 import math
 import os
+import site
 import sys
 import sysconfig
+
+
+SPECIAL_FLOATS = {
+    "-0": -0.0,
+    "NaN": float("nan"),
+    "Infinity": float("inf"),
+    "-Infinity": float("-inf"),
+}
+
+
+def decode(value):
+    if isinstance(value, dict) and list(value.keys()) == ["$num"] and value["$num"] in SPECIAL_FLOATS:
+        return SPECIAL_FLOATS[value["$num"]]
+    if isinstance(value, list):
+        return [decode(v) for v in value]
+    return value
+
+
+def snapshot(value):
+    if value is None or type(value) is bool:
+        return (type(value).__name__, value)
+    if type(value) is int:
+        return ("int", value)
+    if type(value) is float:
+        if math.isnan(value):
+            return ("float", "NaN")
+        if value == 0.0:
+            return ("float", "-0.0" if math.copysign(1.0, value) < 0 else "0.0")
+        return ("float", value)
+    if type(value) is str:
+        return ("str", value)
+    if type(value) is list:
+        return ("list", [snapshot(v) for v in value])
+    if type(value) is tuple:
+        return ("tuple", [snapshot(v) for v in value])
+    if type(value) is dict:
+        return ("dict", [(snapshot(k), snapshot(v)) for k, v in value.items()])
+    return (type(value).__name__, repr(value))
 
 
 def encode(value):
@@ -23,6 +62,8 @@ def encode(value):
             return {"$num": "NaN"}
         if math.isinf(value):
             return {"$num": "Infinity" if value > 0 else "-Infinity"}
+        if value == 0.0 and math.copysign(1.0, value) < 0:
+            return {"$num": "-0"}
         return value
     if type(value) is str:
         value.encode("utf-8")  # A lone surrogate is an error here.
@@ -52,13 +93,13 @@ def load(source):
 
 def answer(module, case):
     printed = io.StringIO()
-    args = case["args"]
-    before = json.dumps(args)
+    args = [decode(a) for a in case["args"]]
+    before = snapshot(args)
     error = result = None
     sys.stdout = printed
     try:
         result = getattr(module, case["fn"])(*args)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, SystemExit):
         raise
     except BaseException as e:
         error = e
@@ -66,7 +107,7 @@ def answer(module, case):
         sys.stdout = sys.__stdout__
     if printed.getvalue():
         return {"refused": "it prints"}
-    if json.dumps(args) != before:
+    if snapshot(args) != before:
         return {"refused": "it changes its arguments"}
     if error is not None:
         text = str(error).encode("utf-8", "replace").decode()
@@ -82,7 +123,17 @@ def files():
     return {os.path.realpath(path) for path in found if path and path.endswith(".py")}
 
 
+def is_installed(path, source_real, outside):
+    if path == source_real:
+        return False
+    if path.startswith(outside):
+        return True
+    parts = path.split(os.sep)
+    return "site-packages" in parts or "dist-packages" in parts
+
+
 source, out = sys.argv[1:3]
+source_real = os.path.realpath(source)
 # This script, and what the machine loads into every Python (Debian has one in /etc).
 started = files()
 sys.stdout = io.StringIO()
@@ -92,10 +143,20 @@ with open(out, "w", encoding="utf-8") as file:
     for line in sys.stdin.buffer:
         # Text from JSON is fresh for every case, so no case sees what another did to its arguments.
         print(json.dumps(answer(module, json.loads(line)), allow_nan=False), file=file, flush=True)
-    loaded = files() - started | {os.path.realpath(source)}
+    loaded = files() - started | {source_real}
     # Not Python's own library, and no installed package.
     paths = sysconfig.get_paths()
     installed = {os.path.realpath(paths[k]) for k in ("stdlib", "platstdlib", "purelib", "platlib")}
+    try:
+        installed.update(os.path.realpath(p) for p in site.getsitepackages())
+    except AttributeError:
+        pass
+    try:
+        user_site = site.getusersitepackages()
+        if isinstance(user_site, str):
+            installed.add(os.path.realpath(user_site))
+    except AttributeError:
+        pass
     outside = tuple(p + os.sep for p in installed)
-    own = sorted(p for p in loaded if not p.startswith(outside) and "-packages" not in p)
+    own = sorted(p for p in loaded if not is_installed(p, source_real, outside))
     print(json.dumps({"loaded": own}), file=file)
