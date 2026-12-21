@@ -136,8 +136,10 @@ fn kill(child: &mut Child) {
 
 #[cfg(unix)]
 fn kill_group(id: u32) {
-    if let Ok(id) = libc::pid_t::try_from(id) {
-        // SAFETY: `kill` takes plain integers. The group is the one this process made for its child.
+    if id > 1
+        && let Ok(id) = libc::pid_t::try_from(id)
+    {
+        // SAFETY: `kill` takes plain integers. `id > 1` ensures we never signal group 0 or all processes (-1).
         unsafe {
             libc::kill(-id, libc::SIGKILL);
         }

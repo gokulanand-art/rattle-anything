@@ -295,6 +295,9 @@ pub(crate) fn source_files(dir: &Path) -> Result<Vec<String>> {
             // Bazel's own links. It leaves a real folder of that name alone and carries on, so a
             // program planted in one would pass for the one that Bazel built.
             if at == root && rel.starts_with("bazel-") {
+                if !crate::job::bazel_link_name(root, std::ffi::OsStr::new(&rel)) {
+                    bail!("{rel} is not a Bazel output link; remove it");
+                }
                 if !kind.is_symlink() {
                     bail!("{rel} is not Bazel's link; remove it");
                 }
@@ -318,8 +321,9 @@ pub(crate) fn source_files(dir: &Path) -> Result<Vec<String>> {
 }
 
 /// Files at the unit's root that no build reads.
-const UNBUILT: [&str; 10] = [
+const UNBUILT: [&str; 11] = [
     MANIFEST,
+    crate::unit::LOCK_FILE,
     "cases.jsonl",
     "recorded-from.json",
     "rattle-state.json",

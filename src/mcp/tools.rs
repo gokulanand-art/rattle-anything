@@ -28,19 +28,17 @@ struct ProjectArguments {
     path: PathBuf,
     /// Skip this many files that have functions (default 0)
     offset: Option<u32>,
-    /// Report on at most this many files (default 50)
-    #[schemars(range(min = 1))]
+    /// Report on at most this many files (default 50, at most 500)
+    #[schemars(range(min = 1, max = 500))]
     limit: Option<u32>,
 }
 
 impl ProjectArguments {
     fn page(&self) -> Result<Page> {
-        if self.limit == Some(0) {
-            return Err(invalid("`limit` has to be at least 1"));
-        }
+        let limit = within("limit", self.limit, 50, (1, 500))?;
         Ok(Page {
             offset: self.offset.unwrap_or(0) as usize,
-            limit: self.limit.unwrap_or(50) as usize,
+            limit,
         })
     }
 }
@@ -72,7 +70,8 @@ struct UnitArguments {
 struct RecordArguments {
     /// The unit's folder, which holds rattle-anything.json
     unit: PathBuf,
-    /// Generated inputs per function (default 200)
+    /// Generated inputs per function (default 200, at most 10000)
+    #[schemars(range(min = 1, max = 10000))]
     cases: Option<u32>,
     /// Seed of the generated inputs (default 1)
     seed: Option<u64>,
@@ -89,7 +88,8 @@ struct RecordArguments {
 struct ReplayArguments {
     /// The unit's folder, which holds rattle-anything.json
     unit: PathBuf,
-    /// New inputs per function (default 50), and up to as many recorded ones with one argument changed; 0 tries none
+    /// New inputs per function (default 50, at most 5000), and up to as many recorded ones with one argument changed; 0 tries none
+    #[schemars(range(min = 0, max = 5000))]
     unseen_inputs: Option<u32>,
     /// Try the unseen inputs of an earlier run again, by the seed that it reported
     unseen_seed: Option<u64>,
@@ -102,7 +102,8 @@ struct GateArguments {
     unit: PathBuf,
     /// Require proofs (default true). Without them a pass is PARTIAL and proves nothing
     require_proof: Option<bool>,
-    /// New inputs per function (default 50), and up to as many recorded ones with one argument changed; 0 tries none
+    /// New inputs per function (default 50, at most 5000), and up to as many recorded ones with one argument changed; 0 tries none
+    #[schemars(range(min = 0, max = 5000))]
     unseen_inputs: Option<u32>,
     /// Try the unseen inputs of an earlier run again, by the seed that it reported
     unseen_seed: Option<u64>,
@@ -230,8 +231,8 @@ struct MutateArguments {
 struct HistoryArguments {
     /// The unit's folder, which holds rattle-anything.json
     unit: PathBuf,
-    /// Show at most this many gates, the newest first (default 20)
-    #[schemars(range(min = 1))]
+    /// Show at most this many gates, the newest first (default 20, at most 1000)
+    #[schemars(range(min = 1, max = 1000))]
     limit: Option<u32>,
 }
 
@@ -530,8 +531,9 @@ pub fn registry() -> &'static [Entry] {
                         _ => return Err(invalid("`int_low` and `int_high` go together")),
                     };
                     let default = recording::Options::default();
+                    let cases = within("cases", a.cases, default.cases as u32, (1, 10_000))?;
                     let options = recording::Options {
-                        cases: a.cases.map_or(default.cases, |n| n as usize),
+                        cases,
                         seed: a.seed.unwrap_or(default.seed),
                         int_range,
                         inputs: a.inputs,
@@ -577,7 +579,7 @@ pub fn registry() -> &'static [Entry] {
                 Touches::Code,
                 "Compile the port as it is now, and compare its answers with the original's on every recorded input and on unseen ones. Counts passed, failed and skipped separately, and lists the differences. This is testing, not proof. Runs the project's code with your rights.",
                 |a: ReplayArguments| {
-                    let unseen = a.unseen_inputs.map_or(HELD_OUT_CASES, |n| n as usize);
+                    let unseen = within("unseen_inputs", a.unseen_inputs, HELD_OUT_CASES as u32, (0, 5_000))?;
                     commands::replay(&a.unit, unseen, a.unseen_seed)
                 },
             ),
@@ -616,9 +618,10 @@ pub fn registry() -> &'static [Entry] {
                 "The verdict on a unit: compile, prove, and compare the proved executable with the original on recorded and unseen inputs. The native core, itself proved in Rattle, decides. SUCCESS only for a complete verified migration; PARTIAL for a pass that did not include proofs. Runs the project's code with your rights. Can take many minutes the first time.",
                 |a: GateArguments| {
                     let default = GateOptions::default();
+                    let held_out = within("unseen_inputs", a.unseen_inputs, default.held_out as u32, (0, 5_000))?;
                     let options = GateOptions {
                         require_proof: a.require_proof.unwrap_or(true),
-                        held_out: a.unseen_inputs.map_or(default.held_out, |n| n as usize),
+                        held_out,
                         held_out_seed: a.unseen_seed,
                         ..default
                     };
@@ -636,7 +639,7 @@ pub fn registry() -> &'static [Entry] {
                 Touches::Nothing,
                 "Read the results of a unit's earlier gates, the newest first: what was compiled, tested and proved, which checks were open, and the digests of what each was about. A plain file that anyone can edit, so it is a log and no verdict.",
                 |a: HistoryArguments| {
-                    let limit = within("limit", a.limit, 20, (1, u32::MAX))?;
+                    let limit = within("limit", a.limit, 20, (1, 1_000))?;
                     inspect::history(&a.unit, limit)
                 },
             ),

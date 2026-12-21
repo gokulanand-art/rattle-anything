@@ -45,6 +45,8 @@ write a contract and read a result. Give absolute paths, inside the folders that
 const HEARTBEAT: Duration = Duration::from_secs(5);
 /// How long the server waits, at its end, for the programs that it stops.
 const FAREWELL: Duration = Duration::from_secs(3);
+/// Maximum number of MCP tool calls running concurrently.
+const MAX_CONCURRENT_TOOLS: usize = 4;
 
 const ENVELOPE: &str = "rattle-anything/result@1";
 
@@ -166,8 +168,53 @@ pub struct Options {
     pub read_only: bool,
 }
 
+/// Bounded concurrency limiter that requires no extra `tokio` features and is cancel-safe.
+#[derive(Clone)]
+struct Limiter {
+    active: Arc<Mutex<usize>>,
+    max: usize,
+}
+
+struct Permit(Limiter);
+
+impl Drop for Permit {
+    fn drop(&mut self) {
+        let mut active = self.0.active.lock().unwrap_or_else(PoisonError::into_inner);
+        *active = active.saturating_sub(1);
+    }
+}
+
+impl Limiter {
+    fn new(max: usize) -> Self {
+        Self {
+            active: Arc::new(Mutex::new(0)),
+            max: max.max(1),
+        }
+    }
+
+    fn try_acquire(&self) -> Option<Permit> {
+        let mut active = self.active.lock().unwrap_or_else(PoisonError::into_inner);
+        if *active < self.max {
+            *active += 1;
+            Some(Permit(self.clone()))
+        } else {
+            None
+        }
+    }
+
+    async fn acquire(&self) -> Permit {
+        loop {
+            if let Some(permit) = self.try_acquire() {
+                return permit;
+            }
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+    }
+}
+
 struct Server {
     running: Running,
+    limiter: Limiter,
     roots: Arc<Vec<PathBuf>>,
     read_only: bool,
 }
@@ -222,13 +269,36 @@ fn argument(a: &prompts::Argument) -> PromptArgument {
         .with_required(a.required)
 }
 
+fn is_unsafe_default_root(here: &std::path::Path) -> bool {
+    if here.parent().is_none() {
+        return true;
+    }
+    let home = std::env::var_os("HOME").and_then(|home| PathBuf::from(home).canonicalize().ok());
+    if Some(here) == home.as_ref() {
+        return true;
+    }
+    let temp = std::env::temp_dir().canonicalize().ok();
+    if Some(here) == temp.as_ref() {
+        return true;
+    }
+    const SYSTEM_ROOTS: [&str; 13] = [
+        "/etc", "/var", "/usr", "/bin", "/sbin", "/lib", "/lib64", "/boot", "/proc", "/sys",
+        "/dev", "/root", "/tmp",
+    ];
+    SYSTEM_ROOTS.iter().any(|p| {
+        PathBuf::from(p)
+            .canonicalize()
+            .ok()
+            .as_deref()
+            .is_some_and(|sys| sys == here)
+    })
+}
+
 /// The folders that tools may use. None, if nobody named one and the current one is no project's.
 fn roots(named: &[PathBuf]) -> Result<Vec<PathBuf>> {
     if named.is_empty() {
         let here = std::env::current_dir()?.canonicalize()?;
-        let home =
-            std::env::var_os("HOME").and_then(|home| PathBuf::from(home).canonicalize().ok());
-        if here.parent().is_none() || Some(&here) == home.as_ref() {
+        if is_unsafe_default_root(&here) {
             eprintln!(
                 "rattle-anything: started in {}, so no folder is open to tools; name one with --root",
                 here.display()
@@ -287,12 +357,26 @@ impl ServerHandler for Server {
             return Err(ErrorData::new(ErrorCode::INVALID_PARAMS, message, None));
         };
         let (begun, started_at) = (Instant::now(), util::now());
+        let permit = tokio::select! {
+            permit = self.limiter.acquire() => permit,
+            () = context.ct.cancelled() => {
+                let message = "cancelled while waiting for an open tool slot";
+                return Ok(result(envelope(
+                    entry.tool.name.as_ref(),
+                    Err(stop(Verdict::Failed, "cancelled", message)),
+                    &started_at,
+                    begun.elapsed(),
+                ))
+                .into());
+            }
+        };
         let job = Job::within(self.roots.clone());
         let listed = self.running.add(job.clone());
         let arguments = request.arguments.unwrap_or_default();
         let mut work = {
             let job = job.clone();
             tokio::task::spawn_blocking(move || {
+                let _permit = permit;
                 let _listed = listed;
                 job.run(|| (entry.call)(arguments))
             })
@@ -474,6 +558,7 @@ pub fn serve(options: &Options) -> Result<()> {
     let running = Running::default();
     let server = Server {
         running: running.clone(),
+        limiter: Limiter::new(MAX_CONCURRENT_TOOLS),
         roots,
         read_only: options.read_only,
     };
@@ -566,10 +651,31 @@ mod tests {
                 json!({"unit": "a", "int_low": 1, "int_high": 0}),
                 "above",
             ),
+            ("record_original", json!({"unit": "a", "cases": 0}), "`cases`"),
+            (
+                "record_original",
+                json!({"unit": "a", "cases": 10001}),
+                "`cases`",
+            ),
+            (
+                "replay_unit",
+                json!({"unit": "a", "unseen_inputs": 5001}),
+                "`unseen_inputs`",
+            ),
+            (
+                "run_gate",
+                json!({"unit": "a", "unseen_inputs": 5001}),
+                "`unseen_inputs`",
+            ),
             (
                 "analyze_project",
                 json!({"path": ".", "limit": 0}),
-                "at least 1",
+                "`limit`",
+            ),
+            (
+                "analyze_project",
+                json!({"path": ".", "limit": 501}),
+                "`limit`",
             ),
             ("toolchain_status", json!({"x": 1}), "`x`"),
             (
@@ -595,6 +701,11 @@ mod tests {
             ("mutate_port", json!({"unit": "a", "limit": 0}), "`limit`"),
             ("mutate_port", json!({"unit": "a", "limit": 201}), "`limit`"),
             ("gate_history", json!({"unit": "a", "limit": 0}), "`limit`"),
+            (
+                "gate_history",
+                json!({"unit": "a", "limit": 1001}),
+                "`limit`",
+            ),
             (
                 "inspect_recording",
                 json!({"unit": "a", "examples": 21}),
@@ -655,5 +766,30 @@ mod tests {
             let result = result(json!({"status": verdict}));
             assert_eq!(result.is_error, Some(!verdict.good()));
         }
+    }
+
+    #[test]
+    fn unsafe_default_roots_are_refused() {
+        for sys in ["/", "/tmp", "/etc", "/var"] {
+            let path = std::path::Path::new(sys);
+            if let Ok(real) = path.canonicalize() {
+                assert!(is_unsafe_default_root(&real), "{sys}");
+            }
+        }
+        let temp = std::env::temp_dir().canonicalize().unwrap();
+        assert!(is_unsafe_default_root(&temp));
+        let project = temp.join(format!("rattle-anything-root-ok-{}", std::process::id()));
+        assert!(!is_unsafe_default_root(&project));
+    }
+
+    #[test]
+    fn limiter_enforces_bound_and_releases_on_drop() {
+        let limiter = Limiter::new(2);
+        let p1 = limiter.try_acquire();
+        let p2 = limiter.try_acquire();
+        assert!(p1.is_some() && p2.is_some());
+        assert!(limiter.try_acquire().is_none());
+        drop(p1);
+        assert!(limiter.try_acquire().is_some());
     }
 }

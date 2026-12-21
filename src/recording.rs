@@ -239,7 +239,18 @@ pub fn ask(unit: &Unit, dir: &Path, cases: &[Value]) -> Result<(Vec<Value>, Vec<
     Ok((out, ran.loaded))
 }
 
+const MAX_INPUTS_BYTES: u64 = 16 * 1024 * 1024;
+
 fn read_inputs(path: &Path, unit: &Unit) -> Result<Vec<Value>> {
+    let meta = std::fs::metadata(path).with_context(|| format!("reading {}", path.display()))?;
+    if meta.len() > MAX_INPUTS_BYTES {
+        bail!(
+            "{} is {} bytes, above the {} byte limit",
+            path.display(),
+            meta.len(),
+            MAX_INPUTS_BYTES
+        );
+    }
     let text =
         std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
     let mut out = Vec::new();
@@ -267,16 +278,28 @@ fn read_inputs(path: &Path, unit: &Unit) -> Result<Vec<Value>> {
 /// The name of an environment variable whose secret is in `text`. A recording is made to be
 /// committed.
 fn secret_in(text: &str) -> Option<String> {
-    const WORDS: [&str; 6] = [
+    let vars = std::env::vars_os()
+        .filter_map(|(name, value)| Some((name.into_string().ok()?, value.into_string().ok()?)));
+    secret_in_vars(text, vars)
+}
+
+fn secret_in_vars(text: &str, mut vars: impl Iterator<Item = (String, String)>) -> Option<String> {
+    const WORDS: [&str; 13] = [
         "TOKEN",
         "PASSWORD",
+        "PASSPHRASE",
         "SECRET",
         "CREDENTIAL",
         "API_KEY",
+        "ACCESS_KEY",
+        "AUTH_KEY",
         "PRIVATE_KEY",
+        "BEARER",
+        "COOKIE",
+        "SESSION_ID",
+        "DSN",
     ];
-    std::env::vars_os().find_map(|(name, value)| {
-        let (name, value) = (name.into_string().ok()?, value.into_string().ok()?);
+    vars.find_map(|(name, value)| {
         let secret = WORDS.iter().any(|w| name.to_uppercase().contains(w)) && value.len() >= 8;
         let json = serde_json::to_string(&value).ok()?;
         (secret && text.contains(json.trim_matches('"'))).then_some(name)

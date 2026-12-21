@@ -11,7 +11,7 @@ use crate::gate::{self, GateOptions};
 use crate::outcome::{Artifact, Evidence, Next, Verdict, class, stop};
 use crate::progress::{self, Open, Stage};
 use crate::status::{Status, StepOutcome};
-use crate::unit::{MANIFEST, Unit};
+use crate::unit::{LOCK_FILE, MANIFEST, Unit};
 use crate::{analyze, job, original, plan, proof, recording, replay, scaffold, toolchain, util};
 
 pub struct Answer {
@@ -76,25 +76,43 @@ pub(crate) fn folder(dir: &Path) -> Result<PathBuf> {
 }
 
 /// Held while a command works on a unit, so that two of them do not write or build it at once. It is a
-/// lock on the manifest, which goes away with the process.
+/// lock on a dedicated file that is never renamed or replaced, so atomic manifest writes cannot split it.
 pub(crate) struct Held(#[allow(dead_code)] Option<std::fs::File>);
+
+#[cfg(unix)]
+fn open_lock_file(dir: &Path) -> Result<std::fs::File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    let path = dir.join(LOCK_FILE);
+    std::fs::OpenOptions::new()
+        .create(true)
+        .read(true)
+        .write(true)
+        .custom_flags(libc::O_NOFOLLOW)
+        .open(&path)
+        .with_context(|| format!("opening unit lock {}", path.display()))
+}
 
 fn hold(dir: &Path) -> Result<Held> {
     // Elsewhere a locked file cannot even be read.
-    if !cfg!(unix) {
+    #[cfg(not(unix))]
+    {
+        let _ = dir;
         return Ok(Held(None));
     }
-    let file = std::fs::File::open(dir.join(MANIFEST))?;
-    loop {
-        match file.try_lock() {
-            Ok(()) => return Ok(Held(Some(file))),
-            Err(std::fs::TryLockError::WouldBlock) => {
-                job::stage("waiting for another command on this unit");
-                job::check()?;
-                std::thread::sleep(std::time::Duration::from_millis(50));
+    #[cfg(unix)]
+    {
+        let file = open_lock_file(dir)?;
+        loop {
+            match file.try_lock() {
+                Ok(()) => return Ok(Held(Some(file))),
+                Err(std::fs::TryLockError::WouldBlock) => {
+                    job::stage("waiting for another command on this unit");
+                    job::check()?;
+                    std::thread::sleep(std::time::Duration::from_millis(50));
+                }
+                // A file system without locks.
+                Err(std::fs::TryLockError::Error(_)) => return Ok(Held(None)),
             }
-            // A file system without locks.
-            Err(std::fs::TryLockError::Error(_)) => return Ok(Held(None)),
         }
     }
 }
@@ -810,4 +828,40 @@ pub fn explain(dir: &Path) -> Result<Answer> {
         answer.warnings = vec!["the unit changed since that gate".to_string()];
     }
     Ok(answer)
+}
+
+#[cfg(all(test, unix))]
+mod lock_tests {
+    use super::*;
+
+    #[test]
+    fn unit_lock_survives_manifest_replacement_and_refuses_symlinks() {
+        let base = std::env::temp_dir().canonicalize().unwrap();
+        let dir = base.join(format!("rattle-anything-lock-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let manifest = dir.join(MANIFEST);
+        std::fs::write(&manifest, "{}\n").unwrap();
+
+        let _held = hold(&dir).unwrap();
+        // Atomically replacing the manifest must not break the held lock.
+        util::write_atomic(&manifest, b"{\"replaced\":true}\n").unwrap();
+        let second = open_lock_file(&dir).unwrap();
+        assert!(matches!(
+            second.try_lock(),
+            Err(std::fs::TryLockError::WouldBlock)
+        ));
+        drop(second);
+        drop(_held);
+
+        // A symlinked lockfile must be refused.
+        let lock = dir.join(LOCK_FILE);
+        std::fs::remove_file(&lock).unwrap();
+        let target = dir.join("other");
+        std::fs::write(&target, "").unwrap();
+        std::os::unix::fs::symlink(&target, &lock).unwrap();
+        assert!(open_lock_file(&dir).is_err());
+
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }

@@ -37,6 +37,7 @@ fn role(unit: &Unit, generated: &BTreeMap<String, String>, rel: &str) -> &'stati
     }
     match rel {
         MANIFEST => "manifest",
+        crate::unit::LOCK_FILE => "lock",
         recording::CASES | recording::RECORDED_FROM => "recording",
         gate::STATE_FILE | gate::HISTORY_FILE | proof::EVIDENCE_FILE => "result",
         _ if rel == scaffold::port_file(unit) => "port",

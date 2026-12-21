@@ -13,6 +13,8 @@ use crate::outcome::{Verdict, stop};
 use crate::types::Type;
 
 pub const MANIFEST: &str = "rattle-anything.json";
+/// Dedicated lockfile kept beside the manifest so atomic replacements of the manifest never split locks.
+pub const LOCK_FILE: &str = ".rattle-anything.lock";
 pub const SCHEMA: &str = "rattle-anything/unit@1";
 /// How the driver talks: one line for each call, `<fn>\t<arg>...`, and one line back.
 pub const DRIVER_PROTOCOL: &str = "rattle-anything/driver@1";

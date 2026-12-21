@@ -125,13 +125,27 @@ pub fn allowed(path: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Whether `name` is one of Bazel's own output links at the root of `unit`.
+pub(crate) fn bazel_link_name(unit: &Path, name: &std::ffi::OsStr) -> bool {
+    let text = name.to_string_lossy();
+    if matches!(text.as_ref(), "bazel-bin" | "bazel-out" | "bazel-testlogs") {
+        return true;
+    }
+    unit.file_name()
+        .is_some_and(|dir| text.as_ref() == format!("bazel-{}", dir.to_string_lossy()))
+}
+
 /// An error if a link in `unit`, a unit's folder, leads to where this job may name no files: its files are
-/// read and written by their names. Bazel's own links in the folder are left out.
+/// read and written by their names. Bazel's own links at the unit root are left out.
 pub fn unlinked(unit: &Path) -> Result<()> {
     if roots().is_none() {
         return Ok(());
     }
+    let mut seen = std::collections::HashSet::new();
     let mut folders = vec![unit.to_path_buf()];
+    if let Ok(real) = unit.canonicalize() {
+        seen.insert(real);
+    }
     while let Some(folder) = folders.pop() {
         let entries = match std::fs::read_dir(&folder) {
             Ok(entries) => entries,
@@ -143,11 +157,22 @@ pub fn unlinked(unit: &Path) -> Result<()> {
             let entry = entry?;
             let kind = entry.file_type()?;
             if kind.is_dir() {
-                folders.push(entry.path());
+                let path = entry.path();
+                let real = path.canonicalize().unwrap_or_else(|_| path.clone());
+                if seen.insert(real) {
+                    folders.push(path);
+                }
             } else if kind.is_symlink() {
-                let bazel = entry.file_name().to_string_lossy().starts_with("bazel-");
-                if !(bazel && folder == unit) {
-                    allowed(&entry.path())?;
+                if folder == unit && bazel_link_name(unit, &entry.file_name()) {
+                    continue;
+                }
+                let path = entry.path();
+                allowed(&path)?;
+                if let Ok(target) = path.canonicalize()
+                    && target.is_dir()
+                    && seen.insert(target.clone())
+                {
+                    folders.push(target);
                 }
             }
         }
@@ -218,5 +243,41 @@ mod tests {
             assert!(apart(check).is_ok());
             assert!(check().is_err());
         });
+    }
+
+    #[test]
+    fn unlinked_recurses_into_in_root_symlinks_and_tightens_bazel_links() {
+        let base = std::env::temp_dir().canonicalize().unwrap();
+        let base = base.join(format!("rattle-anything-unlinked-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let (root, outside) = (base.join("root"), base.join("outside"));
+        let unit = root.join("unit");
+        let nested = root.join("shared");
+        std::fs::create_dir_all(&unit).unwrap();
+        std::fs::create_dir_all(&nested).unwrap();
+        std::fs::create_dir_all(&outside).unwrap();
+        std::fs::write(outside.join("secret"), "x").unwrap();
+
+        let job = Job::within(Arc::new(vec![root.clone()]));
+        // An in-root symlinked directory containing a cycle is safe and terminates.
+        std::os::unix::fs::symlink(&nested, unit.join("linked")).unwrap();
+        std::os::unix::fs::symlink(&unit, nested.join("back")).unwrap();
+        assert!(job.run(|| unlinked(&unit)).is_ok());
+
+        // Real Bazel output links at unit root remain exempted.
+        std::os::unix::fs::symlink(&outside, unit.join("bazel-bin")).unwrap();
+        std::os::unix::fs::symlink(&outside, unit.join("bazel-unit")).unwrap();
+        assert!(job.run(|| unlinked(&unit)).is_ok());
+
+        // Arbitrary `bazel-*` symlink names are refused.
+        std::os::unix::fs::symlink(&outside, unit.join("bazel-evil")).unwrap();
+        assert!(job.run(|| unlinked(&unit)).is_err());
+        std::fs::remove_file(unit.join("bazel-evil")).unwrap();
+
+        // A symlink to an outside file hidden inside an in-root symlinked directory is refused.
+        std::os::unix::fs::symlink(outside.join("secret"), nested.join("escape")).unwrap();
+        assert!(job.run(|| unlinked(&unit)).is_err());
+
+        std::fs::remove_dir_all(&base).unwrap();
     }
 }
