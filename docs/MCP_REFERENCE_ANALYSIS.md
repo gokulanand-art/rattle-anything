@@ -6,7 +6,7 @@ described in part 2. Part 1 is what was **observed**. Part 2 is what Rattle Anyt
 why. [MCP.md](MCP.md) describes the result.
 
 > **This is the record of the first version**, which had 11 tools, and no prompts or resources. Part 2 is what was
-> planned then. The server now has 25 tools, 7 prompts and resources, in `src/mcp/`, `src/prompts.rs` and
+> planned then. The server now has 28 tools, 7 prompts and resources, in `src/mcp/`, `src/prompts.rs` and
 > `src/resources.rs`: [MCP_CAPABILITY_MATRIX.md](MCP_CAPABILITY_MATRIX.md) goes through all 38 tools of Rust
 > Anything again and says what became of each.
 

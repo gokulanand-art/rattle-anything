@@ -1,11 +1,11 @@
 {
   "shipping_fee": {
     "ensures": [
-      { "name": "non_positive", "clause": "weight_grams ≤ℤ 0 → result ≡ 0" },
-      { "name": "std_light", "clause": "0 <ℤ weight_grams → weight_grams ≤ℤ 1000 → express ≡ false → result ≡ 500" },
-      { "name": "std_heavy", "clause": "1000 <ℤ weight_grams → express ≡ false → result ≡ 1200" },
-      { "name": "exp_light", "clause": "0 <ℤ weight_grams → weight_grams ≤ℤ 1000 → express ≡ true → result ≡ 1500" },
-      { "name": "exp_heavy", "clause": "1000 <ℤ weight_grams → express ≡ true → result ≡ 2500" }
+      { "name": "non_positive", "clause": "weight_grams ≤ℤ pos 0 → result ≡ pos 0" },
+      { "name": "std_light", "clause": "pos 0 <ℤ weight_grams → weight_grams ≤ℤ pos 1000 → express ≡ false → result ≡ pos 500" },
+      { "name": "std_heavy", "clause": "pos 1000 <ℤ weight_grams → express ≡ false → result ≡ pos 1200" },
+      { "name": "exp_light", "clause": "pos 0 <ℤ weight_grams → weight_grams ≤ℤ pos 1000 → express ≡ true → result ≡ pos 1500" },
+      { "name": "exp_heavy", "clause": "pos 1000 <ℤ weight_grams → express ≡ true → result ≡ pos 2500" }
     ]
   }
 }

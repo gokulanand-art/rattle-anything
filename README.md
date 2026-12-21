@@ -189,7 +189,7 @@ and [orchestration design](docs/MIGRATION_ORCHESTRATION_DESIGN.md) have the limi
 
 | Evidence | What there is |
 | --- | --- |
-| Tested | 149 Rust tests (including workload profiling, capture, and orchestration with a stand-in toolchain), and `scripts/mcp-client.py` calls all 28 MCP tools without a Rattle compiler (run locally on 21 December 2026); CI runs the same suite |
+| Tested | 151 Rust tests (including workload profiling, capture, and orchestration with a stand-in toolchain), and `scripts/mcp-client.py` calls all 28 MCP tools without a Rattle compiler (run locally on 21 December 2026); CI runs the same suite |
 | Orchestrated | `go` reached `complete_verified` on `clamp_rt` with the pinned Rattle compiler, including `--mutate`, on this host on 21 December 2026 |
 | MCP client | `scripts/mcp-client.py` called all 28 tools with the pinned Rattle compiler (and without it); the real run refused a planted fault (21 December 2026) |
 | Proved | 2 functions, and 7 of 7 planted faults refused, [on a local machine](reports/native-ci/README.md) with the real compiler |

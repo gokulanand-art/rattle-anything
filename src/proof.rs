@@ -775,20 +775,13 @@ fn verify_inner(
     }))
 }
 
-/// The clause that a build's output names as unproved. Rattle calls the goal of `ensures below` on
-/// `clamp` `clamp-returns-clause-below-goal`, with a dash for each underscore.
+/// The clause that a build's output names as unproved. Rattle preserves underscores in both the
+/// function name and clause name, e.g. `shipping_fee-returns-clause-std_light-goal`.
 fn open_goal(text: &str, function: &str, contract: &Contract) -> Option<String> {
-    let dashed = |s: &str| s.replace('_', "-");
     contract
         .ensures
         .iter()
-        .find(|c| {
-            text.contains(&format!(
-                "{}-returns-clause-{}-goal",
-                dashed(function),
-                dashed(&c.name)
-            ))
-        })
+        .find(|c| text.contains(&format!("{function}-returns-clause-{}-goal", c.name)))
         .map(|c| c.name.clone())
 }
 
@@ -1031,6 +1024,39 @@ mod tests {
         assert!(contract_problems(&unit).is_empty());
         unit.contracts = Some(BTreeMap::new());
         assert!(contract_problems(&unit)[0].contains("no contract"));
+    }
+
+    #[test]
+    fn open_goal_preserves_underscores_in_function_and_clause_names() {
+        let contract = Contract {
+            ensures: vec![Clause {
+                name: "std_light".into(),
+                clause: "pos 0 <ℤ weight_grams → result ≡ pos 500".into(),
+            }],
+        };
+        let emitted = "from Rattle.shipping_fee_rt_probe_shipping_fee_0.crate.needs use shipping_fee-returns-clause-std_light-goal";
+        assert_eq!(
+            open_goal(emitted, "shipping_fee", &contract).as_deref(),
+            Some("std_light")
+        );
+        let wrongly_dashed = "shipping-fee-returns-clause-std-light-goal";
+        assert_eq!(open_goal(wrongly_dashed, "shipping_fee", &contract), None);
+
+        let clamp_contract = Contract {
+            ensures: vec![Clause {
+                name: "below".into(),
+                clause: "n <ℤ low → result ≡ low".into(),
+            }],
+        };
+        assert_eq!(
+            open_goal(
+                "goal clamp-returns-clause-below-goal",
+                "clamp",
+                &clamp_contract
+            )
+            .as_deref(),
+            Some("below")
+        );
     }
 
     #[test]

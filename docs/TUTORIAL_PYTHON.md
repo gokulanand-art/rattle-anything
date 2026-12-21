@@ -43,11 +43,11 @@ Rattle Anything translates no code automatically. Copy the reference port [shipp
 ```sh
 cp shipping_fee.rt rattle-anything/shipping_fee_rt/port/src/lib.rt
 rattle-anything contract rattle-anything/shipping_fee_rt shipping_fee \
-  --ensures "non_positive=weight_grams ≤ℤ 0 → result ≡ 0" \
-  --ensures "std_light=0 <ℤ weight_grams → weight_grams ≤ℤ 1000 → express ≡ false → result ≡ 500" \
-  --ensures "std_heavy=1000 <ℤ weight_grams → express ≡ false → result ≡ 1200" \
-  --ensures "exp_light=0 <ℤ weight_grams → weight_grams ≤ℤ 1000 → express ≡ true → result ≡ 1500" \
-  --ensures "exp_heavy=1000 <ℤ weight_grams → express ≡ true → result ≡ 2500"
+  --ensures "non_positive=weight_grams ≤ℤ pos 0 → result ≡ pos 0" \
+  --ensures "std_light=pos 0 <ℤ weight_grams → weight_grams ≤ℤ pos 1000 → express ≡ false → result ≡ pos 500" \
+  --ensures "std_heavy=pos 1000 <ℤ weight_grams → express ≡ false → result ≡ pos 1200" \
+  --ensures "exp_light=pos 0 <ℤ weight_grams → weight_grams ≤ℤ pos 1000 → express ≡ true → result ≡ pos 1500" \
+  --ensures "exp_heavy=pos 1000 <ℤ weight_grams → express ≡ true → result ≡ pos 2500"
 rattle-anything refresh rattle-anything/shipping_fee_rt
 ```
 
