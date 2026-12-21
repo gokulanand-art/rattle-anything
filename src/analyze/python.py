@@ -70,10 +70,35 @@ def signature(f):
     return {"params": params, "returns": type_of(f.returns, "the return value")}
 
 
+def local_names(f):
+    names = {p.arg for p in f.args.posonlyargs + f.args.args + f.args.kwonlyargs}
+    if f.args.vararg:
+        names.add(f.args.vararg.arg)
+    if f.args.kwarg:
+        names.add(f.args.kwarg.arg)
+    for node in ast.walk(f):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            names.add(node.id)
+    return names
+
+
 def describe(f, imported):
     out = {"name": f.name, "line": f.lineno, "lines": f.end_lineno - f.lineno + 1}
     effects, ints, strings, loops = [], [], [], False
+    shadowed = local_names(f)
     docstring = f.body[0].value if ast.get_docstring(f, clean=False) is not None else None
+    negated = set()
+    for node in ast.walk(f):
+        if (
+            isinstance(node, ast.UnaryOp)
+            and isinstance(node.op, ast.USub)
+            and isinstance(node.operand, ast.Constant)
+            and type(node.operand.value) is int
+        ):
+            negated.add(node.operand)
+            val = -node.operand.value
+            if -(2**63) <= val < 2**63:
+                ints.append(val)
     for node in ast.walk(f):
         if isinstance(node, (ast.Yield, ast.YieldFrom)):
             out["refused"] = "it is a generator"
@@ -86,12 +111,12 @@ def describe(f, imported):
                 effects.append(EFFECTS[node.func.id])
             elif node.func.id == f.name:
                 loops = True
-        elif isinstance(node, ast.Constant) and node is not docstring:
+        elif isinstance(node, ast.Constant) and node is not docstring and node not in negated:
             if type(node.value) is int and -(2**63) <= node.value < 2**63:
                 ints.append(node.value)
             elif type(node.value) is str and node.value.isprintable():
                 strings.append(node.value)
-        if isinstance(node, ast.Name) and node.id in imported:
+        if isinstance(node, ast.Name) and node.id in imported and node.id not in shadowed:
             effects.append(MODULES[imported[node.id]])
     if "refused" not in out:
         try:

@@ -394,8 +394,7 @@ fn module_line_is_known(line: &str) -> bool {
 pub const MODULE_BAZEL: &str = "bazel_dep(name = \"rattle\")\n# The gate passes --override_module with the Rattle checkout it found.\n";
 
 pub(crate) fn sha256_file(path: &Path) -> Result<String> {
-    let bytes = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
-    Ok(crate::util::sha256_hex(&bytes))
+    crate::util::sha256_file(path)
 }
 
 /// The digest of each file a build reads, and of the manifest that the generated ones come from.
@@ -532,6 +531,19 @@ pub fn missing_tools(tc: &Toolchain, checkout: Option<&Path>) -> Vec<String> {
 
 /// Builds the unproved driver. Success means that it compiles, and nothing more.
 pub fn compile_dev(tc: &Toolchain, dir: &Path, unit: &Unit) -> (StepOutcome, Option<PathBuf>) {
+    match layout_problems(dir, unit) {
+        Ok(problems) if !problems.is_empty() => {
+            return (
+                StepOutcome::failed(format!(
+                    "the unit is not what its manifest describes: {}",
+                    problems.join("; ")
+                )),
+                None,
+            );
+        }
+        Err(e) => return (StepOutcome::failed(format!("{e:#}")), None),
+        Ok(_) => {}
+    }
     // The machine's own Rattle. A unit is what is being checked, so it can't name what checks it.
     let checkout = tc.checkout.as_deref();
     let missing = missing_tools(tc, checkout);

@@ -327,11 +327,7 @@ fn run_behavior(
             ..Default::default()
         };
     };
-    let digest = || {
-        std::fs::read(program)
-            .ok()
-            .map(|bytes| util::sha256_hex(&bytes))
-    };
+    let digest = || util::sha256_file(program).ok();
     let before = digest();
     let replayed = replay::diff(dir, program);
     let held_out = (options.held_out > 0 && replayed.is_ok())

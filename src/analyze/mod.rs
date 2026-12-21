@@ -149,12 +149,14 @@ impl From<Found> for Function {
 
 /// A plain identifier that is no keyword of Rattle's Rust dialect.
 pub fn is_name(name: &str) -> bool {
-    const KEYWORDS: [&str; 51] = [
-        "abstract", "as", "async", "await", "become", "box", "break", "const", "continue", "crate",
-        "do", "dyn", "else", "enum", "extern", "false", "final", "fn", "for", "gen", "if", "impl",
-        "in", "let", "loop", "macro", "match", "mod", "move", "mut", "override", "priv", "pub",
-        "ref", "result", "return", "self", "Self", "static", "struct", "super", "trait", "true",
-        "try", "type", "typeof", "unsafe", "unsized", "use", "virtual", "where",
+    const KEYWORDS: [&str; 63] = [
+        "abstract", "as", "async", "await", "become", "bool", "box", "break", "const", "continue",
+        "crate", "decreases", "do", "dyn", "else", "ensures", "enum", "extern", "f64", "false",
+        "final", "fn", "for", "gen", "i64", "if", "impl", "in", "invariant", "let", "loop",
+        "macro", "match", "mod", "move", "mut", "Option", "override", "priv", "pub", "ref",
+        "requires", "result", "Result", "return", "self", "Self", "static", "str", "String",
+        "struct", "super", "trait", "true", "try", "type", "typeof", "unsafe", "unsized", "use",
+        "Vec", "virtual", "where",
     ];
     let mut chars = name.chars();
     chars

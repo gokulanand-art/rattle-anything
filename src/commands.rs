@@ -482,7 +482,7 @@ pub fn compile(dir: &Path) -> Result<Answer> {
     let mut answer = step(&outcome, "compile_failed")?;
     answer.evidence.compiled = outcome.passed_evidence();
     if let Some(path) = built {
-        let sha = util::sha256_hex(&std::fs::read(&path)?);
+        let sha = util::sha256_file(&path)?;
         answer.json["program"] = json!(path);
         answer.json["program_sha256"] = json!(sha);
         answer.artifacts = vec![Artifact {
@@ -657,7 +657,7 @@ pub fn replay(dir: &Path, unseen: usize, seed: Option<u64>) -> Result<Answer> {
         .join("; ");
     let json = json!({
         "program": program,
-        "program_sha256": util::sha256_hex(&std::fs::read(&program)?),
+        "program_sha256": util::sha256_file(&program)?,
         "compilation": outcome,
         "recorded": {"passed": known.passed, "failed": known.failed, "skipped": recorded.outside_types},
         "unseen": fresh,
@@ -752,7 +752,7 @@ pub fn status(path: &Path) -> Result<Answer> {
         }
     }
     text.push_str(&format!("{summary}\n"));
-    let verdict = if complete == units.len() {
+    let verdict = if !units.is_empty() && complete == units.len() {
         Verdict::Success
     } else {
         Verdict::Partial

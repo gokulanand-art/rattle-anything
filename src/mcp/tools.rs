@@ -307,11 +307,21 @@ fn entry<A: DeserializeOwned + JsonSchema + 'static>(
     tool.description = Some(description.into());
     tool.input_schema = Arc::new(input_schema::<A>());
     tool.output_schema = Some(output_schema());
+    let destructive = matches!(touches, Touches::Written | Touches::Code)
+        || matches!(
+            name,
+            "record_original" | "refresh_unit" | "project_report" | "add_cases"
+        );
+    let idempotent = matches!(touches, Touches::Nothing)
+        || matches!(
+            name,
+            "write_port" | "set_contract" | "refresh_unit" | "compile_unit" | "replay_unit"
+        );
     tool.annotations = Some(ToolAnnotations::from_raw(
         Some(title.to_string()),
         Some(touches == Touches::Nothing),
-        Some(touches == Touches::Written),
-        Some(name != "generate_unit"),
+        Some(destructive),
+        Some(idempotent),
         // The code that it runs can do anything.
         Some(touches == Touches::Code),
     ));

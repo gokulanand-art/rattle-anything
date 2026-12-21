@@ -949,7 +949,7 @@ pub fn report(path: &Path, out: Option<&Path>) -> Result<Answer> {
         });
     }
     let summary = format!("{complete} of {} unit(s) verified completely", units.len());
-    let verdict = if complete == units.len() {
+    let verdict = if !units.is_empty() && complete == units.len() {
         Verdict::Success
     } else {
         Verdict::Partial

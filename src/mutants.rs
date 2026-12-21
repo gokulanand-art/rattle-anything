@@ -55,8 +55,60 @@ fn bodies(port: &str) -> Vec<bool> {
             continue;
         }
         if rest.starts_with("#[") {
-            at += skip(rest.find(']').map(|n| n + 1));
+            let mut depth = 0_usize;
+            let mut end = 1;
+            let raw = rest.as_bytes();
+            while end < raw.len() {
+                match raw[end] {
+                    b'"' => {
+                        end += 1;
+                        while end < raw.len() && raw[end] != b'"' {
+                            end += if raw[end] == b'\\' { 2 } else { 1 };
+                        }
+                        end += 1;
+                    }
+                    b'[' => {
+                        depth += 1;
+                        end += 1;
+                    }
+                    b']' => {
+                        end += 1;
+                        if depth == 0 {
+                            break;
+                        }
+                        depth -= 1;
+                    }
+                    _ => end += 1,
+                }
+            }
+            at += end.min(rest.len());
+            while !port.is_char_boundary(at) {
+                at += 1;
+            }
             continue;
+        }
+        // Raw strings: r"...", r#"..."#, br"...", br#"..."#
+        if (bytes[at] == b'r' || rest.starts_with("br"))
+            && (at == 0 || !bytes[at - 1].is_ascii_alphanumeric())
+            && rest.len() > 1
+        {
+            let after_prefix = if rest.starts_with("br") { 2 } else { 1 };
+            let hashes = rest.as_bytes()[after_prefix..]
+                .iter()
+                .take_while(|b| **b == b'#')
+                .count();
+            if rest.as_bytes().get(after_prefix + hashes) == Some(&b'"') {
+                let closer = format!("\"{}", "#".repeat(hashes));
+                let body_start = after_prefix + hashes + 1;
+                let end = rest[body_start..]
+                    .find(&closer)
+                    .map_or(rest.len(), |n| body_start + n + closer.len());
+                at += end;
+                while !port.is_char_boundary(at) {
+                    at += 1;
+                }
+                continue;
+            }
         }
         if bytes[at] == b'"' {
             let mut end = 1;
@@ -237,5 +289,21 @@ mod tests {
             let contract = |t: &str| t.split("\n{\n").next().unwrap().to_string();
             assert_eq!(contract(&text), contract(port));
         }
+    }
+
+    #[test]
+    fn raw_strings_and_bracketed_attributes_do_not_desync() {
+        let port = "#[doc = \"a ] b\"]\npub fn f(n: i64) -> i64 {\n    let s = r#\"1 < 2 \" + 3\"#;\n    if n < 5 { n + 1 } else { s.len() as i64 }\n}\n";
+        let got: Vec<_> = all(port)
+            .into_iter()
+            .map(|m| (m.line, m.before, m.after))
+            .collect();
+        let want = vec![
+            (4, "<".to_string(), "<=".to_string()),
+            (4, "5".to_string(), "6".to_string()),
+            (4, "+".to_string(), "-".to_string()),
+            (4, "1".to_string(), "2".to_string()),
+        ];
+        assert_eq!(got, want);
     }
 }

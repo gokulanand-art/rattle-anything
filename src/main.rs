@@ -348,7 +348,7 @@ fn run(command: Command) -> anyhow::Result<Option<Answer>> {
     }))
 }
 
-/// 0: good. 1: it ran, and what it found is not. 2: it could not run.
+/// 0: good (SUCCESS or PARTIAL). 1: FAILED, BLOCKED, or UNSUPPORTED. 2: fatal command error.
 fn main() -> ExitCode {
     let cli = Cli::parse();
     match run(cli.command) {
