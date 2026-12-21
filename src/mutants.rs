@@ -56,7 +56,7 @@ fn bodies(port: &str) -> Vec<bool> {
         }
         if rest.starts_with("#[") {
             let mut depth = 0_usize;
-            let mut end = 1;
+            let mut end = 2;
             let raw = rest.as_bytes();
             while end < raw.len() {
                 match raw[end] {

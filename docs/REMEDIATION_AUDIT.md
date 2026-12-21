@@ -268,3 +268,40 @@ Every finding below is mapped directly to its code path, reproduction, impact, s
 | LIM-05 | Real Rattle/AnTT proofs rest on Anthropic's unaudited research-preview trusted base and human contract review | ACCEPTED LIMITATION |
 | LIM-06 | `rattle-state.json` and `gate-history.jsonl` are plain editable files, not signed verdicts | ACCEPTED LIMITATION |
 | LIM-07 | GitHub Actions does not run Rattle proofs; Claude Desktop unverified; OpenCode tested with scripted model | ACCEPTED LIMITATION |
+
+---
+
+## Final Finding-by-Finding Status (Phase F Independent Audit)
+
+| ID | Summary | Final Status |
+| --- | --- | --- |
+| SEC-01 | `job::unlinked()` recurses into in-root symlinked dirs (cycle-safe) | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
+| SEC-02 | Tightened `bazel-*` symlink exemption to exact Bazel link names | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
+| SEC-03 | Dedicated `.rattle-anything.lock` with `O_NOFOLLOW` replaces manifest-inode `flock` | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
+| SEC-04 | Hardened default MCP `roots()` against system/shared dirs | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
+| SEC-05 | Cancel-safe bounded MCP tool concurrency (`MAX_CONCURRENT_TOOLS = 4`) | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
+| SEC-06 | Upper bounds on `cases`, `unseen_inputs`, `limit`, and `read_inputs` (16 MiB) | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
+| SEC-07 | Explicit `job::allowed()` on `project/` resources + symlink check in `scaffold::refresh()` | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
+| SEC-08 | `kill_group()` guarded with `id > 1`; `setsid()` escape remains accepted OS limit | ACCEPTED LIMITATION |
+| SEC-09 | Broadened `secret_in()` env-var patterns + pure testable `secret_in_vars()` | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
+| COR-01 | Special float `{"$num": ...}` decoded/encoded in `python.py` & `node.mjs` | FIXED AND TESTED (Python); Node pending host `node` |
+| COR-02 | Replaced `"-packages"` substring filter with `site` + exact component checks | FIXED AND TESTED |
+| COR-03 | Structured `has_big_int()` replaces substring check on `to_string()` | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
+| COR-04 | Stricter `clause_problem()` (comments, `;`, control chars, `true`, exact `result`) | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
+| COR-05 | `BatchResult::Fatal` prevents per-line timeout/missing-driver amplification | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
+| COR-06 | `shrink()`/`size()` reuse `replay::float_of()` & `replay::float_json()` | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
+| COR-07 | `original::run_within()` propagates malformed JSON errors instead of dropping lines | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
+| COR-08 | `python.py` re-raises `SystemExit`; `node.mjs` uses strict `snapshot()` (tuple/undefined coercion documented) | FIXED AND TESTED (Python); Node pending host `node` |
+| COR-09 | Missing `MODULE.bazel` flagged & atomic write for `proof-evidence.json`; deleting stale evidence on `Blocked` confirmed intentional by `tests/gate.rs:326` | FIXED, REAL TOOLCHAIN VALIDATION PENDING (deletion sub-item: NOT REPRODUCED / intentional design) |
+| REL-01 | `compile_dev()` checks `layout_problems()` on bound units | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
+| REL-02 | Invalid explicit `RATTLE_ANYTHING_BAZEL_BIN` / `ANTT` fail loud | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
+| REL-03 | `status` / `report` return `PARTIAL` for 0 units | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
+| REL-04 | Corrected MCP `destructiveHint` / `idempotentHint` annotations | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
+| REL-05 | Redundant `compile_dev()` in default `gate()` kept intentionally to preserve independent `compilation`/`behavior` evidence on proof failure (`tests/gate.rs:174`) | ACCEPTED LIMITATION |
+| REL-06 | Fixed Python negative int extraction & shadowing, TS `dedup` & unary `-`, Rattle reserved names | FIXED AND TESTED (Python); Rust/TS pending host `cargo` |
+| REL-07 | Fixed `mutants.rs` raw strings & bracket/string-aware `#[...]` skipping (caught `end = 2` off-by-one in Phase F) | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
+| REL-08 | Early return in `recording::add()`, streaming `util::sha256_file()`, fixed `main.rs` exit-code comment | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
+
+### Bugs Caught & Fixed During Phase F Diff Audit
+1. **`src/recording.rs`:** Duplicate `#[cfg(test)] mod tests` block would have failed Rust compilation (`E0428`) — removed.
+2. **`src/mutants.rs`:** Attribute skipper initialized `end = 1` (at `[`) instead of `end = 2` (past `[`), causing `depth` to start at `1` instead of `0` and scan past the closing `]` — fixed to `end = 2`.

@@ -355,37 +355,6 @@ pub fn load(dir: &Path) -> Result<(Recorded, Vec<Value>)> {
     Ok((recorded, cases))
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn has_big_int_only_matches_structured_int_markers() {
-        assert!(has_big_int(&json!({"$int": "123456789012345678901"})));
-        assert!(has_big_int(&json!([1, {"$int": "-99999999999999999999"}])));
-        assert!(!has_big_int(&json!("{\"$int\": \"not an int\"}")));
-        assert!(!has_big_int(&json!({"$int": 123})));
-        assert!(!has_big_int(&json!({"$int": "123", "extra": true})));
-        assert!(!has_big_int(&json!(42)));
-    }
-
-    #[test]
-    fn secret_in_vars_catches_expanded_secret_names() {
-        let vars = [
-            ("MY_ACCESS_KEY".to_string(), "supersecretvalue".to_string()),
-            ("SHORT_TOKEN".to_string(), "short".to_string()),
-        ];
-        assert_eq!(
-            secret_in_vars("{\"ok\":\"supersecretvalue\"}", vars.clone().into_iter()),
-            Some("MY_ACCESS_KEY".to_string())
-        );
-        assert_eq!(
-            secret_in_vars("{\"ok\":\"short\"}", vars.into_iter()),
-            None
-        );
-    }
-}
-
 /// The recording, if it is whole, covers every function and is about the original as it is now.
 pub fn trusted(dir: &Path, unit: &Unit) -> Result<(Recorded, Vec<Value>)> {
     checked(dir, unit).map_err(|e| match class(&e) {

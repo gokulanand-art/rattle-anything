@@ -75,9 +75,14 @@ benchmarks/src/rust/matmul_f64.rs	own	new	MIT, Gokulanand	16	0	0
 benchmarks/src/rust/par_primes.rs	own	new	MIT, Gokulanand	16	1	0
 benchmarks/src/rust/sieve_sum.rs	own	new	MIT, Gokulanand	13	0	0
 benchmarks/src/rust/startup.rs	own	new	MIT, Gokulanand	0	0	0
+docs/KNOWN_LIMITATIONS.md	own	new	MIT, Gokulanand	-	-	-
 docs/MCP.md	own	new	MIT, Gokulanand	225	0	0
 docs/MCP_CAPABILITY_MATRIX.md	own	new	MIT, Gokulanand	47	0	0
 docs/MCP_REFERENCE_ANALYSIS.md	own	new	MIT, Gokulanand	92	0	0
+docs/RELEASE_READINESS.md	own	new	MIT, Gokulanand	-	-	-
+docs/REMEDIATION_AUDIT.md	own	new	MIT, Gokulanand	-	-	-
+docs/SECURITY_REVIEW.md	own	new	MIT, Gokulanand	-	-	-
+docs/VERIFICATION_EVIDENCE.md	own	new	MIT, Gokulanand	-	-	-
 docs/assets/architecture-dark.svg	generated	by scripts/readme-assets.py	MIT, Gokulanand	68	0	0
 docs/assets/architecture-light.svg	generated	by scripts/readme-assets.py	MIT, Gokulanand	68	0	0
 docs/assets/benchmark-host-dark.svg	generated	by scripts/readme-assets.py	MIT, Gokulanand	124	0	0
