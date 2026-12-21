@@ -1,0 +1,20 @@
+//! Handwritten Rattle port of `shipping_fee` in `examples/pricing/pricing.py`.
+//! Copy this into `rattle-anything/shipping_fee_rt/port/src/lib.rt` after `rattle-anything new`.
+
+#[total]
+pub fn shipping_fee(weight_grams: i64, express: bool) -> i64
+    ensures non_positive { weight_grams ≤ℤ 0 → result ≡ 0 }
+    ensures std_light { 0 <ℤ weight_grams → weight_grams ≤ℤ 1000 → express ≡ false → result ≡ 500 }
+    ensures std_heavy { 1000 <ℤ weight_grams → express ≡ false → result ≡ 1200 }
+    ensures exp_light { 0 <ℤ weight_grams → weight_grams ≤ℤ 1000 → express ≡ true → result ≡ 1500 }
+    ensures exp_heavy { 1000 <ℤ weight_grams → express ≡ true → result ≡ 2500 }
+{
+    if weight_grams <= 0 {
+        return 0;
+    }
+    if weight_grams <= 1000 {
+        if express { 1500 } else { 500 }
+    } else {
+        if express { 2500 } else { 1200 }
+    }
+}
