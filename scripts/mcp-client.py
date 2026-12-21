@@ -39,7 +39,7 @@ async def main():
 
         prompts = {p.name: p for p in (await session.list_prompts()).prompts}
         print(f"  {len(tools)} tools, {len(prompts)} prompts")
-        assert len(tools) == 25, sorted(tools)
+        assert len(tools) == 28, sorted(tools)
         assert len(prompts) == 7, sorted(prompts)
 
         resources = (await session.list_resources()).resources
@@ -78,6 +78,12 @@ async def main():
         await call("toolchain_status", native)
         await call("analyze_project", "SUCCESS", path=str(work / "python"))
         await call("plan_migration", "SUCCESS", path=str(work / "typescript"))
+        await call(
+            "profile_workload",
+            "SUCCESS",
+            path=str(work / "python"),
+            workload=["python3", "-c", "import units\nfor i in range(200): units.clamp(i, 0, 3)"],
+        )
         made = await call("generate_unit", "PARTIAL", source=str(work / "python/units.py"), functions=["middle"], name="again_rt")
         unit = made["result"]["dir"]
         await call("inspect_unit", "SUCCESS", unit=unit)
@@ -85,6 +91,12 @@ async def main():
         await call("record_original", "SUCCESS", unit=unit, cases=20)
         await call("inspect_recording", "SUCCESS", unit=unit, examples=2)
         await call("add_cases", "SUCCESS", unit=unit, cases=[{"fn": "middle", "args": [1, 2, 3]}])
+        await call(
+            "capture_cases",
+            "SUCCESS",
+            unit=unit,
+            workload=["python3", "-c", "import units\nunits.middle(7, 8, 9)\nunits.middle(2, 5, 6)"],
+        )
         await call("check_original", "SUCCESS", unit=unit)
         port_path = pathlib.Path(unit, "port/src/lib.rt")
         port_text = port_path.read_text()
@@ -97,6 +109,7 @@ async def main():
             ensures=[{"name": "eq", "clause": "a ≡ b → result ≡ a"}],
         )
         await call("refresh_unit", "PARTIAL", unit=unit)
+        await call("go", "PARTIAL", path=unit)
         await call("run_gate", "FAILED" if real else "BLOCKED", unit=unit)
         await call("explain_gate", ("SUCCESS", "PARTIAL"), unit=unit)
         await call("gate_history", "SUCCESS", unit=unit, limit=5)

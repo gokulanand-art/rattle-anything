@@ -32,8 +32,10 @@ use tools::{Entry, registry};
 
 const INSTRUCTIONS: &str = "Rattle Anything moves Python and TypeScript functions to Rattle, compares each \
 port with its original, and has contracts about it proved by Rattle and AnTT. Order of work: \
-plan_migration, generate_unit, record_original, inspect_recording, write_port, compile_unit, replay_unit, \
-search_differences; for a unit with proofs also set_contract and verify_proofs; then run_gate. You write \
+plan_migration, profile_workload, generate_unit, record_original, inspect_recording, write_port, \
+compile_unit, replay_unit, search_differences; for a unit with proofs also set_contract and verify_proofs; \
+then run_gate. `go` runs that workflow and stops where hand-written code is missing. `capture_cases` adds \
+inputs that a real Python workload passes. You write \
 the port and the contracts: nothing here translates code. Read `status` in every result. Only SUCCESS from \
 run_gate, with `evidence.complete_verified`, means a verified migration. BLOCKED means that something could \
 not run, and claims nothing. `evidence.tested` is about inputs that were tried, `evidence.proved` about the \
@@ -274,11 +276,11 @@ fn is_unsafe_default_root(here: &std::path::Path) -> bool {
         return true;
     }
     let home = std::env::var_os("HOME").and_then(|home| PathBuf::from(home).canonicalize().ok());
-    if Some(here) == home.as_ref() {
+    if Some(here) == home.as_deref() {
         return true;
     }
     let temp = std::env::temp_dir().canonicalize().ok();
-    if Some(here) == temp.as_ref() {
+    if Some(here) == temp.as_deref() {
         return true;
     }
     const SYSTEM_ROOTS: [&str; 13] = [
@@ -651,7 +653,11 @@ mod tests {
                 json!({"unit": "a", "int_low": 1, "int_high": 0}),
                 "above",
             ),
-            ("record_original", json!({"unit": "a", "cases": 0}), "`cases`"),
+            (
+                "record_original",
+                json!({"unit": "a", "cases": 0}),
+                "`cases`",
+            ),
             (
                 "record_original",
                 json!({"unit": "a", "cases": 10001}),

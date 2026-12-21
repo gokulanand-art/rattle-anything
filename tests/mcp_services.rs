@@ -588,6 +588,8 @@ fn faults_that_nobody_notices_are_listed() {
     let files = || {
         let mut all: Vec<_> = walk(&c.unit)
             .into_iter()
+            // The dedicated lock file is infrastructure, not part of the unit's content.
+            .filter(|p| p.file_name().is_none_or(|n| n != ".rattle-anything.lock"))
             .map(|p| (p.clone(), std::fs::read(p).unwrap()))
             .collect();
         all.sort();

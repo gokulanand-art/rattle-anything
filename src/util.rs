@@ -16,8 +16,7 @@ pub fn sha256_hex(bytes: &[u8]) -> String {
 
 pub fn sha256_file(path: &Path) -> Result<String> {
     use std::io::Read;
-    let file =
-        std::fs::File::open(path).with_context(|| format!("reading {}", path.display()))?;
+    let file = std::fs::File::open(path).with_context(|| format!("reading {}", path.display()))?;
     let mut reader = std::io::BufReader::new(file);
     let mut hasher = Sha256::new();
     let mut buf = [0u8; 8192];

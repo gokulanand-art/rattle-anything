@@ -625,7 +625,6 @@ fn selftest_in(home: &Path, prove: bool) -> Result<Answer> {
             ..Default::default()
         },
     )?;
-    let unit = Unit::load(&made.dir)?;
     let bound = Bound {
         dir: made.dir.clone(),
         tc: &tc,
@@ -634,6 +633,8 @@ fn selftest_in(home: &Path, prove: bool) -> Result<Answer> {
     let wanted: Unit = serde_json::from_str(CLAMP)?;
     let contract = wanted.contract("clamp").cloned().unwrap_or_default();
     set_contract(dir, contract)?;
+    // The contract changed the manifest and the generated files; reload what is on disk.
+    let unit = Unit::load(dir)?;
     let port = dir.join(scaffold::port_file(&unit));
     std::fs::write(&port, PORT)?;
     recording::record(

@@ -217,7 +217,10 @@ pub fn refresh(dir: &Path) -> Result<Vec<String>> {
                     return Err(stop(
                         Verdict::Failed,
                         "outside_roots",
-                        format!("{} is a symbolic link; a unit holds only folders", old.display()),
+                        format!(
+                            "{} is a symbolic link; a unit holds only folders",
+                            old.display()
+                        ),
                     ));
                 }
                 Ok(meta) if meta.is_dir() => {

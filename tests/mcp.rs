@@ -13,10 +13,11 @@ use common::server::*;
 use common::{REFUSED, SOURCE, Scratch, clamp, environment, executable, toolchain};
 use serde_json::{Value, json};
 
-const TOOLS: [&str; 25] = [
+const TOOLS: [&str; 28] = [
     "toolchain_status",
     "analyze_project",
     "plan_migration",
+    "profile_workload",
     "generate_unit",
     "inspect_unit",
     "write_port",
@@ -26,6 +27,8 @@ const TOOLS: [&str; 25] = [
     "record_original",
     "inspect_recording",
     "add_cases",
+    "capture_cases",
+    "go",
     "check_original",
     "compile_unit",
     "replay_unit",

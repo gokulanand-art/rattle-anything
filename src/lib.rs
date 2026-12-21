@@ -34,3 +34,4 @@ pub mod toolchain;
 pub mod types;
 pub mod unit;
 pub mod util;
+pub mod workload;

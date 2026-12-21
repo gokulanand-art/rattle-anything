@@ -102,7 +102,7 @@ of `examples/`:
 | Client | What it did |
 | --- | --- |
 | Official Rust SDK, `rmcp` 3.16.0 | in `cargo test`, with a stand-in for Rattle: tools, prompts, resources, and a gate |
-| Official Python SDK, `mcp` 2.4.0 | called all 25 tools and checked each call against its schemas; 7 prompts listed and one read; 37 resources and 8 templates listed and two read; proved `clamp_rt`, and had a planted fault refused. Also without Rattle, as CI runs it |
+| Official Python SDK, `mcp` 2.4.0 | called every exposed tool and checked each call against its schemas; 7 prompts listed and one read; 37 resources and 8 templates listed and two read; proved `clamp_rt`, and had a planted fault refused. Also without Rattle, as CI runs it |
 | MCP Inspector 2.20.0, on the official TypeScript SDK | called 12 of the tools, with a real proof; listed and read prompts, resources and templates; `--read-only`; a path outside of `--root` was refused |
 | OpenCode 2.6.4 | connected, and called 7 tools, one of them with a path that was refused. A script stood in for the model, so this shows that OpenCode can use the server, and not how well a model does |
 | Claude Code 2.1.353 | a model (Haiku 5.5) called 6 tools, a real proof among them, and was refused a path outside |
@@ -140,15 +140,15 @@ text block:
 
 Stable codes in `error`: `invalid_arguments`, `invalid_contract`, `not_found`, `no_unit`, `no_evidence`,
 `outside_roots`, `already_exists`, `changed_meanwhile`, `nothing_to_migrate`, `nothing_to_mutate`,
-`unreadable_source`, `unsupported_language`, `unsupported_function`, `missing_program`, `toolchain_missing`,
-`not_recorded`, `untrusted_recording`, `unseen_inputs_not_run`, `not_compiled`, `compile_failed`,
-`behavior_differs`, `not_proved`, `gate_blocked`, `selftest_failed`, `cancelled`, `timed_out`, and
-`internal_error`. Unknown tools and prompts return protocol error `-32602`; unknown or out-of-root resources
-return `-32002`.
+`nothing_captured`, `workload_failed`, `unreadable_source`, `unsupported_language`, `unsupported_function`,
+`missing_program`, `toolchain_missing`, `not_recorded`, `untrusted_recording`, `unseen_inputs_not_run`,
+`not_compiled`, `compile_failed`, `behavior_differs`, `not_proved`, `gate_blocked`, `selftest_failed`,
+`cancelled`, `timed_out`, and `internal_error`. Unknown tools and prompts return protocol error `-32602`;
+unknown or out-of-root resources return `-32002`.
 
 ## Tools
 
-The server exposes 25 tools. Unknown arguments are refused. Relative paths start at the folder that the client
+The server exposes 28 tools. Unknown arguments are refused. Relative paths start at the folder that the client
 started the server in, and every path must stay inside a folder passed with `--root` (or the current folder by
 default). `tools/list` has the complete schemas.
 
@@ -172,6 +172,20 @@ Runs no project code. Read-only.
 
 Units to make, the Rattle signature of each function, what is `unsupported` and why, what exists already, and the
 `requirements` that someone has to settle. Writes nothing. Read-only. Takes `path`, `offset` and `limit` as above.
+
+### `profile_workload`
+
+Runs a real Python or Node workload under its language profiler, measures the analyzed functions, and ranks
+them: `can_migrate`, `safe_to_migrate`, `worth_migrating` (measured share above the threshold, and the run is
+long enough) and `recommendation` (`migrate-first`, `migrate` or `stay`). Times measure the original workload
+only: no port is called, and no speedup is promised. Runs the workload with your rights.
+
+| Argument | Type | |
+| --- | --- | --- |
+| `path` | string, required | a source file or a folder |
+| `workload` | array of strings, required | the workload command, such as `["python3", "bench.py"]` |
+| `seconds` | integer | stop the workload after this many seconds; default 60, from 1 to 600 |
+| `min_share` | number | minimum share of the measured run for `migrate-first`; default 0.05, from 0 to 1 |
 
 ### `generate_unit`
 
@@ -273,6 +287,40 @@ answers). `record_original` replaces them later.
 | --- | --- | --- |
 | `unit` | string, required | the unit's folder |
 | `cases` | array of objects, required | 1 to 1000 inputs, each `{"fn": "name", "args": [...]}` |
+
+### `capture_cases`
+
+Runs a Python workload or test suite, captures the inputs that it passes to a unit's original functions,
+deduplicates and sorts them, and adds the original's answers to the recording. Only inputs come from the
+workload: the original is asked again through the same recording path, so determinism, source fingerprints
+and stale-recording detection stay intact. The unit needs a trusted recording first (`record_original`); a
+missing or changed original is refused, not silently re-recorded. Runs the workload and the original with your
+rights. `calls_seen` counts all calls seen; if an internal capture cap cut them off, a warning says so and
+`calls_kept` gives the smaller number.
+
+| Argument | Type | |
+| --- | --- | --- |
+| `unit` | string, required | the unit's folder |
+| `workload` | array of strings, required | the Python workload command, such as `["python3", "tests.py"]` |
+| `limit` | integer | keep at most this many new inputs; default 500, from 1 to 5000 |
+| `seconds` | integer | stop the workload after this many seconds; default 60, from 1 to 600 |
+
+### `go`
+
+Coordinates the migration of a project folder or one unit, reusing the same application functions as the
+other tools: analyze, plan, generate missing units, record originals, then for units whose port and
+contracts are written compile, compare, optionally mutate, verify, gate and report. It stops and names the
+edits where hand-written code is missing, and starts no agent. It refreshes stale generated files of a proof
+unit before compiling, and optional mutation is reported but never a gate blocker. `SUCCESS` only when every
+unit is completely verified; `PARTIAL` while a port or contract still has to be written; `FAILED` if any step
+failed; `BLOCKED` when a missing toolchain (or other blocked prerequisite) stops the workflow. Runs project code
+and the toolchain with your rights.
+
+| Argument | Type | |
+| --- | --- | --- |
+| `path` | string, required | a project folder or a unit folder |
+| `require_proof` | boolean | default true. With false, a pass is `PARTIAL` and proves nothing |
+| `mutate` | boolean | also test mutations in copies of each port; default false |
 
 ### `check_original`
 
@@ -446,8 +494,9 @@ in milliseconds, for Claude Code), or run `rattle-anything verify` once in a ter
 
 ## Security
 
-- **`record_original`, `add_cases`, `check_original`, `compile_unit`, `replay_unit`, `search_differences`,
-  `mutate_port`, `verify_proofs` and `run_gate` run project code, or a compiler on it, with your rights.** There is
+- **`record_original`, `add_cases`, `capture_cases`, `check_original`, `profile_workload`, `go`,
+  `compile_unit`, `replay_unit`, `search_differences`, `mutate_port`, `verify_proofs` and `run_gate` run project
+  code, or a compiler on it, with your rights.** There is
   no OS sandbox: `--root` limits the paths that a client can name, and not what that code does. `self_test` runs
   code of its own. All are marked `openWorldHint`.
 - Tool and resource paths are confined to the folders passed with `--root` (or the current folder by default).

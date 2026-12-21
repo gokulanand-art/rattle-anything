@@ -29,3 +29,12 @@
 - **CI coverage:** GitHub Actions does not build Rattle or run real AnTT proofs. `Claude Desktop` is unverified; `OpenCode` was tested with a scripted model.
 - **CLI exit code semantics:** `0` = `SUCCESS`/`PARTIAL`, `1` = `FAILED`/`BLOCKED`/`UNSUPPORTED`, `2` = fatal command error (preserved for backward compatibility with `tests/cli.rs`).
 - **Benchmarks:** Measure unproved `-O3` builds only; Go was run in a separate Snap environment; the incremental rebuild probe is comment-only.
+
+## Productization branch notes (`productization/mcp-usability`, baseline `8271621`)
+
+- **`profile_workload` measures the original only:** Python uses `sys.setprofile`, Node uses `--cpu-prof` (no call counts). No port is timed and no speedup is promised. Runs under 300 ms are flagged and never yield `migrate-first`.
+- **`capture_cases` is Python only:** Node workloads return `UNSUPPORTED`. It captures inputs only and re-asks the original through the recording path; dictionaries, objects, keyword arguments and non-JSON-like values are skipped.
+- **Scratch `sitecustomize.py`:** During profiling/capture, a temporary `sitecustomize.py` is first on `PYTHONPATH`, shadowing any project one.
+- **`go` starts no agent:** It stops at unported bodies/contracts and returns edits. It may compile/prove more than once per unit, and `complete_verified` still comes only from `run_gate`.
+- **No whole-app or adapter capability yet:** `WHOLE_APPLICATION_ROADMAP.md` and `EXECUTION_ADAPTER_DESIGN.md` are designs only.
+- **Hand-written MCP is a separate experiment:** `experiments/handwritten-mcp/` has no concurrency, cancellation, prompts or resources and is not part of the product build; rmcp is kept.

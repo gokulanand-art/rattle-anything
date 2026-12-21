@@ -287,9 +287,7 @@ fn read_inputs(path: &Path, unit: &Unit) -> Result<Vec<Value>> {
 /// committed.
 fn has_big_int(value: &Value) -> bool {
     match value {
-        Value::Object(map) => {
-            map.len() == 1 && map.get("$int").is_some_and(|v| v.is_string())
-        }
+        Value::Object(map) => map.len() == 1 && map.get("$int").is_some_and(|v| v.is_string()),
         Value::Array(items) => items.iter().any(has_big_int),
         _ => false,
     }
@@ -418,9 +416,6 @@ mod tests {
             secret_in_vars("{\"ok\":\"supersecretvalue\"}", vars.clone().into_iter()),
             Some("MY_ACCESS_KEY".to_string())
         );
-        assert_eq!(
-            secret_in_vars("{\"ok\":\"short\"}", vars.into_iter()),
-            None
-        );
+        assert_eq!(secret_in_vars("{\"ok\":\"short\"}", vars.into_iter()), None);
     }
 }

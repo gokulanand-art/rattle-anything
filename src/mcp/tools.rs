@@ -11,10 +11,12 @@ use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
 use super::ENVELOPE;
+use crate::commands::GoOptions;
 use crate::commands::{self, Answer, Page};
 use crate::gate::{GateOptions, HELD_OUT_CASES};
 use crate::outcome::{Verdict, stop};
 use crate::unit::Clause;
+use crate::workload;
 use crate::{experiments, inputs, inspect, recording, scaffold};
 
 #[derive(Deserialize, JsonSchema)]
@@ -41,6 +43,47 @@ impl ProjectArguments {
             limit,
         })
     }
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct ProfileArguments {
+    /// The project folder or source file that holds the functions to rank
+    path: PathBuf,
+    /// The workload command and its arguments, such as ["python3", "bench.py"]
+    workload: Vec<String>,
+    /// Stop the workload after this many seconds (default 60, at most 600)
+    #[schemars(range(min = 1, max = 600))]
+    seconds: Option<u32>,
+    /// Minimum share of the measured run for `migrate-first` (default 0.05, from 0 to 1)
+    #[schemars(range(min = 0.0, max = 1.0))]
+    min_share: Option<f64>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct GoArguments {
+    /// A project folder or a unit folder
+    path: PathBuf,
+    /// Require proofs (default true). Without them a pass is PARTIAL and proves nothing
+    require_proof: Option<bool>,
+    /// Also test mutations in copies of each port (default false)
+    mutate: Option<bool>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct CaptureArguments {
+    /// The unit's folder, which holds rattle-anything.json
+    unit: PathBuf,
+    /// The Python workload or test-suite command, such as ["python3", "tests.py"]
+    workload: Vec<String>,
+    /// Keep at most this many new inputs (default 500, at most 5000)
+    #[schemars(range(min = 1, max = 5000))]
+    limit: Option<u32>,
+    /// Stop the workload after this many seconds (default 60, at most 600)
+    #[schemars(range(min = 1, max = 600))]
+    seconds: Option<u32>,
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -481,6 +524,19 @@ pub fn registry() -> &'static [Entry] {
                 |a: ProjectArguments| commands::plan(&a.path, a.page()?),
             ),
             entry(
+                ("profile_workload", "profile", "Profile a workload"),
+                Touches::Code,
+                "Run a real Python or Node workload under its language profiler, measure the analyzed functions, and rank them: what can migrate, what is safe to migrate, what is worth migrating first for this workload, and what has to stay. Times measure the original run only; no port is called and no speedup is promised. Runs the workload with your rights.",
+                |a: ProfileArguments| {
+                    let seconds = within("seconds", a.seconds, 60, (1, 600))? as u64;
+                    let min_share = a.min_share.unwrap_or(workload::MIN_SHARE);
+                    if !(0.0..=1.0).contains(&min_share) {
+                        return Err(invalid("`min_share` has to be from 0 to 1"));
+                    }
+                    commands::profile_workload(&a.path, &a.workload, seconds, min_share)
+                }
+            ),
+            entry(
                 ("generate_unit", "new", "Generate a Rattle unit"),
                 Touches::Files,
                 "Generate a Rattle unit for functions of one source file, and return its code: manifest, build files, driver, contract wrappers, and a port whose function bodies are empty. Always PARTIAL: `result.incomplete` lists the functions and contracts that you still have to write. UNSUPPORTED when a function cannot move. Replaces no existing folder.",
@@ -571,6 +627,30 @@ pub fn registry() -> &'static [Entry] {
                     let cases = a.cases.into_iter().map(|c| inputs::case(&c.function, c.args));
                     experiments::add_cases(&a.unit, &cases.collect::<Vec<_>>())
                 },
+            ),
+            entry(
+                ("capture_cases", "capture", "Capture workload calls"),
+                Touches::Code,
+                "Run a Python workload or test suite, capture the inputs that it passes to a unit's original functions, deduplicate and sort them, and add the original's answers to the recording. Only inputs come from the workload; the original is asked again, so source fingerprints and stale-recording checks stay intact. Runs the workload and the original with your rights.",
+                |a: CaptureArguments| {
+                    let limit = within("limit", a.limit, 500, (1, 5000))?;
+                    let seconds = within("seconds", a.seconds, 60, (1, 600))? as u64;
+                    commands::capture_cases(&a.unit, &a.workload, limit, seconds)
+                }
+            ),
+            entry(
+                ("go", "go", "Run the migration workflow"),
+                Touches::Code,
+                "Coordinate the migration of a project or one unit, reusing the same application functions as the other tools: analyze, plan, generate missing units, record originals, then for units whose port and contracts are written compile, compare, optionally mutate, verify, gate and report. Stops and names edits where hand-written code is missing. Starts no agent. SUCCESS only when every unit is completely verified; runs project code and the toolchain with your rights.",
+                |a: GoArguments| {
+                    commands::go(
+                        &a.path,
+                        &GoOptions {
+                            require_proof: a.require_proof.unwrap_or(true),
+                            mutate: a.mutate.unwrap_or(false),
+                        },
+                    )
+                }
             ),
             entry(
                 ("check_original", "check-original", "Check the original again"),

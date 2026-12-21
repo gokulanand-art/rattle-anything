@@ -11,7 +11,7 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-d9531e?labelColor=23272e"></a>
   <a href="CHANGELOG.md"><img alt="Status: 0.1.0-rc1, experimental" src="https://img.shields.io/badge/status-0.1.0--rc1%2C%20experimental-d9531e?labelColor=23272e"></a>
   <a href="Cargo.toml"><img alt="Rust 1.97 or newer" src="https://img.shields.io/badge/rust-1.97%2B-d9531e?labelColor=23272e"></a>
-  <a href="docs/MCP.md"><img alt="MCP server with 25 tools" src="https://img.shields.io/badge/MCP-25%20tools-d9531e?labelColor=23272e"></a>
+  <a href="docs/MCP.md"><img alt="MCP server with 28 tools" src="https://img.shields.io/badge/MCP-28%20tools-d9531e?labelColor=23272e"></a>
 </p>
 
 Rattle Anything records what a function does, replays the same inputs against a port in
@@ -79,6 +79,23 @@ units.py
 ```
 
 `prove` means that the function's types and shape allow a proof, and not that there is one.
+
+Rank a real Python or Node workload before choosing what to move:
+
+```sh
+rattle-anything profile /path/to/project -- python3 /path/to/workload.py
+```
+
+After making and recording a unit, add real inputs that a Python workload or test suite passes to the
+original:
+
+```sh
+rattle-anything capture /path/to/project/rattle-anything/larger_rt -- python3 /path/to/tests.py
+```
+
+`rattle-anything go /path/to/project` runs the steps in order and stops where a port or contract has to be
+written by hand. Add `--no-proof` to skip proofs and `--mutate` to test faults in copies of the port. Times
+measure the original only: no port is called and no speedup is promised.
 
 ## Move a function
 
@@ -156,15 +173,23 @@ OpenCode, in `opencode.json`:
 }
 ```
 
-The server has 25 tools, and an agent's text never becomes a verdict. It was tried with the official Python SDK, MCP
+The server has 28 tools, and an agent's text never becomes a verdict. It was tried with the official Python SDK, MCP
 Inspector and Claude Code. OpenCode was driven by a script and not by a model, and **Claude Desktop is not verified**.
 [The MCP server](docs/MCP.md) has each tool, and the settings for compiling and proving.
+
+`profile_workload` measures a real Python or Node workload and ranks what can migrate, what is safe for proofs
+and what is worth migrating first. `capture_cases` adds real inputs from a Python workload or test suite, and
+`go` runs the workflow step by step, stopping where a hand-written port is needed. Times measure the original
+only: no port is called and no speedup is promised. [The comparison](docs/RUST_ANYTHING_COMPARISON_2026.md)
+and [orchestration design](docs/MIGRATION_ORCHESTRATION_DESIGN.md) have the limits.
 
 ## Results
 
 | Evidence | What there is |
 | --- | --- |
-| Tested | 129 Rust tests, and all 25 MCP tools called, [in CI](https://github.com/gokulanand-art/rattle-anything/actions/runs/50648475503) without a Rattle compiler |
+| Tested | 149 Rust tests (including workload profiling, capture, and orchestration with a stand-in toolchain), and `scripts/mcp-client.py` calls all 28 MCP tools without a Rattle compiler (run locally on 21 December 2026); CI runs the same suite |
+| Orchestrated | `go` reached `complete_verified` on `clamp_rt` with the pinned Rattle compiler, including `--mutate`, on this host on 21 December 2026 |
+| MCP client | `scripts/mcp-client.py` called all 28 tools with the pinned Rattle compiler (and without it); the real run refused a planted fault (21 December 2026) |
 | Proved | 2 functions, and 7 of 7 planted faults refused, [on a local machine](reports/native-ci/README.md) with the real compiler |
 | Measured | 686 of 686 benchmark runs gave the right output, in programs compiled without proofs |
 
