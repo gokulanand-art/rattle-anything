@@ -192,7 +192,9 @@ pub fn doctor() -> Result<Answer> {
     if let Some(ver) = &py
         && !py_ok
     {
-        warnings.push(format!("{ver} is older than Python 3.9; upgrade Python for full compatibility"));
+        warnings.push(format!(
+            "{ver} is older than Python 3.9; upgrade Python for full compatibility"
+        ));
     }
     if let Some(ver) = &node
         && !node_ok
@@ -237,12 +239,12 @@ pub fn doctor() -> Result<Answer> {
     }
     let mut answer = Answer::new(verdict, summary, json, text);
     answer.code = (!provable).then_some("toolchain_missing");
-    if let Some(reason) = unpinned {
-        answer.text.push_str(&format!("not pinned: {reason}\n"));
-        warnings.push(reason);
-    }
     for warning in &warnings {
         answer.text.push_str(&format!("warning:     {warning}\n"));
+    }
+    if let Some(reason) = unpinned {
+        answer.text.push_str(&format!("not pinned:  {reason}\n"));
+        warnings.push(reason);
     }
     answer.warnings = warnings;
     Ok(answer)
@@ -1335,6 +1337,7 @@ pub fn go(path: &Path, options: &GoOptions) -> Result<Answer> {
     let mut any_failed = false;
     let mut any_blocked = false;
     let mut generation_failed = false;
+    let mut newly_generated = 0usize;
     fn set_failure(
         failure: &mut Option<(Verdict, &'static str)>,
         verdict: Verdict,
@@ -1433,7 +1436,6 @@ pub fn go(path: &Path, options: &GoOptions) -> Result<Answer> {
     let (mut generated, mut recorded, mut compiled, mut tested, mut mutated, mut proved) =
         (0usize, 0usize, 0usize, 0usize, 0usize, 0usize);
     let (mut mutated_survived_units, mut mutated_survived_total) = (0usize, 0usize);
-    let mut newly_generated = 0usize;
     let mut all_complete = !generation_failed;
     let mut any_pending = false;
     for unit_dir in &unit_dirs {
