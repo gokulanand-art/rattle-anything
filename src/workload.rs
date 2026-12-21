@@ -28,6 +28,8 @@ pub const MIN_SHARE: f64 = 0.05;
 /// Upper bounds for shared by the command line and MCP entry points.
 pub const MAX_SECONDS: u64 = 600;
 pub const MAX_CAPTURE_LIMIT: usize = 5000;
+/// Maximum profiler report file size read into memory (64 MiB).
+const MAX_PROFILE_BYTES: u64 = 64 * 1024 * 1024;
 
 /// A function of the analyzed project, as the profiler reports it.
 #[derive(Clone, Debug)]
@@ -218,6 +220,17 @@ fn merge_python(out: &Path, run_ms: f64) -> Result<Run> {
     let processes = files.len();
     let (mut stats, mut captured, mut capture_seen) = (BTreeMap::new(), Vec::new(), 0usize);
     for file in files {
+        let len = std::fs::metadata(&file)?.len();
+        if len > MAX_PROFILE_BYTES {
+            return Err(stop(
+                Verdict::Failed,
+                "workload_failed",
+                format!(
+                    "profiler report {} is {len} bytes, above the {MAX_PROFILE_BYTES} byte limit",
+                    file.display()
+                ),
+            ));
+        }
         let value: Value = serde_json::from_str(&std::fs::read_to_string(&file)?)?;
         capture_seen += value["capture_seen"].as_u64().unwrap_or(0) as usize;
         for f in value["functions"].as_array().into_iter().flatten() {
@@ -313,6 +326,17 @@ fn merge_node(out: &Path, run_ms: f64) -> Result<Run> {
     let (mut stats, mut total_ms) = (BTreeMap::new(), 0.0_f64);
     let mut total_hits = 0.0_f64;
     for file in files {
+        let len = std::fs::metadata(&file)?.len();
+        if len > MAX_PROFILE_BYTES {
+            return Err(stop(
+                Verdict::Failed,
+                "workload_failed",
+                format!(
+                    "Node CPU profile {} is {len} bytes, above the {MAX_PROFILE_BYTES} byte limit",
+                    file.display()
+                ),
+            ));
+        }
         let profile: Value = serde_json::from_str(&std::fs::read_to_string(&file)?)?;
         let elapsed_ms = (profile["endTime"].as_f64().unwrap_or_default()
             - profile["startTime"].as_f64().unwrap_or_default())
@@ -333,28 +357,35 @@ fn merge_node(out: &Path, run_ms: f64) -> Result<Run> {
             continue;
         }
         total_hits += hits;
-        // Inclusive hits: a node's own hits plus those of all of its children.
+        // Inclusive hits: a node's own hits plus those of all of its children (cycle-safe).
         let mut memo: BTreeMap<i64, f64> = BTreeMap::new();
+        let mut visiting: std::collections::BTreeSet<i64> = std::collections::BTreeSet::new();
         fn inclusive(
             id: i64,
             by_id: &BTreeMap<i64, &Value>,
             memo: &mut BTreeMap<i64, f64>,
+            visiting: &mut std::collections::BTreeSet<i64>,
             self_hits: &dyn Fn(&Value) -> f64,
         ) -> f64 {
             if let Some(value) = memo.get(&id) {
                 return *value;
             }
+            if !visiting.insert(id) {
+                return 0.0;
+            }
             let Some(node) = by_id.get(&id) else {
+                visiting.remove(&id);
                 return 0.0;
             };
             let mut sum = self_hits(node);
             if let Some(children) = node["children"].as_array() {
                 for child in children {
                     if let Some(child) = child.as_i64() {
-                        sum += inclusive(child, by_id, memo, self_hits);
+                        sum += inclusive(child, by_id, memo, visiting, self_hits);
                     }
                 }
             }
+            visiting.remove(&id);
             memo.insert(id, sum);
             sum
         }
@@ -375,7 +406,7 @@ fn merge_node(out: &Path, run_ms: f64) -> Result<Run> {
                 continue;
             }
             let id = node["id"].as_i64().unwrap_or_default();
-            let all = inclusive(id, &by_id, &mut memo, &self_hits);
+            let all = inclusive(id, &by_id, &mut memo, &mut visiting, &self_hits);
             let key = (path.to_string_lossy().into_owned(), name.to_string());
             let entry = stats.entry(key).or_insert((0.0_f64, 0.0_f64));
             entry.0 += own;
