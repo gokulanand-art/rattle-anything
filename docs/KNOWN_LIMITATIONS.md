@@ -38,3 +38,10 @@
 - **`go` starts no agent:** It stops at unported bodies/contracts and returns edits. It may compile/prove more than once per unit, and `complete_verified` still comes only from `run_gate`.
 - **No whole-app or adapter capability yet:** `WHOLE_APPLICATION_ROADMAP.md` and `EXECUTION_ADAPTER_DESIGN.md` are designs only.
 - **Hand-written MCP is a separate experiment:** `experiments/handwritten-mcp/` has no concurrency, cancellation, prompts or resources and is not part of the product build; rmcp is kept.
+
+## v0.2 developer-experience branch notes (`productization/v0.2-developer-experience`)
+
+- **Fixed in `ea09b96`:** `src/runtime/profile_python.py` is now thread-safe with exact special-float encoding, missing-local safety, and atomic report writes; `src/workload.rs` enforces a 64 MiB profile-file cap and guards `merge_node::inclusive()` against cyclic `.cpuprofile` graphs; `doctor` validates Python/Node versions and reports `capabilities`; `go` exposes `newly_generated`, warns on stale/untrusted overwrites, and reports `mutation_summary`/survivors transparently.
+- **Mutation engine unchanged:** `src/mutants.rs` still mutates only space-delimited binary operators, `true`/`false`, and integer literal `+1` (no unary/return/guard/statement operators yet). The 2 surviving `clamp_rt` mutants are mathematically equivalent; see [MUTATION_ANALYSIS.md](MUTATION_ANALYSIS.md).
+- **`examples/pricing/` pending host Rattle run:** Python analysis, workload execution, profiling, and capture are checked in Python 3.14.4; Rattle compilation, replay, mutation, proof, and gate for `examples/pricing/` are **BLOCKED** inside Snap and must be verified on a host with the pinned toolchain.
+- **Pre-existing `scripts/readme-assets.py --check` mismatch:** `GROUPS` in `scripts/readme-assets.py` (line 273) still lists the 25 pre-PR #1 MCP tools and has not yet been updated for `profile_workload`, `capture_cases`, and `go` (fails assertion in `mcp()` on `origin/main` `ee6f922`). Not regenerated here without host SVG review.

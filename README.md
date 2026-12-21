@@ -26,7 +26,7 @@ tried, and its **contract is proved** for every input.
 > proved, and every other example is tested only. A port is a program of its own, which Python or Node cannot call yet.
 > There is no sandbox.
 
-[Install](#install) · [Try it](#try-it) · [Move a function](#move-a-function) · [Use it with an agent](#use-it-with-an-agent) · [Results](#results) · [Benchmarks](#benchmarks) · [Security](#security)
+[Install](#install) · [Quick Start](docs/QUICKSTART.md) · [Try it](#try-it) · [Python tutorial](docs/TUTORIAL_PYTHON.md) · [Move a function](#move-a-function) · [Use it with an agent](#use-it-with-an-agent) · [Results](#results) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Security](#security)
 
 ## Install
 
@@ -38,7 +38,9 @@ rattle-anything doctor
 ```
 
 This needs Rust 1.97 or newer, and is enough to analyze, plan, generate and record. For the originals you need Python 3.9
-or newer, or Node 22.18 or newer. `doctor` says what is missing for the rest.
+or newer, or Node 22.18 or newer. `doctor` reports Python/Node version checks, available `capabilities`, and what is
+missing for the rest. See [docs/INSTALL.md](docs/INSTALL.md) for Arch Linux and Ubuntu setup, and
+[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) for recovery steps.
 
 <details>
 <summary><b>Add Rattle, to compile, test and prove ports</b></summary>
@@ -205,6 +207,9 @@ and [orchestration design](docs/MIGRATION_ORCHESTRATION_DESIGN.md) have the limi
 | [`quote_csv_field_rt`](examples/python/rattle-anything/quote_csv_field_rt) | Python | tested, no proof |
 | [`text_rt`](examples/typescript/rattle-anything/text_rt) | TypeScript, three functions | tested, no proof |
 | [`escape_rt`](examples/escape-string-regexp/rattle-anything/escape_rt) | escape-string-regexp 5.0.0 from npm | tested, no proof |
+| [`pricing`](examples/pricing/README.md) | Python (`shipping_fee`, `quote_summary`) | reproducible v0.2 tutorial; Rattle compile/proof **pending host run** |
+
+See [docs/MUTATION_ANALYSIS.md](docs/MUTATION_ANALYSIS.md) for why 2 of 3 `clamp_rt` faults survived (equivalent mutants).
 
 Each of these was planted in a copy of `clamp_rt`, and refused with the real compiler for the reason that was planted:
 another program in the place of the proved one, an endless loop, a panic, a constant, a missing case, swapped bounds,
