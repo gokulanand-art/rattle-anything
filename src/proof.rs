@@ -73,16 +73,21 @@ fn clause_problem(clause: &Clause) -> Option<String> {
     if !is_ident(name) {
         return Some(format!("clause name `{name}` is not a plain identifier"));
     }
-    if text.is_empty() || text == "⊤" {
+    if text.is_empty() || text == "⊤" || text == "true" {
         return Some(format!("clause `{name}` says nothing"));
     }
-    if text.contains(['{', '}', '\n', '\r', '?']) || text.contains("--") {
+    if text.contains(['{', '}', '\n', '\r', '?', ';'])
+        || text.chars().any(char::is_control)
+        || ["--", "//", "/*", "*/", "{-", "-}"]
+            .iter()
+            .any(|bad| text.contains(bad))
+    {
         return Some(format!(
-            "clause `{name}` holds a brace, a line break, a comment or a hole"
+            "clause `{name}` holds a brace, a line break, a comment, a control character or a hole"
         ));
     }
     if !text
-        .split(|c: char| !c.is_alphanumeric())
+        .split(|c: char| !c.is_alphanumeric() && c != '_')
         .any(|w| w == "result")
     {
         return Some(format!("clause `{name}` does not mention `result`"));
@@ -367,12 +372,16 @@ pub fn layout_problems(dir: &Path, unit: &Unit) -> Result<Vec<String>> {
     if !dir.join("port/src/lib.rt").is_file() {
         problems.push("port/src/lib.rt, the implementation, is missing".to_string());
     }
-    let module = std::fs::read_to_string(dir.join("MODULE.bazel")).unwrap_or_default();
-    if let Some(line) = module.lines().find(|l| !module_line_is_known(l)) {
-        problems.push(format!(
-            "MODULE.bazel has an unexpected line: {}",
-            line.trim()
-        ));
+    match std::fs::read_to_string(dir.join("MODULE.bazel")) {
+        Ok(module) => {
+            if let Some(line) = module.lines().find(|l| !module_line_is_known(l)) {
+                problems.push(format!(
+                    "MODULE.bazel has an unexpected line: {}",
+                    line.trim()
+                ));
+            }
+        }
+        Err(_) => problems.push("MODULE.bazel is missing".to_string()),
     }
     Ok(problems)
 }
@@ -583,7 +592,10 @@ pub fn verify(tc: &Toolchain, dir: &Path) -> (StepOutcome, Option<Evidence>) {
             let saved = serde_json::to_string_pretty(&evidence)
                 .map_err(anyhow::Error::from)
                 .and_then(|text| {
-                    std::fs::write(dir.join(EVIDENCE_FILE), text + "\n").map_err(Into::into)
+                    crate::util::write_atomic(
+                        &dir.join(EVIDENCE_FILE),
+                        format!("{text}\n").as_bytes(),
+                    )
                 });
             match saved {
                 Ok(()) => (StepOutcome::passed(detail), Some(evidence)),
@@ -981,10 +993,17 @@ mod tests {
         for bad in [
             "",
             "⊤",
+            "true",
             "n ≤ℤ low",
+            "my_result ≡ 0",
             "result ≡ ?",
             "result ≡ 0 } loop {",
             "result ≡ 0 -- x",
+            "result ≡ 0 // x",
+            "result ≡ 0 /* x */",
+            "result ≡ 0 {- x -}",
+            "result ≡ 0; x",
+            "result ≡ 0\0x",
         ] {
             let mut unit = clamp();
             unit.contracts

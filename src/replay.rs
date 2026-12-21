@@ -40,7 +40,7 @@ fn int_of(v: &Value) -> Option<i64> {
     v.as_i64()
 }
 
-fn float_of(v: &Value) -> Option<f64> {
+pub(crate) fn float_of(v: &Value) -> Option<f64> {
     if let Some(n) = v.as_f64() {
         return Some(n);
     }
@@ -50,6 +50,18 @@ fn float_of(v: &Value) -> Option<f64> {
         "Infinity" => Some(f64::INFINITY),
         "-Infinity" => Some(f64::NEG_INFINITY),
         _ => None,
+    }
+}
+
+pub(crate) fn float_json(n: f64) -> Value {
+    if n.is_nan() {
+        json!({"$num": "NaN"})
+    } else if n.is_infinite() {
+        json!({"$num": if n > 0.0 { "Infinity" } else { "-Infinity" }})
+    } else if n == 0.0 && n.is_sign_negative() {
+        json!({"$num": "-0"})
+    } else {
+        json!(n)
     }
 }
 
@@ -155,6 +167,14 @@ const BATCH_BYTES: usize = 32 * 1024;
 /// The answer to each line. The driver takes many lines at once, so a batch is one process. If it
 /// does not give one answer for each line (a panic ends it), each line of the batch gets a process
 /// of its own, which names the case.
+enum BatchResult {
+    Replies(Vec<DriverReply>),
+    /// Driver exited early or desynced markers; re-run individually to locate the offending case.
+    CrashOrMisaligned,
+    /// Batch timed out, was cancelled, or driver could not start; do not amplify per line.
+    Fatal(String),
+}
+
 fn replay(driver: &Path, lines: &[String]) -> Vec<Result<DriverReply, String>> {
     let mut replies = Vec::with_capacity(lines.len());
     let mut rest = lines;
@@ -170,8 +190,15 @@ fn replay(driver: &Path, lines: &[String]) -> Vec<Result<DriverReply, String>> {
         let (batch, later) = rest.split_at(fits.max(1));
         rest = later;
         match run_batch(driver, batch) {
-            Some(answers) => replies.extend(answers.into_iter().map(Ok)),
-            None => replies.extend(batch.iter().map(|line| run_driver(driver, line))),
+            BatchResult::Replies(answers) => replies.extend(answers.into_iter().map(Ok)),
+            BatchResult::CrashOrMisaligned => {
+                replies.extend(batch.iter().map(|line| run_driver(driver, line)))
+            }
+            BatchResult::Fatal(message) => {
+                replies.extend(batch.iter().map(|_| Err(message.clone())));
+                replies.extend(later.iter().map(|_| Err(message.clone())));
+                break;
+            }
         }
     }
     replies
@@ -182,20 +209,33 @@ fn replay(driver: &Path, lines: &[String]) -> Vec<Result<DriverReply, String>> {
 const MARKER: &str = "#";
 const MARKED: &str = "error\tUnknownFunction";
 
-fn run_batch(driver: &Path, lines: &[String]) -> Option<Vec<DriverReply>> {
+fn run_batch(driver: &Path, lines: &[String]) -> BatchResult {
     if lines.len() < 2 {
-        return None;
+        return BatchResult::CrashOrMisaligned;
     }
     let input: String = lines
         .iter()
         .map(|line| format!("{line}\n{MARKER}\n"))
         .collect();
     let mut cmd = Command::new(driver);
-    let out = process::output_with_input(&mut cmd, input.as_bytes(), CASE_TIMEOUT).ok()?;
+    let out = match process::output_with_input(&mut cmd, input.as_bytes(), CASE_TIMEOUT) {
+        Ok(out) => out,
+        Err(e) => {
+            let message = format!("running driver {}: {e:#}", driver.display());
+            return BatchResult::Fatal(message);
+        }
+    };
     let text = out.stdout_text();
-    let answers: Vec<&str> = text.strip_suffix('\n')?.split('\n').collect();
+    let Some(stripped) = text.strip_suffix('\n') else {
+        return BatchResult::CrashOrMisaligned;
+    };
+    let answers: Vec<&str> = stripped.split('\n').collect();
     let aligned = answers.len() == 2 * lines.len() && answers.chunks(2).all(|c| c[1] == MARKED);
-    (out.success() && aligned).then(|| answers.chunks(2).map(|c| answer(c[0])).collect())
+    if out.success() && aligned {
+        BatchResult::Replies(answers.chunks(2).map(|c| answer(c[0])).collect())
+    } else {
+        BatchResult::CrashOrMisaligned
+    }
 }
 
 fn answer(line: &str) -> DriverReply {
@@ -305,18 +345,25 @@ pub(crate) fn compare(unit: &Unit, driver: &Path, cases: &[Value]) -> Outcome {
 /// ended the program or never came back: that a batch had no answers is enough.
 pub(crate) fn first_difference(unit: &Unit, driver: &Path, cases: &[Value]) -> Option<Value> {
     for some in cases.chunks(25) {
-        let lines: Vec<String> = some.iter().flat_map(|c| line(unit, c)).collect();
-        if lines.len() != some.len() {
-            return some.first().cloned();
+        let mut lines = Vec::with_capacity(some.len());
+        for case in some {
+            match line(unit, case) {
+                Ok(encoded) => lines.push(encoded),
+                Err(_) => return Some(case.clone()),
+            }
         }
         let replies = match run_batch(driver, &lines) {
-            Some(replies) => replies,
+            BatchResult::Replies(replies) => replies,
             // A batch is two lines or more.
-            None if lines.len() == 1 => match run_driver(driver, &lines[0]) {
-                Ok(reply) => vec![reply],
-                Err(_) => return some.first().cloned(),
-            },
-            None => return some.first().cloned(),
+            BatchResult::CrashOrMisaligned if lines.len() == 1 => {
+                match run_driver(driver, &lines[0]) {
+                    Ok(reply) => vec![reply],
+                    Err(_) => return some.first().cloned(),
+                }
+            }
+            BatchResult::CrashOrMisaligned | BatchResult::Fatal(_) => {
+                return some.first().cloned();
+            }
         };
         for (case, reply) in some.iter().zip(replies) {
             if judge(unit, case, Ok(reply)).is_some() {
@@ -419,5 +466,29 @@ mod tests {
         assert!(same(&json!({"$num": "-0"}), &json!(-0.0), &ty("float")));
         assert!(same(&json!(2), &json!(2.0), &ty("float")));
         assert!(!same(&json!([1.0]), &json!([1.0, 1.0]), &ty("list<float>")));
+    }
+
+    #[test]
+    fn float_json_preserves_special_values() {
+        for (n, expected) in [
+            (-0.0, json!({"$num": "-0"})),
+            (0.0, json!(0.0)),
+            (f64::NAN, json!({"$num": "NaN"})),
+            (f64::INFINITY, json!({"$num": "Infinity"})),
+            (f64::NEG_INFINITY, json!({"$num": "-Infinity"})),
+        ] {
+            let encoded = float_json(n);
+            assert_eq!(encoded, expected);
+            let back = float_of(&encoded).unwrap();
+            assert!(back.to_bits() == n.to_bits() || (back.is_nan() && n.is_nan()));
+        }
+    }
+
+    #[test]
+    fn missing_driver_stops_without_per_line_amplification() {
+        let lines: Vec<String> = (0..10).map(|i| format!("f\t{i}")).collect();
+        let replies = replay(Path::new("/nonexistent/rattle-driver"), &lines);
+        assert_eq!(replies.len(), 10);
+        assert!(replies.iter().all(|r| r.is_err()));
     }
 }

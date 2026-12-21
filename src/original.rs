@@ -60,11 +60,7 @@ fn run_within(
     let input: String = cases.iter().map(|c| format!("{c}\n")).collect();
     let ran = process::output_with_input(&mut command, input.as_bytes(), limit);
     let text = std::fs::read_to_string(&out).unwrap_or_default();
-    let mut lines: Vec<Value> = text
-        .lines()
-        .map(serde_json::from_str)
-        .collect::<Result<_, _>>()
-        .unwrap_or_default();
+    let parsed_lines: Result<Vec<Value>, _> = text.lines().map(serde_json::from_str).collect();
     let reached = || match cases.get(text.lines().count()) {
         Some(case) if !text.is_empty() => format!(" (it was at {case})"),
         _ => String::new(),
@@ -92,6 +88,8 @@ fn run_within(
             source.display()
         );
     }
+    let mut lines = parsed_lines
+        .with_context(|| format!("parsing runtime answers for {}", source.display()))?;
     let loaded = lines.pop().unwrap_or_default();
     let loaded: Vec<String> = serde_json::from_value(loaded["loaded"].clone())
         .with_context(|| format!("{} ended before its last case", source.display()))?;

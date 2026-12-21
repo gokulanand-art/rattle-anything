@@ -29,6 +29,48 @@ registerHooks({
 
 class Refused extends Error {}
 
+const SPECIAL_FLOATS = {
+  '-0': -0,
+  NaN: Number.NaN,
+  Infinity: Number.POSITIVE_INFINITY,
+  '-Infinity': Number.NEGATIVE_INFINITY,
+}
+
+function decode(value) {
+  if (
+    value !== null &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    Object.keys(value).length === 1 &&
+    Object.hasOwn(SPECIAL_FLOATS, value.$num)
+  ) {
+    return SPECIAL_FLOATS[value.$num]
+  }
+  if (Array.isArray(value)) return value.map(decode)
+  return value
+}
+
+function snapshot(value) {
+  if (value === undefined) return 'undefined'
+  if (value === null) return 'null'
+  if (typeof value === 'number') {
+    if (Object.is(value, -0)) return '-0'
+    if (Number.isNaN(value)) return 'NaN'
+    return `num:${String(value)}`
+  }
+  if (typeof value === 'boolean' || typeof value === 'string') {
+    return `${typeof value}:${JSON.stringify(value)}`
+  }
+  if (Array.isArray(value)) {
+    const items = []
+    for (let i = 0; i < value.length; i += 1) {
+      items.push(i in value ? snapshot(value[i]) : '<hole>')
+    }
+    return `[${items.join(',')}]`
+  }
+  return `other:${Object.prototype.toString.call(value)}:${JSON.stringify(value)}`
+}
+
 function encode(value) {
   if (value === undefined || value === null || typeof value === 'boolean') return value ?? null
   if (typeof value === 'number') {
@@ -51,14 +93,15 @@ const silent = () => {
 }
 
 function answer(exports, test) {
-  const before = JSON.stringify(test.args)
+  const args = test.args.map(decode)
+  const before = snapshot(args)
   let result
   let error
   let threw = false
   printed = false
   silent()
   try {
-    result = exports[test.fn](...test.args)
+    result = exports[test.fn](...args)
   } catch (e) {
     threw = true
     error = e
@@ -66,7 +109,7 @@ function answer(exports, test) {
     process.stdout.write = write
   }
   if (printed) return { refused: 'it prints' }
-  if (JSON.stringify(test.args) !== before) return { refused: 'it changes its arguments' }
+  if (snapshot(args) !== before) return { refused: 'it changes its arguments' }
   if (threw) {
     return { error: String(error?.message ?? error).toWellFormed(), error_type: error?.constructor?.name ?? typeof error }
   }
