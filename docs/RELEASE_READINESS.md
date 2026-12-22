@@ -1,9 +1,9 @@
-# Release Readiness Assessment (`v0.2.0` Release Candidate)
+# Release Readiness Assessment (`v0.2.0`)
 
-> **Branch:** `productization/v0.2-developer-experience`
-> **Version:** `0.2.0` (release candidate, **not yet published**)
+> **Branch:** `main` (merged via PR #2 at `78745fd8d79ed612aba1c1ff9aa00c9f153cacd6`)
+> **Version:** `0.2.0` (experimental)
 > **Date:** 22 December 2026
-> **Verdict:** **READY FOR RELEASE REVIEW** (technical checks pass with pinned Rattle `3237c149` and Bazel `9.3.1`; not yet tagged, merged to `main`, or published).
+> **Status:** **MERGED TO `main`** (technical checks pass with pinned Rattle `3237c149` and Bazel `9.3.1`; GitHub Actions passed on PR #2 and `main`; tagging `v0.2.0` and publishing the GitHub Release remain separate manual steps).
 
 ## Summary
 
@@ -20,13 +20,13 @@ Key fixes included in `0.2.0`:
 - Committed example unit `.gitignore` files include `/.rattle-anything.lock` (matching `src/scaffold.rs`).
 - Documentation links across `docs/REMEDIATION_AUDIT.md`, `docs/SECURITY_REVIEW.md`, and `docs/VERIFICATION_EVIDENCE.md` use portable relative Markdown links.
 
-## Two-Step Release Evidence Process
+## Native-CI Evidence Record
 
-Because `scripts/native-ci.sh` records the current Git `HEAD` commit and `clean` flag in `results.json`, committing `reports/native-ci/results.json` on the same commit it validates would change the commit hash. To keep evidence exact and non-fabricated:
+Because `scripts/native-ci.sh` records the current Git `HEAD` commit and `clean` flag in `results.json`, committing `reports/native-ci/results.json` on the same commit it validates would change the commit hash. For `0.2.0`, the evidence was recorded in a two-step process:
 
-1. Commit all code, version, and documentation changes as the **release candidate commit** (`<RC_SHA>`).
-2. Run `RATTLE_ANYTHING_RATTLE_HOME=/path/to/rattle bash scripts/native-ci.sh` on that clean `<RC_SHA>` and verify `target/native-ci/results.json` records `"commit": "<RC_SHA>"` and `"clean": true`.
-3. Copy `target/native-ci/results.json` verbatim into `reports/native-ci/results.json`, update `reports/native-ci/README.md` to name `<RC_SHA>`, and commit that evidence as a separate follow-up commit.
+1. All code, version, and documentation changes were committed as the release-candidate commit `98860b11f30e9e7be7c030283024ce958c9348ce`.
+2. `RATTLE_ANYTHING_RATTLE_HOME=/path/to/rattle bash scripts/native-ci.sh` ran on that clean commit, recording `"commit": "98860b11f30e9e7be7c030283024ce958c9348ce"` and `"clean": true`.
+3. `target/native-ci/results.json` was copied verbatim into `reports/native-ci/results.json` (with `reports/native-ci/README.md` updated to match) in follow-up commit `27f8e99b028056265863376a5f73b2c2c609b875`, merged into `main` via PR #2 (`78745fd8d79ed612aba1c1ff9aa00c9f153cacd6`).
 
 ## Validation Commands
 
@@ -58,4 +58,4 @@ scripts/native-ci.sh
 - **Trusted base & human contract review:** Proofs establish conformance to the written contract under Anthropic's unaudited Rattle/AnTT research preview (`3237c149`), not intent equivalence, unbounded Python integers past `i64`, or stack/memory exhaustion.
 - **CI gaps:** GitHub Actions (`.github/workflows/checks.yml`) does not run Rattle proofs, `scripts/readme-assets.py --check`, `scripts/mcp-inspector.py`, `node --check src/runtime/node.mjs`, `cargo audit`, or `cargo build --locked --release`.
 - **Unverified external environments/clients:** `Claude Desktop` is unverified; `OpenCode` uses a scripted model; clean-container Arch/Ubuntu package installation in `docs/INSTALL.md` and fresh Rattle `./bootstrap.sh` (4–6 hours) were not re-run in this release pass; `cargo audit` was run offline (`--no-fetch`).
-- **Pre-publish steps (not performed automatically):** Human review, merge to `main`, Git tag `v0.2.0`, and GitHub Release publication.
+- **Remaining manual publication steps:** Create Git tag `v0.2.0` and publish the GitHub Release after this documentation-finalization PR is merged.
