@@ -60,6 +60,7 @@ ORIGIN = [
     ("examples/*/rattle-anything/*/cases.jsonl", MADE, "by `record`", MIT),
     ("examples/*/rattle-anything/*", MADE, "by `new`, `record` and `refresh`", MIT),
     ("examples/escape-string-regexp/*", COPIED, "escape-string-regexp 5.0.0, unchanged", "MIT, Sindre Sorhus"),
+    ("examples/pricing/*", OWN, "new", MIT),
     ("examples/*", OWN, "moved from the fork's demo/", MIT),
     ("licenses/rattle/*", TERMS, "Rattle and AnTT", "Apache-2.0, Anthropic"),
     ("licenses/rust-anything/*", TERMS, "Rust Anything", "MIT, Erkam Yaman"),

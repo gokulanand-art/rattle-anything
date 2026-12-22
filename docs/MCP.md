@@ -19,8 +19,8 @@ rattle-anything doctor
 | Tools | Also need |
 | --- | --- |
 | `toolchain_status`, `analyze_project`, `plan_migration`, `generate_unit`, `inspect_unit`, `write_port`, `inspect_contracts`, `set_contract`, `refresh_unit`, `inspect_recording`, `explain_gate`, `gate_history`, `inspect_evidence`, `migration_status`, `project_report` | `python3` (3.9 or newer) to read Python files |
-| `record_original`, `add_cases`, `check_original` | `python3`, or `node` (22.18 or newer) for TypeScript |
-| `compile_unit`, `replay_unit`, `search_differences`, `mutate_port`, `verify_proofs`, `run_gate`, `self_test` | x86-64 Linux, Bazelisk as `bazel`, the pinned Rattle compiler, and the native core: see [the README](../README.md#install) (without it, `self_test` still checks that edited recordings are refused, and answers `BLOCKED` for the rest) |
+| `record_original`, `add_cases`, `check_original`, `profile_workload`, `capture_cases` | `python3`, or `node` (22.18 or newer) for TypeScript (`capture_cases` is Python only) |
+| `compile_unit`, `replay_unit`, `search_differences`, `mutate_port`, `verify_proofs`, `run_gate`, `go`, `self_test` | x86-64 Linux, Bazelisk as `bazel`, the pinned Rattle compiler, and the native core: see [the README](../README.md#install) (without it, `self_test` still checks that edited recordings are refused, `go` stops where hand-written code or Rattle is needed, and the others answer `BLOCKED`) |
 
 What is missing makes a tool answer `BLOCKED`. Nothing stands in for it.
 

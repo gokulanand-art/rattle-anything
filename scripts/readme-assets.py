@@ -98,7 +98,7 @@ def architecture(theme):
     s.text(40, 180, "Rattle Anything host", 17, weight=600)
     s.text(820, 180, "Rust. Gathers evidence, and never decides", 13, "soft", anchor="end")
     s.card(40, 196, 380, 44, "MCP server", [], "blue")
-    s.text(404, 223, "25 tools, 7 prompts, resources", 13, "soft", anchor="end")
+    s.text(404, 223, f"{len(tools())} tools, {COUNTED['prompts']} prompts, resources", 13, "soft", anchor="end")
     s.card(440, 196, 380, 44, "Command line", [], "blue")
     s.text(804, 223, "26 commands", 13, "soft", anchor="end")
     cards = [("Analyze and plan", ["parses Python and TypeScript;", "says what can move, and why not"]),
@@ -163,7 +163,7 @@ def tools():
     """The tools in docs/MCP.md's table of what each needs, which a test holds to the server."""
     text = (ROOT / "docs/MCP.md").read_text()
     table = text[text.index("| Tools | Also need |"):text.index("What is missing makes a tool")]
-    found = [t for row in table.splitlines()[2:] for t in re.findall(r"`(\w+_\w+)`", row.split("|")[1] if "|" in row else "")]
+    found = [t for row in table.splitlines()[2:] for t in re.findall(r"`([a-z][a-z0-9_]*)`", row.split("|")[1] if "|" in row else "")]
     assert len(found) == len(set(found)), found
     return found
 
@@ -270,49 +270,49 @@ def snap(theme):
     return s.done()
 
 
-GROUPS = [("Find and plan", ["toolchain_status", "self_test", "analyze_project", "plan_migration"]),
-          ("Record the original", ["record_original", "add_cases", "check_original", "inspect_recording"]),
+GROUPS = [("Find and plan", ["toolchain_status", "self_test", "analyze_project", "plan_migration", "profile_workload"]),
+          ("Record the original", ["record_original", "add_cases", "check_original", "inspect_recording", "capture_cases"]),
           ("Try the port", ["compile_unit", "replay_unit", "search_differences", "mutate_port"]),
           ("Make and edit a unit", ["generate_unit", "inspect_unit", "write_port", "inspect_contracts", "set_contract", "refresh_unit"]),
-          ("Prove and decide", ["verify_proofs", "run_gate", "explain_gate"]),
+          ("Prove and decide", ["verify_proofs", "run_gate", "explain_gate", "go"]),
           ("See where it stands", ["gate_history", "inspect_evidence", "migration_status", "project_report"])]
 
 
 def mcp(theme):
     assert sorted(t for _, names in GROUPS for t in names) == sorted(tools())
     f = facts()
-    s = Svg(theme, 640, "How an agent uses Rattle Anything over MCP",
+    s = Svg(theme, 660, "How an agent uses Rattle Anything over MCP",
             "An MCP client starts the server as a child process and speaks JSON-RPC over stdio. The server offers "
-            "25 tools in six groups, 7 prompts and resources. Every tool answers in one structured form.")
+            f"{f['tools']} tools in six groups, {f['prompts']} prompts and resources. Every tool answers in one structured form.")
     s.card(24, 24, 812, 44, "MCP client with a model", [])
     s.text(820, 51, "starts the server as its own child process", 13, "soft", anchor="end")
     s.line(222, 68, 222, 128, start=True, end=True)
     s.text(234, 103, "JSON-RPC over stdin and stdout; no port is opened", 13, "soft")
-    s.box(24, 130, 812, 352)
+    s.box(24, 130, 812, 372)
     s.text(40, 158, "rattle-anything mcp --root /path/to/project", 14, weight=600, mono=True)
     s.text(40, 184, f"{f['tools']} tools", 15, weight=600)
     s.text(820, 184, f"with --read-only, the {f['read_only']} that write nothing and run no project code", 13, "soft", anchor="end")
     for i, (head, names) in enumerate(GROUPS):
         row = i // 3
-        x, y, h = 40 + i % 3 * 263, 196 + row * 110, (102, 138)[row]
+        x, y, h = 40 + i % 3 * 263, 196 + row * 130, (120, 138)[row]
         s.box(x, y, 254, h, fill="bg")
         s.rect(x + 12, y + 12, 4, 16, "aqua" if head == "Prove and decide" else "blue", 2)
         s.text(x + 24, y + 25, head, 14, weight=600)
         for j, name in enumerate(names):
             s.text(x + 14, y + 44 + j * 17, name, 12.5, "soft", mono=True)
-    s.text(40, 468, f"{f['prompts']} prompts", 14, weight=600)
-    s.text(122, 468, "for steps that need judgement", 13, "soft")
-    s.text(440, 468, "Resources", 14, weight=600)
-    s.text(518, 468, "guides, toolchain, state of each unit", 13, "soft")
-    s.line(222, 482, 222, 518, end=True)
-    s.text(234, 505, "one form of answer for every tool", 13, "soft")
-    s.box(24, 520, 812, 96)
+    s.text(40, 488, f"{f['prompts']} prompts", 14, weight=600)
+    s.text(122, 488, "for steps that need judgement", 13, "soft")
+    s.text(440, 488, "Resources", 14, weight=600)
+    s.text(518, 488, "guides, toolchain, state of each unit", 13, "soft")
+    s.line(222, 502, 222, 538, end=True)
+    s.text(234, 525, "one form of answer for every tool", 13, "soft")
+    s.box(24, 540, 812, 96)
     for x, head, lines in ((40, "status", ["SUCCESS, PARTIAL, FAILED,", "BLOCKED or UNSUPPORTED"]),
                            (303, "evidence", ["compiled, tested, proved:", "true, false, or not looked at"]),
                            (566, "next, warnings, error", ["what to call now, and what", "the status does not say"])):
-        s.text(x, 546, head, 14, weight=600, mono=True)
+        s.text(x, 566, head, 14, weight=600, mono=True)
         for i, line in enumerate(lines):
-            s.text(x, 569 + i * 18, line, 13, "soft")
+            s.text(x, 589 + i * 18, line, 13, "soft")
     return s.done()
 
 

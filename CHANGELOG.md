@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.2.0 (`productization/v0.2-developer-experience`, release candidate, not yet published)
+
+Developer usability, profiler hardening, and transparent mutation reporting:
+
+- `src/runtime/profile_python.py`: thread-safe profiling/capture state (`threading.Lock` and `(thread_id, frame_id)`
+  keys), exact `math.isnan`/`math.isinf`/`math.copysign` float encoding (fixes `-0.0`), missing-local guard before
+  capturing arguments, and atomic `<pid>.json` writes via `.tmp` + `os.replace`.
+- `src/workload.rs`: 64 MiB cap before reading profiler JSON / `.cpuprofile` reports and cycle guard in
+  `merge_node::inclusive()` to prevent stack overflow on cyclic `.cpuprofile` graphs.
+- `doctor`: validates Python (`>= 3.9`) and Node (`>= 22.18`) versions, reports explicit `capabilities`, and points
+  to `docs/INSTALL.md` when Rattle or the native core is unavailable.
+- `go`: tracks `newly_generated` at top level (preserving `evidence` keys), warns loudly when refreshing stale or
+  edited generated files or re-recording over `untrusted_recording`, and exposes structured `mutation` survivors and
+  `mutation_summary` instead of hiding surviving faults.
+- Added reproducible Python migration example in `examples/pricing/` (`shipping_fee`, `quote_summary`, workload,
+  reference port `shipping_fee.rt`, `contracts.json`, and `README.md`; verified end-to-end on a native host with
+  pinned Rattle `3237c149` after using `pos N` contract literals and fixing `open_goal()` underscore handling;
+  `quote_summary` remains replay-only and no generated unit is committed).
+- Added developer guides: `docs/INSTALL.md`, `docs/QUICKSTART.md`, `docs/TUTORIAL_PYTHON.md`,
+  `docs/TROUBLESHOOTING.md`, and `docs/MUTATION_ANALYSIS.md`.
+
 ## 0.1.0-rc1 (not released)
 
 The first version of RATTLE ANYTHING as a repository of its own.

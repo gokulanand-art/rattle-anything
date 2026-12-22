@@ -45,7 +45,7 @@ prompts = ask("prompts/list")["prompts"]
 resources = ask("resources/list")["resources"]
 templates = ask("resources/templates/list")["resourceTemplates"]
 print(f"  {len(tools)} tools, {len(prompts)} prompts, {len(resources)} resources, {len(templates)} templates")
-assert (len(tools), len(prompts), len(templates)) == (25, 7, 8)
+assert (len(tools), len(prompts), len(templates)) == (28, 7, 8)
 assert all(t["inputSchema"]["additionalProperties"] is False and t["outputSchema"] for t in tools.values())
 reading = {t["name"] for t in ask("tools/list", options_of_server=["--read-only"])["tools"]}
 print(f"  --read-only leaves {len(reading)} tools")

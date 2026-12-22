@@ -1,6 +1,6 @@
 {
   "schema": "rattle-anything/native-ci@1",
-  "commit": "5720343db11f3e3c73e7d14294d14dbd69382152",
+  "commit": "98860b11f30e9e7be7c030283024ce958c9348ce",
   "clean": true,
   "machine": "Linux x86_64, 24 CPUs",
   "native_core": "built with proofs; 432 gate verdicts checked on the built program",
@@ -33,7 +33,7 @@
       "implementation_sha256": "a9f0fa0a857685ea93932c381771199192ca9077ac6c8d45798996b5640a687d",
       "sources_sha256": "fc8442a853401472a5f82b7e6d77357b124127d7df14777881940b15bbcf951e",
       "behavior": "200/200 recorded cases match the proved executable",
-      "held_out": "100/100 inputs that were not recorded match the original (seed 1755627696518490)",
+      "held_out": "99/99 inputs that were not recorded match the original (seed 1755797324013130)",
       "refused_trivial_bodies": [
         {
           "function": "clamp",
@@ -102,7 +102,7 @@
       "implementation_sha256": "a6240d9ce2e97d6ce05b03e01ff7d0bd9d0649b2a29b367e5abcd369b174a1ba",
       "sources_sha256": "f988431c7d501aa04bb870c19bbf457323f84cfe9ccda7a3cde57e513ab670a2",
       "behavior": "200/200 recorded cases match the proved executable",
-      "held_out": "98/98 inputs that were not recorded match the original (seed 1755627726963368)",
+      "held_out": "100/100 inputs that were not recorded match the original (seed 1755797341832870)",
       "refused_trivial_bodies": [
         {
           "function": "middle",
@@ -140,19 +140,19 @@
     {
       "unit": "quote_csv_field_rt",
       "behavior": "200/200 recorded cases match a program that no proof covers",
-      "held_out": "83/83 inputs that were not recorded match the original (seed 1755627665497516)",
+      "held_out": "72/72 inputs that were not recorded match the original (seed 1755797305307317)",
       "proof": "none"
     },
     {
       "unit": "text_rt",
       "behavior": "600/600 recorded cases match a program that no proof covers",
-      "held_out": "207/207 inputs that were not recorded match the original (seed 1755627665673655)",
+      "held_out": "222/222 inputs that were not recorded match the original (seed 1755797305484549)",
       "proof": "none"
     },
     {
       "unit": "escape_rt",
       "behavior": "203/203 recorded cases match a program that no proof covers",
-      "held_out": "70/70 inputs that were not recorded match the original (seed 1755627665875849)",
+      "held_out": "71/71 inputs that were not recorded match the original (seed 1755797305678078)",
       "proof": "none"
     }
   ],

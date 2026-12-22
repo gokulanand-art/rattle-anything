@@ -77,15 +77,20 @@ benchmarks/src/rust/sieve_sum.rs	own	new	MIT, Gokulanand	13	0	0
 benchmarks/src/rust/startup.rs	own	new	MIT, Gokulanand	0	0	0
 docs/EXECUTION_ADAPTER_DESIGN.md	own	new	MIT, Gokulanand	-	-	-
 docs/HANDWRITTEN_MCP_EXPERIMENT.md	own	new	MIT, Gokulanand	-	-	-
+docs/INSTALL.md	own	new	MIT, Gokulanand	-	-	-
 docs/KNOWN_LIMITATIONS.md	own	new	MIT, Gokulanand	-	-	-
 docs/MCP.md	own	new	MIT, Gokulanand	225	0	0
 docs/MCP_CAPABILITY_MATRIX.md	own	new	MIT, Gokulanand	47	0	0
 docs/MCP_REFERENCE_ANALYSIS.md	own	new	MIT, Gokulanand	92	0	0
 docs/MIGRATION_ORCHESTRATION_DESIGN.md	own	new	MIT, Gokulanand	-	-	-
+docs/MUTATION_ANALYSIS.md	own	new	MIT, Gokulanand	-	-	-
+docs/QUICKSTART.md	own	new	MIT, Gokulanand	-	-	-
 docs/RELEASE_READINESS.md	own	new	MIT, Gokulanand	-	-	-
 docs/REMEDIATION_AUDIT.md	own	new	MIT, Gokulanand	-	-	-
 docs/RUST_ANYTHING_COMPARISON_2026.md	own	new	MIT, Gokulanand	-	-	-
 docs/SECURITY_REVIEW.md	own	new	MIT, Gokulanand	-	-	-
+docs/TROUBLESHOOTING.md	own	new	MIT, Gokulanand	-	-	-
+docs/TUTORIAL_PYTHON.md	own	new	MIT, Gokulanand	-	-	-
 docs/VERIFICATION_EVIDENCE.md	own	new	MIT, Gokulanand	-	-	-
 docs/WHOLE_APPLICATION_ROADMAP.md	own	new	MIT, Gokulanand	-	-	-
 docs/WORKLOAD_PROFILING_DESIGN.md	own	new	MIT, Gokulanand	-	-	-
@@ -125,6 +130,11 @@ examples/escape-string-regexp/rattle-anything/escape_rt/rattle-anything.json	own
 examples/escape-string-regexp/rattle-anything/escape_rt/recorded-from.json	generated	by `new`, `record` and `refresh`	MIT, Gokulanand	5	0	0
 examples/escape-string-regexp/rattle-anything/escape_rt/src/main.rs	generated	by `new`, `record` and `refresh`	MIT, Gokulanand	33	10	16
 examples/escape-string-regexp/rattle-anything/escape_rt/src/port.rt	adapted	a port of index.js of escape-string-regexp 5.0.0	MIT, Sindre Sorhus and Gokulanand	7	1	4
+examples/pricing/README.md	own	new	MIT, Gokulanand	-	-	-
+examples/pricing/contracts.json	own	new	MIT, Gokulanand	-	-	-
+examples/pricing/pricing.py	own	new	MIT, Gokulanand	-	-	-
+examples/pricing/shipping_fee.rt	own	new	MIT, Gokulanand	-	-	-
+examples/pricing/workload.py	own	new	MIT, Gokulanand	-	-	-
 examples/python/rattle-anything/clamp_rt/.bazelversion	generated	by `new`, `record` and `refresh`	MIT, Gokulanand	0	0	0
 examples/python/rattle-anything/clamp_rt/.gitignore	generated	by `new`, `record` and `refresh`	MIT, Gokulanand	0	0	0
 examples/python/rattle-anything/clamp_rt/MODULE.bazel	generated	by `new`, `record` and `refresh`	MIT, Gokulanand	2	0	2

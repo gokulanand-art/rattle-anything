@@ -19,7 +19,7 @@
 <rect x="40" y="196" width="380" height="44" rx="8" fill="#0d1117" stroke="#30363d"/>
 <rect x="52" y="210" width="4" height="16" rx="2" fill="#338ced"/>
 <text x="64" y="223" font-size="15" font-weight="600" fill="#efefef" text-anchor="start">MCP server</text>
-<text x="404" y="223" font-size="13" font-weight="400" fill="#9aa4af" text-anchor="end">25 tools, 7 prompts, resources</text>
+<text x="404" y="223" font-size="13" font-weight="400" fill="#9aa4af" text-anchor="end">28 tools, 7 prompts, resources</text>
 <rect x="440" y="196" width="380" height="44" rx="8" fill="#0d1117" stroke="#30363d"/>
 <rect x="452" y="210" width="4" height="16" rx="2" fill="#338ced"/>
 <text x="464" y="223" font-size="15" font-weight="600" fill="#efefef" text-anchor="start">Command line</text>

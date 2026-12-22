@@ -14,6 +14,7 @@ ensures inside { low ≤ℤ n → n ≤ℤ high → result ≡ n }
 ```
 
 - `≤ℤ` and `<ℤ` compare integers, `≡` is equality, and `A → B` reads "if A then B". `P → Q → R` needs both.
+- Write integer constants at `ℤ` with `pos N` (for example, `pos 0`, `pos 1000`), not bare numerals.
 - Cover every case of the original, with one clause for each. Say what the result **is**, not only its range.
 - A clause has to mention `result`, stand on one line, and hold no brace, comment or `?`.
 - Trivial bodies (a constant, or an argument handed back) are tried under each contract. If one meets it, the

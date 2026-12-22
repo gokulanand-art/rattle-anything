@@ -149,13 +149,32 @@ pub(crate) fn step(outcome: &StepOutcome, code: &'static str) -> Result<Answer> 
     Ok(answer)
 }
 
+fn parse_major_minor(text: &str) -> Option<(u32, u32)> {
+    let version = text.split_whitespace().last()?;
+    let mut parts = version.trim_start_matches('v').split('.');
+    let major = parts.next()?.parse().ok()?;
+    let minor = parts.next()?.parse().ok()?;
+    Some((major, minor))
+}
+
 pub fn doctor() -> Result<Answer> {
     let tc = toolchain::discover();
-    let runtimes: Map<String, Value> =
-        [("python", Language::Python), ("node", Language::TypeScript)]
-            .into_iter()
-            .map(|(name, language)| (name.to_string(), json!(original::runtime(language).ok())))
-            .collect();
+    let py = original::runtime(Language::Python).ok();
+    let node = original::runtime(Language::TypeScript).ok();
+    let py_ok = py
+        .as_deref()
+        .and_then(parse_major_minor)
+        .is_some_and(|v| v >= (3, 9));
+    let node_ok = node
+        .as_deref()
+        .and_then(parse_major_minor)
+        .is_some_and(|v| v >= (22, 18));
+    let runtimes: Map<String, Value> = [
+        ("python".to_string(), json!(py)),
+        ("node".to_string(), json!(node)),
+    ]
+    .into_iter()
+    .collect();
     let unpinned = match &tc.checkout {
         Some(checkout) if tc.has_rattle() => proof::identify(checkout).unpinned(),
         _ => None,
@@ -169,10 +188,35 @@ pub fn doctor() -> Result<Answer> {
     }
     let complete = tc.missing_fixes().is_empty() && tc.core.is_some();
     let provable = complete && (unpinned.is_none() || tc.allow_unpinned);
+    let mut warnings = Vec::new();
+    if let Some(ver) = &py
+        && !py_ok
+    {
+        warnings.push(format!(
+            "{ver} is older than Python 3.9; upgrade Python for full compatibility"
+        ));
+    }
+    if let Some(ver) = &node
+        && !node_ok
+    {
+        warnings.push(format!(
+            "{ver} is older than Node 22.18; TypeScript recording/profiling needs Node 22.18 or newer"
+        ));
+    }
+    let capabilities = json!({
+        "analyze_and_plan": true,
+        "record_python": py_ok,
+        "record_typescript": node_ok,
+        "profile_python": py_ok,
+        "profile_node": node_ok,
+        "capture_python": py_ok,
+        "compile_unproved": tc.rattle.is_some() && tc.checkout.is_some() && tc.std_rti_missing.is_empty(),
+        "prove_and_gate": provable,
+    });
     let json = json!({
         "schema": "rattle-anything/doctor@1", "complete": provable, "toolchain": tc,
         "pinned": complete.then_some(unpinned.is_none()), "unpinned_reason": unpinned,
-        "runtimes": runtimes, "missing": tc.missing_fixes(),
+        "runtimes": runtimes, "capabilities": capabilities, "missing": tc.missing_fixes(),
     });
     let (verdict, summary) = if provable {
         (
@@ -190,12 +234,19 @@ pub fn doctor() -> Result<Answer> {
             "a part of the Rattle toolchain is missing: nothing can be compiled or proved",
         )
     };
+    if !provable {
+        text.push_str("install:     see docs/INSTALL.md (Arch Linux and Ubuntu instructions)\n");
+    }
     let mut answer = Answer::new(verdict, summary, json, text);
     answer.code = (!provable).then_some("toolchain_missing");
-    if let Some(reason) = unpinned {
-        answer.text.push_str(&format!("not pinned: {reason}\n"));
-        answer.warnings.push(reason);
+    for warning in &warnings {
+        answer.text.push_str(&format!("warning:     {warning}\n"));
     }
+    if let Some(reason) = unpinned {
+        answer.text.push_str(&format!("not pinned:  {reason}\n"));
+        warnings.push(reason);
+    }
+    answer.warnings = warnings;
     Ok(answer)
 }
 
@@ -1286,6 +1337,7 @@ pub fn go(path: &Path, options: &GoOptions) -> Result<Answer> {
     let mut any_failed = false;
     let mut any_blocked = false;
     let mut generation_failed = false;
+    let mut newly_generated = 0usize;
     fn set_failure(
         failure: &mut Option<(Verdict, &'static str)>,
         verdict: Verdict,
@@ -1362,6 +1414,8 @@ pub fn go(path: &Path, options: &GoOptions) -> Result<Answer> {
                     &mut any_blocked,
                 );
                 generation_failed = true;
+            } else {
+                newly_generated += 1;
             }
         }
     }
@@ -1381,6 +1435,7 @@ pub fn go(path: &Path, options: &GoOptions) -> Result<Answer> {
     let mut units_out = Vec::new();
     let (mut generated, mut recorded, mut compiled, mut tested, mut mutated, mut proved) =
         (0usize, 0usize, 0usize, 0usize, 0usize, 0usize);
+    let (mut mutated_survived_units, mut mutated_survived_total) = (0usize, 0usize);
     let mut all_complete = !generation_failed;
     let mut any_pending = false;
     for unit_dir in &unit_dirs {
@@ -1413,6 +1468,10 @@ pub fn go(path: &Path, options: &GoOptions) -> Result<Answer> {
         if unit.is_bound() {
             match proof::layout_problems(unit_dir, &unit) {
                 Ok(problems) if !problems.is_empty() => {
+                    warnings.push(format!(
+                        "generated files in {crate_name} differed from manifest and were refreshed ({}); any manual edits to generated files were replaced",
+                        problems.join("; ")
+                    ));
                     job::stage(&format!("refreshing {crate_name}"));
                     match refresh(unit_dir) {
                         Ok(answer) => {
@@ -1487,7 +1546,12 @@ pub fn go(path: &Path, options: &GoOptions) -> Result<Answer> {
             }
         }
         let mut trusted = recording::trusted(unit_dir, &unit);
-        if trusted.is_err() {
+        if let Err(err) = &trusted {
+            if class(err).1 == "untrusted_recording" {
+                warnings.push(format!(
+                    "previous recording in {crate_name} was untrusted and is being re-recorded: {err:#}"
+                ));
+            }
             job::stage(&format!("recording {crate_name}"));
             let recorded_at = record(unit_dir, &recording::Options::default())?;
             note(
@@ -1599,7 +1663,38 @@ pub fn go(path: &Path, options: &GoOptions) -> Result<Answer> {
                         &mutations,
                         &mut warnings,
                     );
+                    let not_noticed = mutations.json["not_noticed"].as_u64().unwrap_or(0) as usize;
+                    let noticed = mutations.json["noticed"].as_u64().unwrap_or(0) as usize;
+                    let not_compiled =
+                        mutations.json["not_compiled"].as_u64().unwrap_or(0) as usize;
+                    let known_faults =
+                        mutations.json["known_faults"].as_u64().unwrap_or(0) as usize;
+                    let tried = mutations.json["tried"].as_u64().unwrap_or(0) as usize;
+                    let survivors: Vec<Value> = mutations.json["faults"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter(|f| f["cases"] == "not noticed")
+                        .take(5)
+                        .cloned()
+                        .collect();
+                    if not_noticed > 0 {
+                        mutated_survived_units += 1;
+                        mutated_survived_total += not_noticed;
+                        warnings.push(format!(
+                            "{not_noticed} mutation(s) survived in {crate_name}; review recorded cases/contracts (some may be equivalent mutants)"
+                        ));
+                    }
                     unit_evidence["mutated"] = json!(mutations.verdict);
+                    unit_evidence["mutation"] = json!({
+                        "status": mutations.verdict,
+                        "noticed": noticed,
+                        "not_noticed": not_noticed,
+                        "not_compiled": not_compiled,
+                        "known_faults": known_faults,
+                        "tried": tried,
+                        "survivors": survivors,
+                    });
                     mutated += 1;
                 }
                 Err(e) => {
@@ -1755,6 +1850,12 @@ pub fn go(path: &Path, options: &GoOptions) -> Result<Answer> {
             "tested": tested, "mutated": mutated, "proved": proved,
             "complete_verified": complete,
         },
+        "newly_generated": newly_generated,
+        "mutation_summary": options.mutate.then(|| json!({
+            "units_mutated": mutated,
+            "units_with_survivors": mutated_survived_units,
+            "surviving_faults": mutated_survived_total,
+        })),
         "report": markdown,
     });
     let mut answer = Answer::new(verdict, summary.clone(), json, summary + "\n");
@@ -1804,5 +1905,13 @@ mod lock_tests {
         assert!(open_lock_file(&dir).is_err());
 
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn parse_major_minor_reads_python_and_node_versions() {
+        assert_eq!(parse_major_minor("Python 3.14.4"), Some((3, 14)));
+        assert_eq!(parse_major_minor("Node 22.18.0"), Some((22, 18)));
+        assert_eq!(parse_major_minor("v22.18.0"), Some((22, 18)));
+        assert_eq!(parse_major_minor("missing"), None);
     }
 }

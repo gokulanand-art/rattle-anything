@@ -32,7 +32,7 @@ This document keeps **every category of evidence strictly separate**. Checks tha
 
 ## 3. Historical Pre-Remediation Native Evidence (Baseline Repository Only)
 
-The repository preserves earlier native Rattle/AnTT results in [reports/native-ci/](file:///home/administrator/Projects/rattle-anything-clean/reports/native-ci/README.md):
+The repository preserves earlier native Rattle/AnTT results in [reports/native-ci/](../reports/native-ci/README.md):
 - `results.json` — commit `5720343d`, clean checkout, empty proof cache: 432 decision vectors, 2 proved units (`clamp_rt`, `middle_rt`), 3 replayed-only units, 7/7 planted faults refused.
 - `working-tree-20261220.json` — uncommitted working tree on top of `2557cde5` (`"clean": false`): same outcomes.
 

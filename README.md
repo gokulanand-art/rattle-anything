@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://github.com/gokulanand-art/rattle-anything/actions/workflows/checks.yml"><img alt="Checks" src="https://github.com/gokulanand-art/rattle-anything/actions/workflows/checks.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-d9531e?labelColor=23272e"></a>
-  <a href="CHANGELOG.md"><img alt="Status: 0.1.0-rc1, experimental" src="https://img.shields.io/badge/status-0.1.0--rc1%2C%20experimental-d9531e?labelColor=23272e"></a>
+  <a href="CHANGELOG.md"><img alt="Status: 0.2.0 unreleased, experimental" src="https://img.shields.io/badge/status-0.2.0%20unreleased%2C%20experimental-d9531e?labelColor=23272e"></a>
   <a href="Cargo.toml"><img alt="Rust 1.97 or newer" src="https://img.shields.io/badge/rust-1.97%2B-d9531e?labelColor=23272e"></a>
   <a href="docs/MCP.md"><img alt="MCP server with 28 tools" src="https://img.shields.io/badge/MCP-28%20tools-d9531e?labelColor=23272e"></a>
 </p>
@@ -26,7 +26,7 @@ tried, and its **contract is proved** for every input.
 > proved, and every other example is tested only. A port is a program of its own, which Python or Node cannot call yet.
 > There is no sandbox.
 
-[Install](#install) · [Try it](#try-it) · [Move a function](#move-a-function) · [Use it with an agent](#use-it-with-an-agent) · [Results](#results) · [Benchmarks](#benchmarks) · [Security](#security)
+[Install](#install) · [Quick Start](docs/QUICKSTART.md) · [Try it](#try-it) · [Python tutorial](docs/TUTORIAL_PYTHON.md) · [Move a function](#move-a-function) · [Use it with an agent](#use-it-with-an-agent) · [Results](#results) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Security](#security)
 
 ## Install
 
@@ -38,7 +38,9 @@ rattle-anything doctor
 ```
 
 This needs Rust 1.97 or newer, and is enough to analyze, plan, generate and record. For the originals you need Python 3.9
-or newer, or Node 22.18 or newer. `doctor` says what is missing for the rest.
+or newer, or Node 22.18 or newer. `doctor` reports Python/Node version checks, available `capabilities`, and what is
+missing for the rest. See [docs/INSTALL.md](docs/INSTALL.md) for Arch Linux and Ubuntu setup, and
+[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) for recovery steps.
 
 <details>
 <summary><b>Add Rattle, to compile, test and prove ports</b></summary>
@@ -187,7 +189,7 @@ and [orchestration design](docs/MIGRATION_ORCHESTRATION_DESIGN.md) have the limi
 
 | Evidence | What there is |
 | --- | --- |
-| Tested | 149 Rust tests (including workload profiling, capture, and orchestration with a stand-in toolchain), and `scripts/mcp-client.py` calls all 28 MCP tools without a Rattle compiler (run locally on 21 December 2026); CI runs the same suite |
+| Tested | 151 Rust tests (including workload profiling, capture, and orchestration with a stand-in toolchain), and `scripts/mcp-client.py` calls all 28 MCP tools without a Rattle compiler (run locally on 21 December 2026); CI runs the same suite |
 | Orchestrated | `go` reached `complete_verified` on `clamp_rt` with the pinned Rattle compiler, including `--mutate`, on this host on 21 December 2026 |
 | MCP client | `scripts/mcp-client.py` called all 28 tools with the pinned Rattle compiler (and without it); the real run refused a planted fault (21 December 2026) |
 | Proved | 2 functions, and 7 of 7 planted faults refused, [on a local machine](reports/native-ci/README.md) with the real compiler |
@@ -205,6 +207,9 @@ and [orchestration design](docs/MIGRATION_ORCHESTRATION_DESIGN.md) have the limi
 | [`quote_csv_field_rt`](examples/python/rattle-anything/quote_csv_field_rt) | Python | tested, no proof |
 | [`text_rt`](examples/typescript/rattle-anything/text_rt) | TypeScript, three functions | tested, no proof |
 | [`escape_rt`](examples/escape-string-regexp/rattle-anything/escape_rt) | escape-string-regexp 5.0.0 from npm | tested, no proof |
+| [`pricing`](examples/pricing/README.md) | Python (`shipping_fee`, `quote_summary`) | reproducible v0.2 tutorial; `shipping_fee` verified end-to-end (compiled, replayed, mutated, proved, gated) on a host with pinned Rattle (`quote_summary` is replay-only; no generated unit is committed) |
+
+See [docs/MUTATION_ANALYSIS.md](docs/MUTATION_ANALYSIS.md) for why 2 of 3 `clamp_rt` faults survived (equivalent mutants).
 
 Each of these was planted in a copy of `clamp_rt`, and refused with the real compiler for the reason that was planted:
 another program in the place of the proved one, an endless loop, a panic, a constant, a missing case, swapped bounds,
