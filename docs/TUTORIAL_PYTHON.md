@@ -2,7 +2,7 @@
 
 This tutorial walks an independent developer through every stage of migrating `shipping_fee(weight_grams: int, express: bool) -> int` from [examples/pricing/pricing.py](../examples/pricing/pricing.py) into Rattle.
 
-> **Verification note:** Static analysis, Python execution, workload profiling, and input capture were verified with Python `3.14.4`. Steps requiring `cargo`, Bazel, and the real Rattle compiler must be executed on a host with the pinned toolchain (`3237c149`).
+> **Verification note:** Verified end-to-end (steps 1–5 including `compile`, `replay`, `mutate` 9/9 noticed, `verify`, `gate` `complete verified: true`, `report`, and `go` for `shipping_fee`) on a native Linux host at `efbeb79` with Python `3.14.9`, Bazel `9.3.1`, and pinned Rattle (`3237c149`). `quote_summary` remains replay-only (returns `str`), and no generated `rattle-anything/` unit is committed inside `examples/pricing/`. Proofs establish conformance to the written contract under Rattle's trusted base, not intent equivalence, unbounded Python integers, or stack/memory exhaustion.
 
 ## Step 1 — Check Your Environment
 

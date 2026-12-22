@@ -2,7 +2,7 @@
 
 A self-contained example demonstrating the full v0.2 developer workflow on a pure Python function (`pricing.py`), from profiling and real-input capture through compilation, replay, mutation testing, contract proof, and gating.
 
-> **Honest verification status:** `pricing.py` and `workload.py` were executed directly with Python `3.14.4` (`analyze/python.py`, `runtime/python.py`, `runtime/profile_python.py`). **Rattle compilation, replay, mutation testing, AnTT proof verification, and `gate` for `shipping_fee.rt` are NOT yet verified in this Snap environment** — run steps 6–9 on a host with `cargo` and the pinned Rattle toolchain (`3237c149`).
+> **Verification status:** Verified end-to-end on a native Linux host at `efbeb79` with pinned Rattle (`3237c149`) and Bazel `9.3.1`: `analyze`, `profile`, `new`, `record` (200 cases), `capture` (13 calls / 13 distinct inputs, 201 total), `contract` (`pos N` syntax), `refresh`, `compile`, `replay`, `mutate` (9/9 noticed), `verify`, `gate` (`complete verified: true`), `report`, and `go` for `shipping_fee`. `quote_summary` remains replay-only (returns `str`), and no generated `rattle-anything/` unit is committed here. Proofs establish conformance to the written contract under Rattle's trusted base, not intent equivalence, unbounded Python integers, or stack/memory exhaustion.
 
 ## Files
 
@@ -61,7 +61,7 @@ rattle-anything report .
 
 - `analyze`: `shipping_fee` classified as `prove`; `quote_summary` classified as `replay`.
 - `profile`: ranks `shipping_fee` ahead of `quote_summary` (when run ≥ 300 ms and share ≥ 5%), warning that times measure the original only.
-- `capture`: captures all 11 `shipping_fee` test calls from `workload.py`, deduplicates, and asks the original again so `recorded-from.json` stays valid.
+- `capture`: captures all 13 `shipping_fee` calls from `workload.py` (11 direct plus 2 via `quote_summary`), deduplicates, and asks the original again so `recorded-from.json` stays valid.
 - `gate` (with pinned Rattle + native core): `status: PASSED`, `complete_verified: true`, proving `port/src/lib.rt` against all 5 clauses and refusing trivial bodies on the exact hashed executable.
 - Without Rattle: steps 7–9 return `BLOCKED` (`toolchain_missing`) rather than faking a pass.
 

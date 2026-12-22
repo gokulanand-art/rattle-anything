@@ -275,32 +275,32 @@ Every finding below is mapped directly to its code path, reproduction, impact, s
 
 | ID | Summary | Final Status |
 | --- | --- | --- |
-| SEC-01 | `job::unlinked()` recurses into in-root symlinked dirs (cycle-safe) | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
-| SEC-02 | Tightened `bazel-*` symlink exemption to exact Bazel link names | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
-| SEC-03 | Dedicated `.rattle-anything.lock` with `O_NOFOLLOW` replaces manifest-inode `flock` | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
-| SEC-04 | Hardened default MCP `roots()` against system/shared dirs | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
-| SEC-05 | Cancel-safe bounded MCP tool concurrency (`MAX_CONCURRENT_TOOLS = 4`) | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
-| SEC-06 | Upper bounds on `cases`, `unseen_inputs`, `limit`, and `read_inputs` (16 MiB) | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
-| SEC-07 | Explicit `job::allowed()` on `project/` resources + symlink check in `scaffold::refresh()` | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
+| SEC-01 | `job::unlinked()` recurses into in-root symlinked dirs (cycle-safe) | FIXED AND VERIFIED (host `cargo test` + `native-ci.sh`, `efbeb79`) |
+| SEC-02 | Tightened `bazel-*` symlink exemption to exact Bazel link names | FIXED AND VERIFIED (host `cargo test` + `native-ci.sh`, `efbeb79`) |
+| SEC-03 | Dedicated `.rattle-anything.lock` with `O_NOFOLLOW` replaces manifest-inode `flock` | FIXED AND VERIFIED (host `cargo test` + `native-ci.sh`, `efbeb79`) |
+| SEC-04 | Hardened default MCP `roots()` against system/shared dirs | FIXED AND VERIFIED (host `cargo test` + `native-ci.sh`, `efbeb79`) |
+| SEC-05 | Cancel-safe bounded MCP tool concurrency (`MAX_CONCURRENT_TOOLS = 4`) | FIXED AND VERIFIED (host `cargo test` + `native-ci.sh`, `efbeb79`) |
+| SEC-06 | Upper bounds on `cases`, `unseen_inputs`, `limit`, and `read_inputs` (16 MiB) | FIXED AND VERIFIED (host `cargo test` + `native-ci.sh`, `efbeb79`) |
+| SEC-07 | Explicit `job::allowed()` on `project/` resources + symlink check in `scaffold::refresh()` | FIXED AND VERIFIED (host `cargo test` + `native-ci.sh`, `efbeb79`) |
 | SEC-08 | `kill_group()` guarded with `id > 1`; `setsid()` escape remains accepted OS limit | ACCEPTED LIMITATION |
-| SEC-09 | Broadened `secret_in()` env-var patterns + pure testable `secret_in_vars()` | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
-| COR-01 | Special float `{"$num": ...}` decoded/encoded in `python.py` & `node.mjs` | FIXED AND TESTED (Python); Node pending host `node` |
+| SEC-09 | Broadened `secret_in()` env-var patterns + pure testable `secret_in_vars()` | FIXED AND VERIFIED (host `cargo test` + `native-ci.sh`, `efbeb79`) |
+| COR-01 | Special float `{"$num": ...}` decoded/encoded in `python.py` & `node.mjs` | FIXED AND TESTED (Python + Node `26.8.1` via `cargo test`, `efbeb79`) |
 | COR-02 | Replaced `"-packages"` substring filter with `site` + exact component checks | FIXED AND TESTED |
-| COR-03 | Structured `has_big_int()` replaces substring check on `to_string()` | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
-| COR-04 | Stricter `clause_problem()` (comments, `;`, control chars, `true`, exact `result`) | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
-| COR-05 | `BatchResult::Fatal` prevents per-line timeout/missing-driver amplification | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
-| COR-06 | `shrink()`/`size()` reuse `replay::float_of()` & `replay::float_json()` | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
-| COR-07 | `original::run_within()` propagates malformed JSON errors instead of dropping lines | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
-| COR-08 | `python.py` re-raises `SystemExit`; `node.mjs` uses strict `snapshot()` (tuple/undefined coercion documented) | FIXED AND TESTED (Python); Node pending host `node` |
-| COR-09 | Missing `MODULE.bazel` flagged & atomic write for `proof-evidence.json`; deleting stale evidence on `Blocked` confirmed intentional by `tests/gate.rs:326` | FIXED, REAL TOOLCHAIN VALIDATION PENDING (deletion sub-item: NOT REPRODUCED / intentional design) |
-| REL-01 | `compile_dev()` checks `layout_problems()` on bound units | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
-| REL-02 | Invalid explicit `RATTLE_ANYTHING_BAZEL_BIN` / `ANTT` fail loud | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
-| REL-03 | `status` / `report` return `PARTIAL` for 0 units | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
-| REL-04 | Corrected MCP `destructiveHint` / `idempotentHint` annotations | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
+| COR-03 | Structured `has_big_int()` replaces substring check on `to_string()` | FIXED AND VERIFIED (host `cargo test` + `native-ci.sh`, `efbeb79`) |
+| COR-04 | Stricter `clause_problem()` (comments, `;`, control chars, `true`, exact `result`) | FIXED AND VERIFIED (host `cargo test` + `native-ci.sh`, `efbeb79`) |
+| COR-05 | `BatchResult::Fatal` prevents per-line timeout/missing-driver amplification | FIXED AND VERIFIED (host `cargo test` + `native-ci.sh`, `efbeb79`) |
+| COR-06 | `shrink()`/`size()` reuse `replay::float_of()` & `replay::float_json()` | FIXED AND VERIFIED (host `cargo test` + `native-ci.sh`, `efbeb79`) |
+| COR-07 | `original::run_within()` propagates malformed JSON errors instead of dropping lines | FIXED AND VERIFIED (host `cargo test` + `native-ci.sh`, `efbeb79`) |
+| COR-08 | `python.py` re-raises `SystemExit`; `node.mjs` uses strict `snapshot()` (tuple/undefined coercion documented) | FIXED AND TESTED (Python + Node `26.8.1` via `cargo test`, `efbeb79`) |
+| COR-09 | Missing `MODULE.bazel` flagged & atomic write for `proof-evidence.json`; deleting stale evidence on `Blocked` confirmed intentional by `tests/gate.rs:326` | FIXED AND VERIFIED (host `cargo test` + `native-ci.sh`, `efbeb79`; deletion sub-item: NOT REPRODUCED / intentional design) |
+| REL-01 | `compile_dev()` checks `layout_problems()` on bound units | FIXED AND VERIFIED (host `cargo test` + `native-ci.sh`, `efbeb79`) |
+| REL-02 | Invalid explicit `RATTLE_ANYTHING_BAZEL_BIN` / `ANTT` fail loud | FIXED AND VERIFIED (host `cargo test` + `native-ci.sh`, `efbeb79`) |
+| REL-03 | `status` / `report` return `PARTIAL` for 0 units | FIXED AND VERIFIED (host `cargo test` + `native-ci.sh`, `efbeb79`) |
+| REL-04 | Corrected MCP `destructiveHint` / `idempotentHint` annotations | FIXED AND VERIFIED (host `cargo test` + `native-ci.sh`, `efbeb79`) |
 | REL-05 | Redundant `compile_dev()` in default `gate()` kept intentionally to preserve independent `compilation`/`behavior` evidence on proof failure (`tests/gate.rs:174`) | ACCEPTED LIMITATION |
-| REL-06 | Fixed Python negative int extraction & shadowing, TS `dedup` & unary `-`, Rattle reserved names | FIXED AND TESTED (Python); Rust/TS pending host `cargo` |
-| REL-07 | Fixed `mutants.rs` raw strings & bracket/string-aware `#[...]` skipping (caught `end = 2` off-by-one in Phase F) | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
-| REL-08 | Early return in `recording::add()`, streaming `util::sha256_file()`, fixed `main.rs` exit-code comment | FIXED, REAL TOOLCHAIN VALIDATION PENDING |
+| REL-06 | Fixed Python negative int extraction & shadowing, TS `dedup` & unary `-`, Rattle reserved names | FIXED AND TESTED (Python + Rust/TS via `cargo test`, `efbeb79`) |
+| REL-07 | Fixed `mutants.rs` raw strings & bracket/string-aware `#[...]` skipping (caught `end = 2` off-by-one in Phase F) | FIXED AND VERIFIED (host `cargo test` + `native-ci.sh`, `efbeb79`) |
+| REL-08 | Early return in `recording::add()`, streaming `util::sha256_file()`, fixed `main.rs` exit-code comment | FIXED AND VERIFIED (host `cargo test` + `native-ci.sh`, `efbeb79`) |
 
 ### Bugs Caught & Fixed During Phase F Diff Audit
 1. **`src/recording.rs`:** Duplicate `#[cfg(test)] mod tests` block would have failed Rust compilation (`E0428`) — removed.

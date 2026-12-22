@@ -207,7 +207,7 @@ and [orchestration design](docs/MIGRATION_ORCHESTRATION_DESIGN.md) have the limi
 | [`quote_csv_field_rt`](examples/python/rattle-anything/quote_csv_field_rt) | Python | tested, no proof |
 | [`text_rt`](examples/typescript/rattle-anything/text_rt) | TypeScript, three functions | tested, no proof |
 | [`escape_rt`](examples/escape-string-regexp/rattle-anything/escape_rt) | escape-string-regexp 5.0.0 from npm | tested, no proof |
-| [`pricing`](examples/pricing/README.md) | Python (`shipping_fee`, `quote_summary`) | reproducible v0.2 tutorial; Rattle compile/proof **pending host run** |
+| [`pricing`](examples/pricing/README.md) | Python (`shipping_fee`, `quote_summary`) | reproducible v0.2 tutorial; `shipping_fee` verified end-to-end (compiled, replayed, mutated, proved, gated) on a host with pinned Rattle (`quote_summary` is replay-only; no generated unit is committed) |
 
 See [docs/MUTATION_ANALYSIS.md](docs/MUTATION_ANALYSIS.md) for why 2 of 3 `clamp_rt` faults survived (equivalent mutants).
 
