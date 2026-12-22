@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1 (unreleased)
+## 0.2.1 (2026-12-23)
 
 Maintenance fixes from independent `v0.2.0` release smoke testing (merged via PR #4 at `9f57fa4`):
 
