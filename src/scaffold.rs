@@ -39,6 +39,9 @@ pub struct Scaffolded {
     /// As shell commands.
     #[serde(skip)]
     pub next: Vec<String>,
+    /// Non-fatal warnings about the generated scaffold (e.g. `--prove` on replay-only functions).
+    #[serde(skip)]
+    pub warnings: Vec<String>,
 }
 
 /// A name for a crate: the text made into one plain name, with `_rt` after it.
@@ -113,6 +116,21 @@ pub fn scaffold(source: &Path, options: &Options) -> Result<Scaffolded> {
     let proofs = options
         .prove
         .unwrap_or_else(|| plans.iter().all(|p| *p == Plan::Prove));
+    let warnings: Vec<String> = if options.prove == Some(true) {
+        functions
+            .iter()
+            .zip(plans.iter())
+            .filter(|(_, plan)| **plan != Plan::Prove)
+            .map(|(f, _)| {
+                format!(
+                    "`{}` is classified as replay-only; requesting proofs (`--prove` / `prove: true`) only lays out the scaffold and proves nothing (a gate requiring proofs will still fail until a contract is proved)",
+                    f.name
+                )
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
     let name = match (&options.crate_name, &options.only[..]) {
         (Some(name), _) => name.clone(),
         (None, [one]) => crate_name(one),
@@ -186,6 +204,7 @@ pub fn scaffold(source: &Path, options: &Options) -> Result<Scaffolded> {
         functions: unit.functions.into_iter().map(|f| f.name).collect(),
         refused,
         next,
+        warnings,
     })
 }
 

@@ -360,7 +360,7 @@ pub fn compile_unproved(tc: &Toolchain, crate_dir: &Path, crate_name: &str) -> S
 pub fn doctor_text(tc: &Toolchain) -> String {
     let mut lines = Vec::new();
     lines.push(format!(
-        "rattle:        {}",
+        "rattle:      {}",
         tc.rattle
             .as_ref()
             .map_or("missing".to_string(), |p| p.display().to_string())
@@ -470,7 +470,24 @@ mod tests {
     fn doctor_text_ends_with_a_newline() {
         let text = doctor_text(&Toolchain::default());
         assert!(text.ends_with('\n'), "{text:?}");
-        assert!(text.contains("rattle:"), "{text}");
+        for label in [
+            "rattle:",
+            "checkout:",
+            "bazel:",
+            "antt:",
+            "core:",
+            "std .rti:",
+        ] {
+            let line = text
+                .lines()
+                .find(|l| l.starts_with(label))
+                .unwrap_or_else(|| panic!("missing {label} in:\n{text}"));
+            let value_col = line
+                .find("0 found")
+                .or_else(|| line.find("missing"))
+                .unwrap();
+            assert_eq!(value_col, 13, "misaligned line: {line:?}");
+        }
     }
 
     #[test]

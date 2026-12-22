@@ -11,7 +11,7 @@ cd examples/pricing
 rattle-anything doctor
 ```
 
-Without Rattle, `doctor` returns `BLOCKED` and prints `capabilities` indicating that `analyze_and_plan`, `record_python`, `profile_python`, and `capture_python` are ready while `compile_unproved` and `prove_and_gate` need Rattle.
+Without Rattle, CLI `doctor` exits `1`, lists what is `missing:`, and prints `capabilities` indicating that `analyze_and_plan`, `record_python`, `profile_python`, and `capture_python` are ready while `compile_unproved` and `prove_and_gate` need Rattle (over MCP, `toolchain_status` returns `status: BLOCKED`).
 
 ## Step 2 — Analyze & Profile Before Migrating
 

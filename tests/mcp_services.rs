@@ -1492,3 +1492,39 @@ fn a_client_without_an_editor_can_do_all_of_it() {
     std::thread::sleep(Duration::from_millis(1));
     server.close();
 }
+
+#[test]
+fn generate_unit_with_prove_warns_on_every_replay_only_function() {
+    let scratch = Scratch::new();
+    let src = scratch.join("mix.py");
+    std::fs::write(
+        &src,
+        "def clamp(n: int, low: int, high: int) -> int:\n    if low > high:\n        return n\n    if n < low:\n        return low\n    if n > high:\n        return high\n    return n\n\ndef fmt_a(x: int) -> str:\n    return str(x)\n\ndef fmt_b(x: int) -> str:\n    return str(x)\n",
+    )
+    .unwrap();
+    let mut server = Server::new(&[]);
+    let res = server.call(
+        "generate_unit",
+        json!({"source": src, "name": "mix_mcp_rt", "prove": true}),
+    );
+    assert_eq!(of(&res), ("PARTIAL", ""), "{res}");
+    assert_eq!(res["evidence"]["proved"], json!(null), "{res}");
+    assert_eq!(res["evidence"]["complete_verified"], false, "{res}");
+    let warnings = res["warnings"].as_array().expect("warnings array");
+    assert_eq!(warnings.len(), 2, "{warnings:?}");
+    assert!(
+        warnings[0].as_str().unwrap().contains("fmt_a"),
+        "{warnings:?}"
+    );
+    assert!(
+        warnings[1].as_str().unwrap().contains("fmt_b"),
+        "{warnings:?}"
+    );
+    assert!(
+        warnings
+            .iter()
+            .all(|w| !w.as_str().unwrap().contains("`clamp`")),
+        "{warnings:?}"
+    );
+    server.close();
+}

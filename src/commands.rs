@@ -187,7 +187,8 @@ pub fn doctor() -> Result<Answer> {
         text.push_str(&format!("{:13}{shown}\n", format!("{name}:")));
     }
     let complete = tc.missing_fixes().is_empty() && tc.core.is_some();
-    let provable = complete && (unpinned.is_none() || tc.allow_unpinned);
+    let has_invalid_override = !tc.notes.is_empty();
+    let provable = complete && !has_invalid_override && (unpinned.is_none() || tc.allow_unpinned);
     let mut warnings = Vec::new();
     if let Some(ver) = &py
         && !py_ok
@@ -223,6 +224,16 @@ pub fn doctor() -> Result<Answer> {
             Verdict::Success,
             "units can be compiled, compared and proved here",
         )
+    } else if has_invalid_override && complete {
+        (
+            Verdict::Blocked,
+            "an explicit toolchain override is invalid; fix or unset it",
+        )
+    } else if has_invalid_override {
+        (
+            Verdict::Blocked,
+            "a part of the Rattle toolchain is missing and an explicit override is invalid",
+        )
     } else if complete {
         (
             Verdict::Blocked,
@@ -234,7 +245,12 @@ pub fn doctor() -> Result<Answer> {
             "a part of the Rattle toolchain is missing: nothing can be compiled or proved",
         )
     };
-    if !provable {
+    if has_invalid_override {
+        text.push_str(
+            "fix:         correct or unset the invalid override variable(s) listed above\n",
+        );
+    }
+    if !complete {
         text.push_str("install:     see docs/INSTALL.md (Arch Linux and Ubuntu instructions)\n");
     }
     let mut answer = Answer::new(verdict, summary, json, text);
@@ -418,6 +434,9 @@ pub fn new(source: &Path, options: &scaffold::Options) -> Result<Answer> {
     for r in &made.refused {
         text.push_str(&format!("left out {}: {}\n", r.name, r.reason));
     }
+    for w in &made.warnings {
+        text.push_str(&format!("warning: {w}\n"));
+    }
     text.push_str("\nnext:\n");
     for next in &made.next {
         text.push_str(&format!("  {next}\n"));
@@ -427,6 +446,9 @@ pub fn new(source: &Path, options: &scaffold::Options) -> Result<Answer> {
     let mut json = serde_json::to_value(&made)?;
     json["files"] = json!(code(&made.dir, &unit)?);
     json["incomplete"] = json!(open);
+    if !made.warnings.is_empty() {
+        json["warnings"] = json!(made.warnings);
+    }
     // The port is empty, so the migration is not done, however well this went.
     let summary = format!(
         "made {}; {} to be written by hand",
@@ -455,6 +477,7 @@ pub fn new(source: &Path, options: &scaffold::Options) -> Result<Answer> {
         .refused
         .iter()
         .map(|r| format!("`{}` is not in the unit: {}", r.name, r.reason))
+        .chain(made.warnings)
         .collect();
     answer.artifacts = vec![
         Artifact {
