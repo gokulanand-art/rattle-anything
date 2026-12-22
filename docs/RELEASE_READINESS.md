@@ -1,47 +1,61 @@
-# Release Readiness Assessment
+# Release Readiness Assessment (`v0.2.0` Release Candidate)
 
-> **Branch:** `remediation/security-reliability` (baseline `1257d65`)
-> **Date:** 21 December 2026
-> **Verdict:** **NOT READY TO MERGE OR RELEASE** until host Rust/Node/Rattle validation passes on this branch.
+> **Branch:** `productization/v0.2-developer-experience`
+> **Version:** `0.2.0` (release candidate, **not yet published**)
+> **Date:** 22 December 2026
+> **Verdict:** **READY FOR RELEASE REVIEW** (technical checks pass with pinned Rattle `3237c149` and Bazel `9.3.1`; not yet tagged, merged to `main`, or published).
 
-## Why It Is Blocked Right Now
+## Summary
 
-All targeted code remediations from Phases A, B, and C are implemented on `remediation/security-reliability`, and every check available inside the Snap sandbox passes (`vectors.py`, `provenance.py`, `readme-assets.py`, `py_compile`, `git diff --check`, and Python runtime/analyzer regression suites).
+All remediation items from `remediation/security-reliability` and developer-experience improvements from `productization/v0.2-developer-experience` have been built and validated on x86-64 Linux with the pinned toolchain (`cargo 1.99.1`, `rustc 1.99.1`, `node v26.8.1`, `Python 3.14.9`, Bazel `9.3.1`, Rattle `3237c1496bb7566637d2bacf51c67d8c984d4e56`, compiler SHA-256 `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`).
 
-However, this Snap environment lacks `cargo`, `rustc`, `node`, and `bazel`, so **none of the Rust or Node code modified on this branch has been compiled or tested here yet**.
+Key fixes included in `0.2.0`:
 
-## Required Host Validation Checklist (Before Merge / Tag)
+- `src/proof.rs::open_goal()` preserves underscores in snake_case function and clause names when matching Rattle's emitted goal names.
+- `examples/pricing/` and `docs/TUTORIAL_PYTHON.md` use explicit `pos N` terms for integer constants at `ℤ`.
+- `src/runtime/profile_python.py` and `src/workload.rs` harden Python profiling/capture (thread safety, exact special-float encoding, atomic writes, 64 MiB profile cap, `.cpuprofile` cycle guard).
+- `doctor` checks Python (`>= 3.9`) and Node (`>= 22.18`) versions and reports explicit `capabilities`.
+- `go` surfaces `newly_generated`, stale/untrusted overwrite warnings, and structured mutation survivors/`mutation_summary`.
+- `scripts/mcp-inspector.py` checks all 28 tools, 7 prompts, and 8 resource templates.
+- Committed example unit `.gitignore` files include `/.rattle-anything.lock` (matching `src/scaffold.rs`).
+- Documentation links across `docs/REMEDIATION_AUDIT.md`, `docs/SECURITY_REVIEW.md`, and `docs/VERIFICATION_EVIDENCE.md` use portable relative Markdown links.
 
-Run on an x86-64 Linux host with Rust ≥ 1.97, Node ≥ 22.18, Python ≥ 3.9, and the pinned Rattle checkout (`3237c1496bb7566637d2bacf51c67d8c984d4e56`):
+## Two-Step Release Evidence Process
+
+Because `scripts/native-ci.sh` records the current Git `HEAD` commit and `clean` flag in `results.json`, committing `reports/native-ci/results.json` on the same commit it validates would change the commit hash. To keep evidence exact and non-fabricated:
+
+1. Commit all code, version, and documentation changes as the **release candidate commit** (`<RC_SHA>`).
+2. Run `RATTLE_ANYTHING_RATTLE_HOME=/path/to/rattle bash scripts/native-ci.sh` on that clean `<RC_SHA>` and verify `target/native-ci/results.json` records `"commit": "<RC_SHA>"` and `"clean": true`.
+3. Copy `target/native-ci/results.json` verbatim into `reports/native-ci/results.json`, update `reports/native-ci/README.md` to name `<RC_SHA>`, and commit that evidence as a separate follow-up commit.
+
+## Validation Commands
 
 ```sh
 cargo fmt --check
-cargo clippy --locked --all-targets --all-features -- -D warnings
+cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
-cargo build --release --locked
+cargo build --locked --release
 node --check src/runtime/node.mjs
 python3 scripts/vectors.py --check
 python3 scripts/provenance.py --check
 python3 scripts/readme-assets.py --check
 python3 scripts/third-party-licenses.py > /dev/null
+cargo audit --no-fetch
 ```
 
-Then run real MCP client and native Rattle/AnTT checks:
+With pinned Rattle (`RATTLE_ANYTHING_RATTLE_HOME` and `RATTLE_ANYTHING_CORE_BIN` set):
 
 ```sh
-export RATTLE_ANYTHING_RATTLE_HOME=/path/to/rattle
-export RATTLE_ANYTHING_CORE_BIN=$PWD/native/bazel-bin/cli/rattle_anything
 scripts/mcp-clients.sh target/release/rattle-anything
 scripts/native-ci.sh
 ```
 
-## Specific Behavioral Changes to Double-Check on Host
+## Preserved Limitations & Outstanding Verification Items
 
-1. `src/proof.rs::compile_dev()` now enforces `layout_problems()` on bound units before calling Bazel (REL-01).
-2. `src/toolchain.rs::discover_from()` now fails loud on invalid explicit `RATTLE_ANYTHING_BAZEL_BIN` and `ANTT` (REL-02).
-3. `src/mcp/tools.rs` now bounds `cases` (`1..=10000`), `unseen_inputs` (`0..=5000`), `analyze`/`plan` `limit` (`1..=500`), and `history` `limit` (`1..=1000`) (SEC-06), and updates `destructiveHint`/`idempotentHint` (REL-04).
-4. `src/commands.rs::hold()` now locks `.rattle-anything.lock` with `O_NOFOLLOW` instead of `rattle-anything.json` (SEC-03).
-5. `src/job.rs::unlinked()` now recurses into in-root symlinked dirs and restricts unit-root `bazel-*` exemptions to exact Bazel link names (SEC-01, SEC-02).
-6. `src/commands.rs::status()` and `src/inspect.rs::report()` now return `PARTIAL` when 0 units exist (REL-03).
-7. `src/runtime/python.py` now re-raises `SystemExit`, decodes `{"$num": ...}`, encodes `-0.0` explicitly, and tracks `my-packages/` directories (COR-01, COR-02, COR-08).
-8. `src/analyze/mod.rs::is_name()` reserves 12 additional Rattle/contract/type words (`bool`, `i64`, `f64`, `str`, `String`, `Vec`, `Option`, `Result`, `ensures`, `requires`, `decreases`, `invariant`) (REL-06).
+- **Not a security certification / no OS sandbox:** Project code and compilers run with caller permissions; `setsid()` grandchildren can escape process-group kills; TOCTOU races exist on concurrent filesystem changes.
+- **No automatic code translation / no host FFI bridge:** Ports are hand/agent-written standalone `driver@1` binaries.
+- **Narrow proof scope:** Committed proved units cover `clamp_rt`, `middle_rt`, and the native gate-decision core. The `examples/pricing/` tutorial (`shipping_fee`) is verified end-to-end on host when generated, with `quote_summary` replay-only and no generated unit committed. No proofs exist here for loops, strings, lists, floats, recursion, or concurrency.
+- **Trusted base & human contract review:** Proofs establish conformance to the written contract under Anthropic's unaudited Rattle/AnTT research preview (`3237c149`), not intent equivalence, unbounded Python integers past `i64`, or stack/memory exhaustion.
+- **CI gaps:** GitHub Actions (`.github/workflows/checks.yml`) does not run Rattle proofs, `scripts/readme-assets.py --check`, `scripts/mcp-inspector.py`, `node --check src/runtime/node.mjs`, `cargo audit`, or `cargo build --locked --release`.
+- **Unverified external environments/clients:** `Claude Desktop` is unverified; `OpenCode` uses a scripted model; clean-container Arch/Ubuntu package installation in `docs/INSTALL.md` and fresh Rattle `./bootstrap.sh` (4–6 hours) were not re-run in this release pass; `cargo audit` was run offline (`--no-fetch`).
+- **Pre-publish steps (not performed automatically):** Human review, merge to `main`, Git tag `v0.2.0`, and GitHub Release publication.

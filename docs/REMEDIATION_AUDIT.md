@@ -18,7 +18,7 @@ Every finding below is mapped directly to its code path, reproduction, impact, s
 ## Phase A Findings — Security and Isolation
 
 ### SEC-01 — Symlinked directory traversal bypass in `job::unlinked`
-- **Affected:** [src/job.rs](file:///home/administrator/Projects/rattle-anything-clean/src/job.rs#L130-L156), `unlinked()`
+- **Affected:** [src/job.rs](../src/job.rs#L130-L156), `unlinked()`
 - **Vulnerable code:** `entry.file_type()` does not follow symlinks on Unix. When a unit contains a symlink to a directory *inside* `--root` (`kind.is_symlink()`), `allowed(&entry.path())?` succeeds and the loop does **not** recurse into it. Any symlink nested inside that directory pointing *outside* `--root` is never checked by `unlinked()`.
 - **Reproduction:** Under `--root <R>`, create `<R>/outside_unit/src/secret.rt -> /etc/hostname`, and inside `<R>/unit` symlink `port -> <R>/outside_unit`. Call `Unit::load("<R>/unit")`. `allowed("<R>/unit/port")` resolves to `<R>/outside_unit` (inside `<R>`) and returns `Ok(())`, bypassing inspection of `secret.rt`.
 - **Impact:** Partial bypass of MCP `--root` confinement for operations that walk or read unit files without re-checking every nested symlink.
@@ -27,7 +27,7 @@ Every finding below is mapped directly to its code path, reproduction, impact, s
 - **Regression tests:** `src/job.rs` unit test creating an in-root symlinked directory containing an out-of-root file symlink and a symlink cycle; verify out-of-root fails with `outside_roots` and cycles terminate safely.
 
 ### SEC-02 — Over-broad `bazel-*` symlink exemption at unit root
-- **Affected:** [src/job.rs](file:///home/administrator/Projects/rattle-anything-clean/src/job.rs#L148-L151), `unlinked()`; [src/proof.rs](file:///home/administrator/Projects/rattle-anything-clean/src/proof.rs#L297-L302), `source_files()`
+- **Affected:** [src/job.rs](../src/job.rs#L148-L151), `unlinked()`; [src/proof.rs](../src/proof.rs#L297-L302), `source_files()`
 - **Vulnerable code:** `entry.file_name().to_string_lossy().starts_with("bazel-")` exempts *any* symlink whose name begins with `bazel-` at the unit root (e.g., `bazel-evil -> /etc/passwd`).
 - **Reproduction:** Place symlink `<unit>/bazel-secret -> /etc/passwd` in a unit directory under `--root`. `unlinked()` ignores it.
 - **Impact:** Allows arbitrary unit-root symlinks matching `bazel-*` to bypass `unlinked()`. Also `inspect::unit()` calls `proof::source_files()` which similarly skips any unit-root `bazel-*` symlink.
@@ -36,7 +36,7 @@ Every finding below is mapped directly to its code path, reproduction, impact, s
 - **Regression tests:** Test that `bazel-evil -> /outside` is refused with `outside_roots` by `unlinked()` and flagged as unexpected in `source_files()`, while `bazel-bin` and `bazel-<unit_name>` continue to work.
 
 ### SEC-03 — Per-unit `flock` invalidated by atomic manifest replacement
-- **Affected:** [src/commands.rs](file:///home/administrator/Projects/rattle-anything-clean/src/commands.rs#L82-L100), `hold()`; [src/inspect.rs](file:///home/administrator/Projects/rattle-anything-clean/src/inspect.rs#L409-L416), `set_contract()`
+- **Affected:** [src/commands.rs](../src/commands.rs#L82-L100), `hold()`; [src/inspect.rs](../src/inspect.rs#L409-L416), `set_contract()`
 - **Vulnerable code:** `commands::open()` locks `dir.join("rattle-anything.json")`. `set_contract()` then overwrites `rattle-anything.json` via `util::write_atomic()` (temp file + `rename`), which replaces the inode. Process A holds a lock on the *unlinked* old inode while Process B opens and immediately locks the *new* inode during `scaffold::refresh()`.
 - **Reproduction:** Start `set_contract()` on a unit concurrently with `refresh_unit` or `run_gate`. Both can hold locks on different inodes simultaneously and race on `contract/`, `driver/`, and `probe/`.
 - **Impact:** Concurrent unit corruption, torn generated files, or races between proof verification and manifest writes.
@@ -45,7 +45,7 @@ Every finding below is mapped directly to its code path, reproduction, impact, s
 - **Regression tests:** Concurrent thread test calling `set_contract` and `open()`/lock acquisition simultaneously verifying mutual exclusion across manifest inode replacement; verify `.rattle-anything.lock` is ignored by `layout_problems()` and `inputs_sha256()` and refused if symlinked.
 
 ### SEC-04 — Unsafe MCP default root selection
-- **Affected:** [src/mcp/mod.rs](file:///home/administrator/Projects/rattle-anything-clean/src/mcp/mod.rs#L226-L248), `roots()`
+- **Affected:** [src/mcp/mod.rs](../src/mcp/mod.rs#L226-L248), `roots()`
 - **Vulnerable code:** When `--root` is omitted, `roots()` only refuses `/` (`here.parent().is_none()`) and `$HOME`. Starting the server in `/tmp`, `/etc`, `/var`, `/usr`, `/proc`, `/sys`, `/dev`, `/boot`, `/root`, or `/lib` silently opens that entire system directory to MCP tools.
 - **Reproduction:** Launch `rattle-anything mcp` with `cwd = /tmp` (or `/etc`) and no `--root`. Tools can access everything inside that directory.
 - **Impact:** Overly broad default filesystem exposure when `--root` is omitted in system or shared temp directories.
@@ -54,7 +54,7 @@ Every finding below is mapped directly to its code path, reproduction, impact, s
 - **Regression tests:** Unit test checking `roots()` refuses `/`, `$HOME`, `/tmp`, `/etc`, etc., when `named` is empty, while accepting explicit `--root` and ordinary project subdirectories.
 
 ### SEC-05 — Unbounded concurrent MCP tool calls
-- **Affected:** [src/mcp/mod.rs](file:///home/administrator/Projects/rattle-anything-clean/src/mcp/mod.rs#L169-L173), [L280-L333](file:///home/administrator/Projects/rattle-anything-clean/src/mcp/mod.rs#L280-L333), `Server::call_tool()`
+- **Affected:** [src/mcp/mod.rs](../src/mcp/mod.rs#L169-L173), [L280-L333](../src/mcp/mod.rs#L280-L333), `Server::call_tool()`
 - **Vulnerable code:** Every `call_tool` dispatches directly to `tokio::task::spawn_blocking` with no concurrency cap.
 - **Reproduction:** Send 32+ simultaneous `tools/call` requests for heavy tools (`run_gate`, `compile_unit`, `search_differences`, `mutate_port`). All execute concurrently on Tokio's blocking pool (up to 512 threads).
 - **Impact:** Local CPU, memory, disk, and Bazel-server exhaustion (DoS).
@@ -63,7 +63,7 @@ Every finding below is mapped directly to its code path, reproduction, impact, s
 - **Regression tests:** Unit test verifying queued calls wait cleanly and respect `context.ct.cancelled()` while waiting for a permit, and do not deadlock.
 
 ### SEC-06 — Unbounded `cases`, `unseen_inputs`, and `limit` MCP arguments
-- **Affected:** [src/mcp/tools.rs](file:///home/administrator/Projects/rattle-anything-clean/src/mcp/tools.rs#L72-L109), [L534-L539](file:///home/administrator/Projects/rattle-anything-clean/src/mcp/tools.rs#L534-L539), [L580](file:///home/administrator/Projects/rattle-anything-clean/src/mcp/tools.rs#L580), [L621](file:///home/administrator/Projects/rattle-anything-clean/src/mcp/tools.rs#L621)
+- **Affected:** [src/mcp/tools.rs](../src/mcp/tools.rs#L72-L109), [L534-L539](../src/mcp/tools.rs#L534-L539), [L580](../src/mcp/tools.rs#L580), [L621](../src/mcp/tools.rs#L621)
 - **Vulnerable code:** `RecordArguments.cases`, `ReplayArguments.unseen_inputs`, and `GateArguments.unseen_inputs` accept any `u32` (including `0` for `cases` and `u32::MAX` for all three).
 - **Reproduction:** Call `record_original` with `cases: 100000000` or `replay_unit` with `unseen_inputs: 4000000000`.
 - **Impact:** Unbounded memory allocation and CPU hang (DoS). Note: `cases: 0` fails later with a confusing message.
@@ -80,7 +80,7 @@ Every finding below is mapped directly to its code path, reproduction, impact, s
 - **Regression tests:** Schema and validation tests in `src/mcp/mod.rs` verifying out-of-range values are rejected with `invalid_arguments`.
 
 ### SEC-07 — Missing direct `job::allowed()` check for `project/` resources & `unlinked` symlink protection in `inspect::write` / `scaffold::refresh`
-- **Affected:** [src/resources.rs](file:///home/administrator/Projects/rattle-anything-clean/src/resources.rs#L240-L245), [src/scaffold.rs](file:///home/administrator/Projects/rattle-anything-clean/src/scaffold.rs#L210-L226), [src/commands.rs](file:///home/administrator/Projects/rattle-anything-clean/src/commands.rs#L70-L76)
+- **Affected:** [src/resources.rs](../src/resources.rs#L240-L245), [src/scaffold.rs](../src/scaffold.rs#L210-L226), [src/commands.rs](../src/commands.rs#L70-L76)
 - **Vulnerable code:**
   - `resources::read` validates `job::allowed(&path)` explicitly for `kind == "unit"`, relying implicitly on downstream `commands::status` / `inspect::report` for `kind == "project"`. Checking it explicitly at the entry point makes confinement defense-in-depth.
   - `scaffold::refresh()` calls `old.is_dir()` (which follows symlinks!) before `std::fs::remove_dir_all(&old)`. If `contract`, `driver`, or `probe` is a symlink, `refresh` should explicitly refuse symlinks via `symlink_metadata()` rather than relying on `std::fs::remove_dir_all` behavior.
@@ -90,13 +90,13 @@ Every finding below is mapped directly to its code path, reproduction, impact, s
 - **Regression tests:** Test `resources::read` rejects `project/` URI outside `--root`, and `scaffold::refresh` refuses a symlinked `driver` directory.
 
 ### SEC-08 — `original::Scratch` & `process` cancellation / orphan note (no OS sandbox)
-- **Affected:** [src/process.rs](file:///home/administrator/Projects/rattle-anything-clean/src/process.rs#L137-L145)
+- **Affected:** [src/process.rs](../src/process.rs#L137-L145)
 - **Details:** `kill_group(id)` sends `SIGKILL` to `-id`. If executed project code calls `setsid()` to escape its process group, it survives cancellation/timeout (inherent without PID namespaces/cgroups). `process::output_with_input` already closes after a 2s grace period if pipes stay open.
 - **Severity:** **Accepted Limitation (Low in trusted-code model)** — documented clearly in `docs/SECURITY_REVIEW.md` and `docs/KNOWN_LIMITATIONS.md`.
 - **Improvement:** Also guard `kill_group` against `id == 0` / `id <= 1` (`if id > 1`) as defense-in-depth so `kill(-0)` or `kill(-1)` is structurally impossible even in theory.
 
 ### SEC-09 — `secret_in` covers narrow env-var pattern and only `cases.jsonl`
-- **Affected:** [src/recording.rs](file:///home/administrator/Projects/rattle-anything-clean/src/recording.rs#L269-L284)
+- **Affected:** [src/recording.rs](../src/recording.rs#L269-L284)
 - **Details:** Only checks 6 substrings (`TOKEN`, `PASSWORD`, `SECRET`, `CREDENTIAL`, `API_KEY`, `PRIVATE_KEY`) with value length ≥ 8. Misses common names like `AUTH`, `ACCESS_KEY`, `SESSION`, `COOKIE`, `BEARER`, `DSN`, `CERT`, `PASS`, `KEY`. Also checks `json.trim_matches('"')` against raw serialized JSON text.
 - **Severity:** **Low–Medium**
 - **Remediation:** Keep the existing list and broaden safely with `ACCESS_KEY`, `AUTH_KEY`, `BEARER`, `COOKIE`, `SESSION_ID`, `DSN`, `PASSPHRASE` (keeping length ≥ 8 to avoid noisy false positives on ordinary values).
@@ -107,7 +107,7 @@ Every finding below is mapped directly to its code path, reproduction, impact, s
 ## Phase B Findings — Correctness and Evidence Integrity
 
 ### COR-01 — `{"$num": ...}` inputs are not decoded in Python or Node runtimes (**REPRODUCED**)
-- **Affected:** [src/runtime/python.py](file:///home/administrator/Projects/rattle-anything-clean/src/runtime/python.py#L53-L61), [src/runtime/node.mjs](file:///home/administrator/Projects/rattle-anything-clean/src/runtime/node.mjs#L53-L62)
+- **Affected:** [src/runtime/python.py](../src/runtime/python.py#L53-L61), [src/runtime/node.mjs](../src/runtime/node.mjs#L53-L62)
 - **Reproduced output (Python 3.14.4):**
   - `is_nan({"$num": "NaN"})` → `{"error": "must be real number, not dict", "error_type": "TypeError"}`
   - `show({"$num": "-0"})` → `{"ok": "dict"}`
@@ -117,7 +117,7 @@ Every finding below is mapped directly to its code path, reproduction, impact, s
 - **Regression tests:** Python execution test verifying `NaN`, `Infinity`, `-Infinity`, `-0.0`, and nested list variants decode to real floats in Python and round-trip cleanly. Mirror in Rust unit test in `src/original.rs` (for both Python and Node when Node is present on host).
 
 ### COR-02 — `"-packages"` substring filter drops project source files from recording digests (**REPRODUCED**)
-- **Affected:** [src/runtime/python.py](file:///home/administrator/Projects/rattle-anything-clean/src/runtime/python.py#L97-L100)
+- **Affected:** [src/runtime/python.py](../src/runtime/python.py#L97-L100)
 - **Reproduced output (Python 3.14.4):** Running `src/runtime/python.py` on `<tmp>/my-packages/main.py` importing `helper.py` produced `{"loaded": []}` — **both** `main.py` and `helper.py` were dropped from `recorded-from.json`!
 - **Impact:** Editing the original or its imported modules inside any directory containing the substring `-packages` will **not** invalidate the recording or trigger `untrusted_recording`.
 - **Severity:** **High** (Evidence integrity bypass)
@@ -128,7 +128,7 @@ Every finding below is mapped directly to its code path, reproduction, impact, s
 - **Regression tests:** Directly test `my-packages/main.py` + `my-packages/helper.py` are both tracked in `loaded`, while `site-packages` / `dist-packages` / stdlib remain excluded.
 
 ### COR-03 — `outside_types` detection uses JSON substring match
-- **Affected:** [src/recording.rs](file:///home/administrator/Projects/rattle-anything-clean/src/recording.rs#L220-L232)
+- **Affected:** [src/recording.rs](../src/recording.rs#L220-L232)
 - **Vulnerable code:** `if value.to_string().contains("\"$int\"") { continue; }`
 - **Reproduction:** Declare a Python function returning `int`, but actually return the string `'{"$int": "not an int"}'`. `ask()` silently discards the case as `outside_types` instead of reporting a type-annotation mismatch error.
 - **Impact:** Silently hides type errors in originals whose return value happens to contain `"$int"`.
@@ -137,7 +137,7 @@ Every finding below is mapped directly to its code path, reproduction, impact, s
 - **Regression tests:** Unit test asserting `json!("{\"$int\": \"x\"}")` returns `false`, while `json!({"$int": "123456789012345678901"})` and `json!([{"$int": "123456789012345678901"}])` return `true`.
 
 ### COR-04 — Weak contract clause validation in `proof::clause_problem`
-- **Affected:** [src/proof.rs](file:///home/administrator/Projects/rattle-anything-clean/src/proof.rs#L68-L91)
+- **Affected:** [src/proof.rs](../src/proof.rs#L68-L91)
 - **Vulnerable code:**
   - Only rejects `{`, `}`, `\n`, `\r`, `?`, and `--`. Does **not** reject `/*`, `*/`, `{-`, `-}`, `//`, `;`, or control characters (`\0`).
   - `text.split(|c: char| !c.is_alphanumeric())` splits on `_`, so `my_result` falsely satisfies `"mentions result"`.
@@ -151,7 +151,7 @@ Every finding below is mapped directly to its code path, reproduction, impact, s
 - **Regression tests:** Extend `contracts_that_say_nothing_are_refused` in `src/proof.rs` to test `my_result`, `/* x */`, `{- x -}`, `// x`, `;`, `\0`, and `"true"`.
 
 ### COR-05 — Batch timeout/cancellation/missing-binary amplification in `replay`
-- **Affected:** [src/replay.rs](file:///home/administrator/Projects/rattle-anything-clean/src/replay.rs#L158-L199)
+- **Affected:** [src/replay.rs](../src/replay.rs#L158-L199)
 - **Vulnerable code:** `run_batch()` uses `.ok()?` on `process::output_with_input()`, discarding the error class (`timed_out`, `cancelled`, `missing_program`). `replay()` then falls back to running every single line in the batch (up to 32 KiB) individually with `CASE_TIMEOUT = 10s` each.
 - **Reproduction:** A hanging driver with 100 cases in a batch hits one 10s batch timeout, then runs all 100 cases individually (up to 1000s!). A missing driver fails 100 times in a row.
 - **Impact:** Severe latency amplification on hangs or broken driver binaries.
@@ -162,7 +162,7 @@ Every finding below is mapped directly to its code path, reproduction, impact, s
 - **Regression tests:** Test that a crashing driver still falls back per-line (preserving `tests/replay.rs`), while a missing or timing-out driver does not amplify into N separate invocations.
 
 ### COR-06 — `shrink()` mishandles non-finite floats and `{"$num": "-0"}`
-- **Affected:** [src/experiments.rs](file:///home/administrator/Projects/rattle-anything-clean/src/experiments.rs#L158-L191)
+- **Affected:** [src/experiments.rs](../src/experiments.rs#L158-L191)
 - **Vulnerable code:** `smaller()` for `Type::Float` calls `v.as_f64().unwrap_or_default()` (turning `{"$num": "-0"}`, `{"$num": "NaN"}`, `{"$num": "Infinity"}` into `0.0`), and `json!(f)` produces `Value::Null` if `f` is non-finite. `size()` also assigns `1 << 80` to any `Value::Object`, treating `{"$num": "-0"}` as huge while `0.0` is `2`.
 - **Impact:** Poor or invalid shrinking candidates on special floats (`-0.0`, `NaN`, `±Infinity`).
 - **Severity:** **Low–Medium**
@@ -170,14 +170,14 @@ Every finding below is mapped directly to its code path, reproduction, impact, s
 - **Regression tests:** Unit tests in `src/experiments.rs` for `size()` and `smaller()` with `{"$num": "-0"}`, `{"$num": "NaN"}`, `{"$num": "Infinity"}`, `{"$num": "-Infinity"}`.
 
 ### COR-07 — `original::run_within` silently discards JSON parse errors on `answers.jsonl`
-- **Affected:** [src/original.rs](file:///home/administrator/Projects/rattle-anything-clean/src/original.rs#L63-L67)
+- **Affected:** [src/original.rs](../src/original.rs#L63-L67)
 - **Vulnerable code:** `.collect::<Result<_, _>>().unwrap_or_default()` turns any malformed JSON line into an empty list, yielding a misleading `"ended before its last case"` error.
 - **Severity:** **Low–Medium**
 - **Remediation:** Propagate the JSON parse error explicitly when `ran.success()` is true so diagnostics identify the corrupt line.
 - **Regression tests:** Verify behavior matches existing `an_original_that_exits_is_an_error` (when process exits early with incomplete output) and reports JSON parse failure clearly if output is malformed.
 
 ### COR-08 — `python.py` `SystemExit` & `tuple` handling, `node.mjs` `undefined` vs `null` (**REPRODUCED**)
-- **Affected:** [src/runtime/python.py](file:///home/administrator/Projects/rattle-anything-clean/src/runtime/python.py#L30-L32), [L63-L64](file:///home/administrator/Projects/rattle-anything-clean/src/runtime/python.py#L63-L64); [src/runtime/node.mjs](file:///home/administrator/Projects/rattle-anything-clean/src/runtime/node.mjs#L33), [L69](file:///home/administrator/Projects/rattle-anything-clean/src/runtime/node.mjs#L69)
+- **Affected:** [src/runtime/python.py](../src/runtime/python.py#L30-L32), [L63-L64](../src/runtime/python.py#L63-L64); [src/runtime/node.mjs](../src/runtime/node.mjs#L33), [L69](../src/runtime/node.mjs#L69)
 - **Reproduced output (Python 3.14.4):**
   - `ret_tuple()` returning `(1, 2)` → `{"ok": [1, 2]}` (silently coerced to `list`)
   - `do_exit()` raising `SystemExit(3)` → `{"error": "3", "error_type": "SystemExit"}` (should be treated as process exit/refusal rather than a normal caught exception)
@@ -188,7 +188,7 @@ Every finding below is mapped directly to its code path, reproduction, impact, s
   - In `node.mjs`: use a strict mutation-check serializer that distinguishes `undefined` from `null`, `-0` from `0`, and `NaN`/`Infinity` from `null`.
 
 ### COR-09 — `proof::verify` deletes prior `proof-evidence.json` before validating toolchain/layout & `MODULE.bazel` missing check
-- **Affected:** [src/proof.rs](file:///home/administrator/Projects/rattle-anything-clean/src/proof.rs#L366-L372), [L564-L566](file:///home/administrator/Projects/rattle-anything-clean/src/proof.rs#L564-L566)
+- **Affected:** [src/proof.rs](../src/proof.rs#L366-L372), [L564-L566](../src/proof.rs#L564-L566)
 - **Vulnerable code:**
   - `layout_problems()` calls `std::fs::read_to_string(dir.join("MODULE.bazel")).unwrap_or_default()`, so a **missing** `MODULE.bazel` is silently ignored until Bazel fails later.
   - `proof::verify()` deletes `proof-evidence.json` unconditionally at line 565, even if the run is cancelled or `BLOCKED` by missing toolchain — *however*, note that deleting stale evidence when a **proof fails** on changed code *prevents* stale evidence from looking current!
@@ -201,38 +201,38 @@ Every finding below is mapped directly to its code path, reproduction, impact, s
 ## Phase C Findings — Reliability and Maintainability
 
 ### REL-01 — `proof::compile_dev()` skips `layout_problems()` for bound units
-- **Affected:** [src/proof.rs](file:///home/administrator/Projects/rattle-anything-clean/src/proof.rs#L521-L560), [src/gate.rs](file:///home/administrator/Projects/rattle-anything-clean/src/gate.rs#L85-L104)
+- **Affected:** [src/proof.rs](../src/proof.rs#L521-L560), [src/gate.rs](../src/gate.rs#L85-L104)
 - **Issue:** Unbound units verify generated `src/main.rs` before compiling, whereas bound units in `compile_dev()` skip `layout_problems()`. An edited `driver/src/main.rs`, `contract/src/lib.rt`, or `driver/BUILD.bazel` is compiled without complaint by `compile` or `gate --no-proof`.
 - **Severity:** **Medium**
 - **Remediation:** Run `proof::layout_problems(dir, unit)` in `compile_dev()` before invoking Bazel. Wait: verify existing tests (`tests/gate.rs`, `tests/mcp_services.rs`) don't intentionally call `compile_dev()` on a bound unit with an edited file expecting it to compile! (Let's check during Phase C.)
 
 ### REL-02 — Silent fallback for invalid `RATTLE_ANYTHING_BAZEL_BIN` / `ANTT`
-- **Affected:** [src/toolchain.rs](file:///home/administrator/Projects/rattle-anything-clean/src/toolchain.rs#L224-L234)
+- **Affected:** [src/toolchain.rs](../src/toolchain.rs#L224-L234)
 - **Issue:** Unlike `RATTLE_ANYTHING_RATTLE_BIN` and `RATTLE_ANYTHING_CORE_BIN`, setting `RATTLE_ANYTHING_BAZEL_BIN` or `ANTT` to a nonexistent/non-executable path silently falls through to `PATH`.
 - **Severity:** **Medium**
 - **Remediation:** Fail loud and record a diagnostic note in `tc.notes`, matching `RATTLE_ANYTHING_RATTLE_BIN` and `RATTLE_ANYTHING_CORE_BIN`.
 - **Regression tests:** Unit test in `src/toolchain.rs` verifying invalid explicit `RATTLE_ANYTHING_BAZEL_BIN` / `ANTT` do not fall through to `PATH`.
 
 ### REL-03 — `status` / `report` return `SUCCESS` when 0 units exist
-- **Affected:** [src/commands.rs](file:///home/administrator/Projects/rattle-anything-clean/src/commands.rs#L737-L741), [src/inspect.rs](file:///home/administrator/Projects/rattle-anything-clean/src/inspect.rs#L951-L955)
+- **Affected:** [src/commands.rs](../src/commands.rs#L737-L741), [src/inspect.rs](../src/inspect.rs#L951-L955)
 - **Issue:** `if complete == units.len()` evaluates `0 == 0` as `true`, returning `Verdict::Success` for `"0 of 0 unit(s) verified"`.
 - **Severity:** **Low**
 - **Remediation:** Check `if !units.is_empty() && complete == units.len()`, returning `Verdict::Partial` (with clear summary) when 0 units exist. Note: keep `tests/cli.rs:110` passing (it checks empty folder returns `no unit in` error via `progress::project`, which errors when no unit exists at all — verify!).
 
 ### REL-04 — Misleading MCP tool annotations (`destructiveHint`, `idempotentHint`)
-- **Affected:** [src/mcp/tools.rs](file:///home/administrator/Projects/rattle-anything-clean/src/mcp/tools.rs#L309-L316)
+- **Affected:** [src/mcp/tools.rs](../src/mcp/tools.rs#L309-L316)
 - **Issue:** `destructive_hint` is `false` for tools that overwrite/delete files (`record_original`, `refresh_unit`, `verify_proofs`, `run_gate`, `add_cases`, `search_differences`, `project_report`) or execute arbitrary project code. `idempotent_hint` is `true` for non-idempotent tools (`run_gate` appends history, `add_cases` mutates recordings, `record_original` overwrites custom cases, `search_differences` may keep found cases).
 - **Severity:** **Low–Medium**
 - **Remediation:** Set `destructiveHint` to `true` for `Touches::Written`, `Touches::Code`, and file-replacing tools (`record_original`, `refresh_unit`, `project_report`), and `idempotentHint` to `true` only for genuinely idempotent calls (`Touches::Nothing`, `write_port`, `set_contract`, `refresh_unit`, `compile_unit`, `replay_unit`).
 
 ### REL-05 — Redundant compilation in `gate()` when both `run_compile` and `require_proof` are true
-- **Affected:** [src/gate.rs](file:///home/administrator/Projects/rattle-anything-clean/src/gate.rs#L223-L242)
+- **Affected:** [src/gate.rs](../src/gate.rs#L223-L242)
 - **Issue:** Default `gate()` compiles `driver:{name}_dev` (unproved) and then immediately compiles/proves `port`, `contract`, and `driver:{name}_driver` separately.
 - **Severity:** **Low (performance)**
 - **Remediation:** Carefully inspect whether `tests/gate.rs` expects `compilation` check to run `compile_dev` specifically; if `require_proof` is true and the unit is bound, run `proof::verify()` first and still record `compilation` faithfully without dropping the claim or changing the 432-vector contract! (If changing compilation order could affect error messages in existing tests, keep the dev build check ONLY when `!require_proof || !unit.is_bound()`, or wait — document carefully and check all tests in `tests/gate.rs` before altering!)
 
 ### REL-06 — Static analyzer edge cases (Python, TypeScript, Rattle identifiers)
-- **Affected:** [src/analyze/python.py](file:///home/administrator/Projects/rattle-anything-clean/src/analyze/python.py#L89-L95), [src/analyze/typescript.rs](file:///home/administrator/Projects/rattle-anything-clean/src/analyze/typescript.rs#L102-L137), [L396-L400](file:///home/administrator/Projects/rattle-anything-clean/src/analyze/typescript.rs#L396-L400), [src/analyze/mod.rs](file:///home/administrator/Projects/rattle-anything-clean/src/analyze/mod.rs#L151-L167)
+- **Affected:** [src/analyze/python.py](../src/analyze/python.py#L89-L95), [src/analyze/typescript.rs](../src/analyze/typescript.rs#L102-L137), [L396-L400](../src/analyze/typescript.rs#L396-L400), [src/analyze/mod.rs](../src/analyze/mod.rs#L151-L167)
 - **Reproduced (Python):** `def f(os: int) -> int: return os + (-42)` yields `"effects": ["uses the operating system"], "ints": [42]`.
 - **TypeScript:** `names.dedup()` only removes consecutive duplicates; `visit_unary_expression` propagates `negative = true` into parenthesized subexpressions like `-(a + 5)` and fails to cancel `--5`.
 - **Rattle identifiers:** `is_name()` does not reserve Rattle/AnTT/primitive words (`ensures`, `requires`, `decreases`, `invariant`, `i64`, `f64`, `bool`, `String`).
@@ -240,14 +240,14 @@ Every finding below is mapped directly to its code path, reproduction, impact, s
 - **Remediation:** Fix Python negative integer extraction (skip child `Constant` of `UnaryOp(USub)` and append `-val` if in `i64` range) and track parameter/local variable names shadowing `imported` modules; fix TS `dedup` using a `BTreeSet` (preserving order) and scope `negative` strictly to direct numeric literal operands; add missing Rattle/contract keywords to `is_name()` (checking no example uses them).
 
 ### REL-07 — `mutants.rs` lexer bugs on raw strings, nested `#[...]`, and `where`
-- **Affected:** [src/mutants.rs](file:///home/administrator/Projects/rattle-anything-clean/src/mutants.rs#L43-L115)
+- **Affected:** [src/mutants.rs](../src/mutants.rs#L43-L115)
 - **Issue:** `bodies()` does not handle Rust raw strings (`r"..."`, `r#"..."#`), stops attribute skipping at the first `]` inside strings/nested brackets, and treats `where` in Rust trait bounds as an AnTT contract clause (skipping the entire function body).
 - **Severity:** **Low**
 - **Remediation:** Handle raw strings (`r"..."` / `r#"..."#`), bracket-depth + string-aware `#[...]` skipping, and tighten `clause` detection so `where` only marks a clause when used outside a trait bound or keep `ensures`/`requires`/`decreases` (Wait: in Rattle, `where` in AnTT is followed by `{`, whereas Rust `where T: Foo {` is followed by body — safer to keep existing behavior for `ensures`/`requires`/`decreases` and check existing tests!).
 - **Regression tests:** Add test case in `src/mutants.rs` covering raw strings and `#[doc = "a]b"]`.
 
 ### REL-08 — Unnecessary subprocess spawn in `recording::add`, CLI exit-code doc mismatch, streaming/hash notes
-- **Affected:** [src/recording.rs](file:///home/administrator/Projects/rattle-anything-clean/src/recording.rs#L175-L185), [src/main.rs](file:///home/administrator/Projects/rattle-anything-clean/src/main.rs#L351), [src/gate.rs](file:///home/administrator/Projects/rattle-anything-clean/src/gate.rs#L330-L334)
+- **Affected:** [src/recording.rs](../src/recording.rs#L175-L185), [src/main.rs](../src/main.rs#L351), [src/gate.rs](../src/gate.rs#L330-L334)
 - **Issues:**
   - `recording::add()` spawns Python/Node even when `fresh.is_empty()` (all inputs already recorded).
   - `src/main.rs:351` comment claims `2: it could not run`, whereas `Verdict::Blocked` (`doctor`, `gate`) intentionally returns exit code `1` (verified by `tests/cli.rs:92`). Keep exit code contract intact; fix the doc comment.

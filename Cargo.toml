@@ -1,6 +1,6 @@
 [package]
 name = "rattle-anything"
-version = "0.1.0-rc1"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.97"
 description = "Migrate Python and TypeScript functions to Rattle, replay the original's recorded behaviour, and prove contracts about the program that runs"

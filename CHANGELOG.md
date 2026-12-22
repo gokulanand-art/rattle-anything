@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0-dev (`productization/v0.2-developer-experience`, not released)
+## 0.2.0 (`productization/v0.2-developer-experience`, release candidate, not yet published)
 
 Developer usability, profiler hardening, and transparent mutation reporting:
 
@@ -15,8 +15,9 @@ Developer usability, profiler hardening, and transparent mutation reporting:
   edited generated files or re-recording over `untrusted_recording`, and exposes structured `mutation` survivors and
   `mutation_summary` instead of hiding surviving faults.
 - Added reproducible Python migration example in `examples/pricing/` (`shipping_fee`, `quote_summary`, workload,
-  reference port `shipping_fee.rt`, `contracts.json`, and `README.md`; real Rattle compile/proof run still pending
-  on a host with the pinned toolchain).
+  reference port `shipping_fee.rt`, `contracts.json`, and `README.md`; verified end-to-end on a native host with
+  pinned Rattle `3237c149` after using `pos N` contract literals and fixing `open_goal()` underscore handling;
+  `quote_summary` remains replay-only and no generated unit is committed).
 - Added developer guides: `docs/INSTALL.md`, `docs/QUICKSTART.md`, `docs/TUTORIAL_PYTHON.md`,
   `docs/TROUBLESHOOTING.md`, and `docs/MUTATION_ANALYSIS.md`.
 
