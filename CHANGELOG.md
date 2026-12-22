@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.2.1 (unreleased)
+
+Maintenance fixes from independent `v0.2.0` release smoke testing (merged via PR #4 at `9f57fa4`):
+
+- **Invalid explicit `ANTT` override detection & diagnostics:** `doctor` now exits `1` (`Verdict::Blocked`,
+  `complete: false`, `capabilities.prove_and_gate: false`) when `ANTT` is explicitly set to an invalid path,
+  non-executable file, or directory, refusing `PATH` fallback and preserving `error.code = "toolchain_missing"`.
+  Prints `fix:` instead of misleading `install:` instructions when Rattle and the native core are already present,
+  and reports both `fix:` and `install:` when Rattle is missing and `ANTT` is invalid.
+- **CLI `--json` replay-only warnings:** `new --prove --json` exposes `warnings` when non-empty while preserving
+  all existing JSON fields and omitting `warnings` when empty (e.g., `--no-prove`).
+- **CLI/MCP-neutral proof warning messages:** Warnings emitted by `new --prove` / MCP `generate_unit(prove=true)`
+  for replay-only functions clarify that requesting proofs (`--prove` / `prove: true`) only lays out the scaffold
+  and proves nothing, keeping `evidence.proved = null` and `evidence.complete_verified = false`.
+- **Proof-versus-replay gate regression protection:** Added `compiled_replay_only_unit_with_prove_layout_fails_on_proof_requirement`
+  verifying that a compiled, behavior-passing replay-only unit laid out for proofs still fails `gate` strictly on
+  the proof requirement (`no meaningful contract`), plus expanded CLI and MCP regression tests (155 passing tests).
+- **Improved Bazel installation instructions:** `docs/INSTALL.md` §4 quotes
+  `export RATTLE_ANYTHING_RATTLE_HOME="$(realpath ../rattle)"`, documents external Rattle checkouts using
+  `--override_module=rattle="$RATTLE_ANYTHING_RATTLE_HOME/rattle"` (without cloning into `../rattle`), and
+  `docs/TROUBLESHOOTING.md` notes the same flag.
+- **`ANTT=""` empty-string behavior & wording docs:** Documented that unset or empty `ANTT=""` falls back to
+  `PATH` consistently with other optional binary overrides; aligned CLI `doctor` exit `1` wording vs MCP
+  `toolchain_status` (`status: BLOCKED`); added `rm -rf rattle-anything/` cleanup note in `docs/QUICKSTART.md`.
+- **`doctor` output alignment:** Aligned `rattle:` label output to column 13 to match `checkout:`, `bazel:`,
+  `antt:`, `core:`, `std .rti:`, `python:`, and `node:`.
+
 ## 0.2.0 (2026-12-22)
 
 Developer usability, profiler hardening, and transparent mutation reporting:
