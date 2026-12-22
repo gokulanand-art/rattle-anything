@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (`productization/v0.2-developer-experience`, release candidate, not yet published)
+## 0.2.0 (2026-12-22)
 
 Developer usability, profiler hardening, and transparent mutation reporting:
 
