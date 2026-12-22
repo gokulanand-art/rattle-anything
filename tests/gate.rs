@@ -553,3 +553,70 @@ fn the_stand_in_for_the_core_follows_its_table() {
         );
     }
 }
+
+#[test]
+fn compiled_replay_only_unit_with_prove_layout_fails_on_proof_requirement() {
+    let scratch = Scratch::new();
+    let src = scratch.join("p.py");
+    std::fs::write(&src, "def fmt(x: int) -> str:\n    return str(x)\n").unwrap();
+    let made = scaffold::scaffold(
+        &src,
+        &scaffold::Options {
+            out: None,
+            crate_name: Some("fmt_rt".into()),
+            only: vec!["fmt".into()],
+            prove: Some(true),
+        },
+    )
+    .unwrap();
+    assert_eq!(made.warnings.len(), 1, "{:?}", made.warnings);
+    assert!(
+        made.warnings[0].contains("replay-only"),
+        "{:?}",
+        made.warnings
+    );
+
+    // Record a valid case so compilation and behavior both succeed cleanly.
+    rattle_anything::recording::record(
+        &made.dir,
+        &rattle_anything::recording::Options {
+            cases: 5,
+            seed: 1,
+            int_range: None,
+            inputs: None,
+        },
+    )
+    .unwrap();
+    let tc = toolchain(&scratch, Some(GOOD));
+    let fmt_driver = scratch.join("fmt-driver");
+    executable(&fmt_driver, "#!/bin/sh\nexec awk '{print $2}'\n");
+    let bazel_out = scratch.join("bazel-output");
+    executable(
+        &scratch.join("bin/bazel"),
+        &format!(
+            r#"#!/bin/sh
+out='{out}'
+mkdir -p "$out/driver"
+if [ -L bazel-bin ] || [ ! -e bazel-bin ]; then ln -sfn "$out" bazel-bin; fi
+case "$*" in
+  info*) echo "$out" ;;
+  *_dev*) cp '{driver}' "$out/driver/fmt_rt_dev" ;;
+  *) exit 2 ;;
+esac
+"#,
+            out = bazel_out.display(),
+            driver = fmt_driver.display(),
+        ),
+    );
+    let state = gate(&tc, &made.dir, &recorded_only(), None).unwrap();
+    assert_eq!(state.status, Status::Failed, "{:?}", state.checks);
+    assert_eq!(state.compilation_passed, Some(true), "{:?}", state.checks);
+    assert_eq!(state.behavior_passed, Some(true), "{:?}", state.checks);
+    assert_eq!(state.proof_passed, Some(false), "{:?}", state.checks);
+    assert!(!state.complete_verified, "{:?}", state.checks);
+    assert!(
+        detail(&state, "proof").contains("no meaningful contract"),
+        "{}",
+        detail(&state, "proof")
+    );
+}

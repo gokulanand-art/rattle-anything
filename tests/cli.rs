@@ -344,3 +344,232 @@ fn what_the_machine_loads_into_every_python_is_no_source() {
     let sources: Vec<&String> = recorded["sources"].as_object().unwrap().keys().collect();
     assert_eq!(sources, ["../../a.py"]);
 }
+
+#[test]
+fn doctor_fails_on_invalid_explicit_antt_and_aligns_labels() {
+    let scratch = Scratch::new();
+    let fake_bin = scratch.join("fake-bin");
+    std::fs::create_dir_all(&fake_bin).unwrap();
+    let exec_antt = scratch.join("exec_antt");
+    executable(&exec_antt, "#!/bin/sh\nexit 0\n");
+    let path_antt = fake_bin.join("antt");
+    executable(&path_antt, "#!/bin/sh\nexit 0\n");
+    let not_exec = scratch.join("not_exec_antt");
+    std::fs::write(&not_exec, "not executable").unwrap();
+    let dir_antt = scratch.join("dir_antt");
+    std::fs::create_dir(&dir_antt).unwrap();
+
+    // Fake complete Rattle checkout + std .rti + core so we isolate ANTT-only failure.
+    let home = scratch.join("rattle-home");
+    let rattle_bin = home.join("rattle/build/rattle");
+    executable(&rattle_bin, "#!/bin/sh\nexit 0\n");
+    for krate in ["core", "os", "access", "heap", "global", "alloc", "std"] {
+        let p = home.join(format!("rattle/bazel-bin/library/{krate}/{krate}.rti"));
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, "").unwrap();
+    }
+    let fake_bazel = fake_bin.join("bazel");
+    executable(&fake_bazel, "#!/bin/sh\nexit 0\n");
+    let fake_core = fake_bin.join("rattle_anything");
+    executable(&fake_core, "#!/bin/sh\nexit 0\n");
+    let path_var = format!("{}:/usr/bin:/bin", fake_bin.display());
+
+    let doctor_with = |antt: Option<&str>, with_rattle: bool| {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_rattle-anything"));
+        for k in [
+            "RATTLE",
+            "RATTLE_HOME",
+            "RATTLE_ANYTHING_RATTLE_HOME",
+            "RATTLE_ANYTHING_RATTLE_BIN",
+            "RATTLE_ANYTHING_CORE_BIN",
+            "RATTLE_ANYTHING_BAZEL_BIN",
+            "ANTT",
+        ] {
+            c.env_remove(k);
+        }
+        c.env("PATH", &path_var);
+        if with_rattle {
+            c.env("RATTLE_ANYTHING_RATTLE_HOME", &home)
+                .env("RATTLE_ANYTHING_CORE_BIN", &fake_core)
+                .env("RATTLE_ANYTHING_BAZEL_BIN", &fake_bazel)
+                .env("RATTLE_ANYTHING_ALLOW_UNPINNED_RATTLE", "1");
+        } else {
+            c.env("RATTLE_ANYTHING_RATTLE_BIN", "/nonexistent/rattle");
+        }
+        if let Some(val) = antt {
+            c.env("ANTT", val);
+        }
+        c
+    };
+
+    // unset and empty "" fall back to PATH and succeed when Rattle/core are present.
+    for (label, val) in [("unset", None), ("empty", Some(""))] {
+        let out = doctor_with(val, true)
+            .args(["doctor", "--json"])
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{label}: {out:?}");
+        let json: Value = serde_json::from_slice(&out.stdout).unwrap();
+        assert_eq!(json["complete"], true, "{label}: {json}");
+        assert_eq!(
+            json["toolchain"]["antt"].as_str(),
+            Some(path_antt.to_string_lossy().as_ref()),
+            "{label}: {json}"
+        );
+    }
+
+    // valid explicit executable succeeds and uses the explicit path.
+    let out = doctor_with(Some(&exec_antt.to_string_lossy()), true)
+        .args(["doctor", "--json"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{out:?}");
+    let json: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(json["complete"], true, "{json}");
+    assert_eq!(
+        json["toolchain"]["antt"].as_str(),
+        Some(exec_antt.to_string_lossy().as_ref()),
+        "{json}"
+    );
+
+    // invalid path, non-executable file, and directory all fail loud with fix: and NO install:.
+    for bad in [
+        "/nonexistent/antt".to_string(),
+        not_exec.to_string_lossy().into_owned(),
+        dir_antt.to_string_lossy().into_owned(),
+    ] {
+        let out = doctor_with(Some(&bad), true)
+            .args(["doctor"])
+            .output()
+            .unwrap();
+        assert!(!out.status.success(), "{bad}: {out:?}");
+        let stdout = String::from_utf8_lossy(&out.stdout);
+        assert!(
+            stdout.contains(&format!("ANTT is set but {bad} is not an executable file")),
+            "{stdout}"
+        );
+        assert!(stdout.contains("not falling through to PATH"), "{stdout}");
+        assert!(stdout.contains("fix:"), "{stdout}");
+        assert!(!stdout.contains("install:"), "{stdout}");
+
+        // Check alignment across ALL labels including python: and node:.
+        let col = |line: &str| {
+            let (prefix, rest) = line.split_once(':').unwrap();
+            prefix.len() + 1 + rest.find(|c: char| !c.is_whitespace()).unwrap()
+        };
+        for label in [
+            "rattle:",
+            "checkout:",
+            "bazel:",
+            "antt:",
+            "core:",
+            "std .rti:",
+            "python:",
+            "node:",
+        ] {
+            let line = stdout
+                .lines()
+                .find(|l| l.starts_with(label))
+                .unwrap_or_else(|| panic!("missing {label} in:\n{stdout}"));
+            assert_eq!(col(line), 13, "misaligned {label}: {line:?}");
+        }
+
+        let json_out = doctor_with(Some(&bad), true)
+            .args(["doctor", "--json"])
+            .output()
+            .unwrap();
+        assert!(!json_out.status.success(), "{bad}: {json_out:?}");
+        let json: Value = serde_json::from_slice(&json_out.stdout).unwrap();
+        assert_eq!(json["complete"], false, "{json}");
+        assert!(json["toolchain"]["antt"].is_null(), "{json}");
+    }
+
+    // Combined missing Rattle + invalid ANTT reports both fix: and install:.
+    let both = doctor_with(Some("/nonexistent/antt"), false)
+        .args(["doctor"])
+        .output()
+        .unwrap();
+    assert!(!both.status.success(), "{both:?}");
+    let stdout = String::from_utf8_lossy(&both.stdout);
+    assert!(stdout.contains("RATTLE_ANYTHING_RATTLE_BIN"), "{stdout}");
+    assert!(
+        stdout.contains("ANTT is set but /nonexistent/antt"),
+        "{stdout}"
+    );
+    assert!(stdout.contains("fix:"), "{stdout}");
+    assert!(stdout.contains("install:"), "{stdout}");
+}
+
+#[test]
+fn new_with_prove_warns_on_replay_only_and_gate_refuses_it() {
+    let scratch = Scratch::new();
+    std::fs::write(
+        scratch.join("mix.py"),
+        "def clamp(n: int, low: int, high: int) -> int:\n    if low > high:\n        return n\n    if n < low:\n        return low\n    if n > high:\n        return high\n    return n\n\ndef fmt_a(x: int) -> str:\n    return str(x)\n\ndef fmt_b(x: int) -> str:\n    return str(x)\n",
+    )
+    .unwrap();
+
+    // CLI --json exposes warnings for fmt_a and fmt_b (NOT clamp) while keeping existing fields.
+    let (out, made) = run(
+        &scratch,
+        &["new", "mix.py", "--name", "mix_json_rt", "--prove"],
+    );
+    assert!(out.status.success(), "{out:?}");
+    assert_eq!(made["proofs"], true, "{made}");
+    for field in [
+        "dir",
+        "crate_name",
+        "proofs",
+        "functions",
+        "refused",
+        "port",
+        "files",
+        "incomplete",
+        "next",
+    ] {
+        assert!(made.get(field).is_some(), "missing {field} in {made}");
+    }
+    let warnings = made["warnings"].as_array().expect("expected warnings");
+    assert_eq!(warnings.len(), 2, "{warnings:?}");
+    assert!(
+        warnings[0].as_str().unwrap().contains("fmt_a"),
+        "{warnings:?}"
+    );
+    assert!(
+        warnings[1].as_str().unwrap().contains("fmt_b"),
+        "{warnings:?}"
+    );
+    assert!(
+        warnings
+            .iter()
+            .all(|w| !w.as_str().unwrap().contains("`clamp`")),
+        "{warnings:?}"
+    );
+    assert!(
+        warnings
+            .iter()
+            .all(|w| w.as_str().unwrap().contains("proves nothing")),
+        "{warnings:?}"
+    );
+
+    // Normal CLI --json without replay-only warnings omits the warnings field.
+    let (out_no_warn, no_warn) = run(
+        &scratch,
+        &["new", "mix.py", "--name", "mix_no_prove_rt", "--no-prove"],
+    );
+    assert!(out_no_warn.status.success(), "{out_no_warn:?}");
+    assert!(no_warn.get("warnings").is_none(), "{no_warn}");
+
+    // Plain CLI output prints warnings for both replay-only functions.
+    let plain = cli()
+        .current_dir(&*scratch)
+        .args(["new", "mix.py", "--name", "mix_plain_rt", "--prove"])
+        .output()
+        .unwrap();
+    assert!(plain.status.success(), "{plain:?}");
+    let stdout = String::from_utf8_lossy(&plain.stdout);
+    assert!(stdout.contains("warning: `fmt_a`"), "{stdout}");
+    assert!(stdout.contains("warning: `fmt_b`"), "{stdout}");
+    assert!(!stdout.contains("warning: `clamp`"), "{stdout}");
+    assert!(stdout.contains("proves nothing"), "{stdout}");
+}

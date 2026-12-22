@@ -1,9 +1,9 @@
 # Troubleshooting
 
-## `doctor` Reports `BLOCKED` or Missing Tools
+## `doctor` Exits `1` or Reports Missing Tools
 
 - **No `rattle` executable:** Set `RATTLE_ANYTHING_RATTLE_HOME` to the folder containing `rattle/` and `antt/`. Build Rattle from source if you haven't (see [INSTALL.md](INSTALL.md)).
-- **`RATTLE_ANYTHING_BAZEL_BIN` / `ANTT` / `RATTLE_ANYTHING_CORE_BIN` / `RATTLE_ANYTHING_RATTLE_BIN` invalid:** Explicit overrides **fail loud** and never fall back to `PATH`. Fix or `unset` the variable.
+- **`RATTLE_ANYTHING_BAZEL_BIN` / `ANTT` / `RATTLE_ANYTHING_CORE_BIN` / `RATTLE_ANYTHING_RATTLE_BIN` invalid:** Explicit non-empty overrides **fail loud** (`doctor` exits `1` with code `toolchain_missing`, never falls back to `PATH`, and prints `fix:` instead of `install:` when Rattle and core are already present). Leaving `ANTT` unset or empty (`ANTT=""`) is allowed and falls back to `PATH` consistently with other optional binary variables. Fix or `unset` the variable.
 - **Unpinned Rattle checkout:** `native/rattle-toolchain.env` pins revision `3237c1496bb7566637d2bacf51c67d8c984d4e56` and compiler SHA-256 `f33002fb…`. Confirm `git -C "$RATTLE_ANYTHING_RATTLE_HOME" status --porcelain` is empty.
 - **Python < 3.9 or Node < 22.18 warning:** Upgrade Python or Node for full recording/profiling support.
 
@@ -27,7 +27,8 @@
 - **`the unit is not what its manifest describes`:** `compile_dev()` and `verify()` check `layout_problems()`. Run `rattle-anything refresh <unit>` after editing `rattle-anything.json`, and remove stray files or symlinks inside the unit.
 - **`bazel-* is not Bazel's link`:** Only `bazel-bin`, `bazel-out`, `bazel-testlogs`, and `bazel-<unit_dir>` are exempted as symlinks at the unit root.
 - **`clause ... says nothing` / `holds a brace, a line break, a comment, a control character or a hole`:** Ensure each `ensures` clause is single-line, mentions the exact identifier `result`, and contains no `{`, `}`, `?`, `;`, `--`, `//`, `/*`, `*/`, `{-`, or `-}`.
-- **Native core missing:** Build `native/` with `cd native && bazel build //cli:rattle_anything` and export `RATTLE_ANYTHING_CORE_BIN`.
+- **Native core missing:** Build `native/` with `cd native && bazel build //cli:rattle_anything` (add `--override_module=rattle="$RATTLE_ANYTHING_RATTLE_HOME/rattle"` if Rattle is not at `../rattle`) and export `RATTLE_ANYTHING_CORE_BIN`.
+- **Replay-only warning on `new --prove` / MCP `generate_unit(prove=true)`:** Requesting proof layout on a `replay`-only function only scaffolds the unit and proves nothing (exposed in CLI plain output, CLI `--json` `warnings` when non-empty, and MCP `warnings`). A gate requiring proofs still fails until a contract is proved.
 
 ## MCP Issues
 

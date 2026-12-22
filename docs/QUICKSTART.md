@@ -16,8 +16,12 @@ rattle-anything analyze .
 # 3. Profile a real Python workload (measures original only; no speedup promised)
 rattle-anything profile . -- python3 workload.py --bench
 
-# 4. Run the orchestrator (stops honestly where a hand-written port is needed)
+# 4. Run the orchestrator (stops honestly where a hand-written port is needed;
+#    creates 3 units under examples/pricing/rattle-anything/)
 rattle-anything go .
+
+# Optional cleanup of generated units
+rm -rf rattle-anything/
 ```
 
 ## With Pinned Rattle & Native Core (Compile, Replay, Mutate, Prove, Gate)
