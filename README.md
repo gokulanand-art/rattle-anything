@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://github.com/gokulanand-art/rattle-anything/actions/workflows/checks.yml"><img alt="Checks" src="https://github.com/gokulanand-art/rattle-anything/actions/workflows/checks.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-d9531e?labelColor=23272e"></a>
-  <a href="CHANGELOG.md"><img alt="Status: 0.2.1 unreleased, experimental" src="https://img.shields.io/badge/status-0.2.1%20unreleased%2C%20experimental-d9531e?labelColor=23272e"></a>
+  <a href="CHANGELOG.md"><img alt="Status: 0.2.1, experimental" src="https://img.shields.io/badge/status-0.2.1%2C%20experimental-d9531e?labelColor=23272e"></a>
   <a href="Cargo.toml"><img alt="Rust 1.97 or newer" src="https://img.shields.io/badge/rust-1.97%2B-d9531e?labelColor=23272e"></a>
   <a href="docs/MCP.md"><img alt="MCP server with 28 tools" src="https://img.shields.io/badge/MCP-28%20tools-d9531e?labelColor=23272e"></a>
 </p>

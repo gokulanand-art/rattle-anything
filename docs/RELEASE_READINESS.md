@@ -1,9 +1,9 @@
 # Release Readiness Assessment (`v0.2.1`)
 
-> **Branch:** `chore/prepare-v0.2.1-release-metadata` (based on `main` at `9f57fa47d9fac147beadd56bf577b544fb22473a`, PR #4 merge)
-> **Version:** `0.2.1` (unreleased, experimental)
+> **Branch:** `main` (PR #4 merged at `9f57fa47d9fac147beadd56bf577b544fb22473a`; PR #5 merged at `c471a599c859d43305410c9ee02c934ca396d40c`)
+> **Version:** `0.2.1` (experimental)
 > **Date:** 23 December 2026
-> **Status:** **UNRELEASED — PREPARATION PR** (maintenance fixes from PR #4 passed `cargo test --locked` [155/155] and GitHub Actions on `main`; tagging `v0.2.1` and publishing the GitHub Release remain separate manual steps).
+> **Status:** **MERGED TO `main`** (PR #4 fixes and PR #5 `0.2.1` version metadata passed `cargo test --locked` [155/155] and GitHub Actions on `main`; creating tag `v0.2.1` and publishing the GitHub Release remain separate manual steps after this docs-finalization PR is merged).
 
 ## Summary
 
@@ -50,4 +50,4 @@ scripts/native-ci.sh
 - **Trusted base & human contract review:** Proofs establish conformance to the written contract under Anthropic's unaudited Rattle/AnTT research preview (`3237c149`), not intent equivalence, unbounded Python integers past `i64`, or stack/memory exhaustion.
 - **CI gaps:** GitHub Actions (`.github/workflows/checks.yml`) does not run Rattle proofs, `scripts/readme-assets.py --check`, `scripts/mcp-inspector.py`, `node --check src/runtime/node.mjs`, `cargo audit`, or `cargo build --locked --release`.
 - **Unverified external environments/clients:** `Claude Desktop` is unverified; `OpenCode` uses a scripted model; clean-container Arch/Ubuntu package installation in `docs/INSTALL.md` and fresh Rattle `./bootstrap.sh` (4–6 hours) were not re-run; `cargo audit` was run offline (`--no-fetch`).
-- **Remaining manual publication steps:** Review and merge this PR, optionally re-run `scripts/native-ci.sh` on the final `v0.2.1` commit, finalize `CHANGELOG.md` / `README.md` release wording if desired, create annotated tag `v0.2.1`, and publish the GitHub Release.
+- **Remaining manual publication steps:** Merge this documentation-finalization PR, create annotated tag `v0.2.1`, and publish the GitHub Release.
